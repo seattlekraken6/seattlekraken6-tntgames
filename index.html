@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TNTgames: free browser games</title>
+  <meta name="description" content="Play free racing, hockey and football games in your browser on TNTgames. No downloads, no sign-up.">
+  <meta name="theme-color" content="#0f1016">
+  <link rel="canonical" href="https://tntgames.fun/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TNTgames">
+  <meta property="og:title" content="TNTgames: free browser games">
+  <meta property="og:description" content="Play free racing, hockey and football games in your browser. No downloads, no sign-up.">
+  <meta property="og:url" content="https://tntgames.fun/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="TNTgames home">
+        <svg class="crate" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <path d="M26 9 C 28 4, 33 6.5, 34.5 3" fill="none" stroke="#c9b48c" stroke-width="2" stroke-linecap="round"/>
+          <circle class="spark" cx="34.5" cy="3" r="2.6" fill="#ffc53d"/>
+          <rect x="2" y="9" width="31" height="29" rx="7" fill="#e8322b"/>
+          <rect x="2" y="19.5" width="31" height="9" fill="#ffffff"/>
+          <text x="17.5" y="26.6" text-anchor="middle" font-family="Geist, Inter, Arial, sans-serif" font-weight="800" font-size="7.4" letter-spacing="0.4" fill="#e8322b">TNT</text>
+        </svg>
+        <span class="wordmark"><b>TNT</b>games</span>
+      </a>
+      <form class="search" role="search" onsubmit="return false">
+        <label class="visually-hidden" for="search">Search games</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
+        <input id="search" type="search" placeholder="Search games" autocomplete="off">
+        <kbd aria-hidden="true">/</kbd>
+      </form>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="featured"></div>
+
+    <div class="list-head">
+      <h2 class="section-title" id="list-title">All games</h2>
+      <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+    </div>
+
+    <div class="grid" id="games" aria-labelledby="list-title"></div>
+    <div class="empty" id="empty" hidden>
+      <p id="empty-text">No games match that search.</p>
+      <button class="btn btn-ghost" type="button" id="clear">Show all games</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 TNTgames</p>
+      <p>Free games you can play right in your browser.</p>
+    </div>
+  </footer>
+
+  <script src="/games.js"></script>
+  <script src="/site.js"></script>
+  <script src="/home.js"></script>
+</body>
+</html>

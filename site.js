@@ -1,0 +1,135 @@
+/* Shared pieces used by every page: tile pictures and the game tile. */
+
+(function () {
+  var racingTrack =
+    "M-20 250 C 120 250, 140 60, 260 70 S 420 160, 440 60";
+
+  var ART = {
+    racing:
+      '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+      '<rect width="400" height="300" fill="#14151B"/>' +
+      '<g fill="none">' +
+      '<path d="' + racingTrack + '" stroke="#FFFFFF" stroke-width="104"/>' +
+      '<path d="' + racingTrack + '" stroke="#E8322B" stroke-width="104" stroke-dasharray="16 16"/>' +
+      '<path d="' + racingTrack + '" stroke="#2C2E38" stroke-width="90"/>' +
+      '<path d="' + racingTrack + '" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="3" stroke-dasharray="18 22"/>' +
+      "</g>" +
+      '<g stroke="#FFFFFF" stroke-opacity=".5" stroke-width="3" stroke-linecap="round">' +
+      '<line x1="58" y1="226" x2="94" y2="196"/><line x1="70" y1="246" x2="100" y2="220"/><line x1="44" y1="208" x2="70" y2="186"/>' +
+      "</g>" +
+      '<g transform="translate(128 156) rotate(-51) scale(1.15)">' +
+      '<rect x="20" y="-21" width="14" height="9" rx="2" fill="#0A0A0D"/>' +
+      '<rect x="20" y="12" width="14" height="9" rx="2" fill="#0A0A0D"/>' +
+      '<rect x="-36" y="-22" width="17" height="10" rx="2" fill="#0A0A0D"/>' +
+      '<rect x="-36" y="12" width="17" height="10" rx="2" fill="#0A0A0D"/>' +
+      '<path d="M-38 -7 L30 -4 L46 0 L30 4 L-38 7 Z" fill="#E8322B"/>' +
+      '<rect x="-24" y="-12" width="34" height="24" rx="7" fill="#E8322B"/>' +
+      '<ellipse cx="-4" cy="0" rx="8" ry="5" fill="#14151B"/>' +
+      '<path d="M4 -6 Q12 0 4 6" fill="none" stroke="#FFFFFF" stroke-width="2"/>' +
+      '<rect x="38" y="-17" width="7" height="34" rx="2" fill="#FFC53D"/>' +
+      '<rect x="-46" y="-15" width="8" height="30" rx="2" fill="#FFC53D"/>' +
+      "</g></svg>",
+
+    hockey:
+      '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+      '<rect width="400" height="300" fill="#DCEBF8"/>' +
+      '<rect x="-10" y="18" width="420" height="264" rx="90" fill="#F7FBFF" stroke="#9FB7CF" stroke-width="5"/>' +
+      '<g fill="none" stroke="#C9DCEC" stroke-width="2" stroke-linecap="round">' +
+      '<path d="M30 250 C 90 200, 150 230, 210 180"/><path d="M60 70 C 120 120, 170 80, 240 120"/><path d="M250 250 C 300 210, 330 240, 380 200"/>' +
+      "</g>" +
+      '<rect x="112" y="18" width="11" height="264" fill="#2D6BD8"/>' +
+      '<rect x="277" y="18" width="11" height="264" fill="#2D6BD8"/>' +
+      '<rect x="196" y="18" width="8" height="264" fill="#E8322B"/>' +
+      '<circle cx="200" cy="150" r="54" fill="none" stroke="#2D6BD8" stroke-width="4"/>' +
+      '<circle cx="200" cy="150" r="5" fill="#2D6BD8"/>' +
+      '<circle cx="56" cy="92" r="34" fill="none" stroke="#E8322B" stroke-width="4"/>' +
+      '<circle cx="344" cy="208" r="34" fill="none" stroke="#E8322B" stroke-width="4"/>' +
+      '<g stroke="#8A9DB0" stroke-opacity=".7" stroke-width="3" stroke-linecap="round">' +
+      '<line x1="110" y1="214" x2="140" y2="214"/><line x1="118" y1="226" x2="142" y2="224"/><line x1="122" y1="202" x2="144" y2="205"/>' +
+      "</g>" +
+      '<ellipse cx="166" cy="217" rx="17" ry="8" fill="#0E0E12"/>' +
+      '<ellipse cx="166" cy="213" rx="17" ry="7" fill="#2A2A31"/>' +
+      '<g stroke-linecap="round" fill="none">' +
+      '<path d="M338 34 L236 186" stroke="#2A1E5C" stroke-width="11"/>' +
+      '<path d="M236 186 Q228 204 194 206" stroke="#2A1E5C" stroke-width="13"/>' +
+      '<path d="M300 90 L290 105" stroke="#FFC53D" stroke-width="11"/>' +
+      "</g></svg>",
+
+    football:
+      '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+      '<rect width="400" height="300" fill="#2B8540"/>' +
+      '<g fill="#319349"><rect x="0" y="0" width="40" height="300"/><rect x="80" y="0" width="40" height="300"/><rect x="160" y="0" width="40" height="300"/><rect x="240" y="0" width="40" height="300"/><rect x="320" y="0" width="40" height="300"/></g>' +
+      '<rect x="360" y="0" width="40" height="300" fill="#E8322B"/>' +
+      '<g stroke="#FFFFFF" stroke-opacity=".85" stroke-width="3">' +
+      '<line x1="40" y1="0" x2="40" y2="300"/><line x1="80" y1="0" x2="80" y2="300"/><line x1="120" y1="0" x2="120" y2="300"/><line x1="160" y1="0" x2="160" y2="300"/><line x1="200" y1="0" x2="200" y2="300"/><line x1="240" y1="0" x2="240" y2="300"/><line x1="280" y1="0" x2="280" y2="300"/><line x1="320" y1="0" x2="320" y2="300"/><line x1="360" y1="0" x2="360" y2="300"/>' +
+      "</g>" +
+      '<g stroke="#FFFFFF" stroke-opacity=".6" stroke-width="2">' +
+      '<line x1="50" y1="100" x2="50" y2="108"/><line x1="60" y1="100" x2="60" y2="108"/><line x1="70" y1="100" x2="70" y2="108"/><line x1="90" y1="100" x2="90" y2="108"/><line x1="100" y1="100" x2="100" y2="108"/><line x1="110" y1="100" x2="110" y2="108"/>' +
+      '<line x1="130" y1="100" x2="130" y2="108"/><line x1="140" y1="100" x2="140" y2="108"/><line x1="150" y1="100" x2="150" y2="108"/><line x1="170" y1="100" x2="170" y2="108"/><line x1="180" y1="100" x2="180" y2="108"/><line x1="190" y1="100" x2="190" y2="108"/>' +
+      '<line x1="210" y1="100" x2="210" y2="108"/><line x1="220" y1="100" x2="220" y2="108"/><line x1="230" y1="100" x2="230" y2="108"/><line x1="250" y1="100" x2="250" y2="108"/><line x1="260" y1="100" x2="260" y2="108"/><line x1="270" y1="100" x2="270" y2="108"/>' +
+      '<line x1="290" y1="100" x2="290" y2="108"/><line x1="300" y1="100" x2="300" y2="108"/><line x1="310" y1="100" x2="310" y2="108"/><line x1="330" y1="100" x2="330" y2="108"/><line x1="340" y1="100" x2="340" y2="108"/><line x1="350" y1="100" x2="350" y2="108"/>' +
+      "</g>" +
+      '<path d="M58 246 Q190 -30 318 112" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="10 10" stroke-linecap="round"/>' +
+      '<g transform="translate(300 92) rotate(40)">' +
+      '<ellipse rx="40" ry="24" fill="#8B4A23"/>' +
+      '<path d="M-28 -16 Q-24 0 -28 16 M28 -16 Q24 0 28 16" stroke="#FFFFFF" stroke-width="4" fill="none"/>' +
+      '<line x1="-14" y1="0" x2="14" y2="0" stroke="#FFFFFF" stroke-width="3"/>' +
+      '<g stroke="#FFFFFF" stroke-width="3"><line x1="-9" y1="-5" x2="-9" y2="5"/><line x1="-3" y1="-5" x2="-3" y2="5"/><line x1="3" y1="-5" x2="3" y2="5"/><line x1="9" y1="-5" x2="9" y2="5"/></g>' +
+      "</g></svg>"
+  };
+
+  function escapeHTML(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  // A plain picture for games without built-in art: the game's first letter on a crate color.
+  function fallbackArt(game) {
+    var letter = escapeHTML((game.title || "?").charAt(0).toUpperCase());
+    return (
+      '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+      '<rect width="400" height="300" fill="#1F2230"/>' +
+      '<rect x="145" y="95" width="110" height="110" rx="24" fill="#E8322B"/>' +
+      '<text x="200" y="172" text-anchor="middle" font-family="Geist, Inter, Arial, sans-serif" font-weight="700" font-size="60" fill="#FFFFFF">' + letter + "</text></svg>"
+    );
+  }
+
+  function artFor(game) {
+    if (game.image) {
+      return '<img src="' + escapeHTML(game.image) + '" alt="" loading="lazy">';
+    }
+    return ART[game.art] || fallbackArt(game);
+  }
+
+  function playPath(game) {
+    return "/play/" + encodeURIComponent(game.slug);
+  }
+
+  function tileHTML(game) {
+    return (
+      '<a class="tile" href="' + playPath(game) + '">' +
+      '<span class="tile-art">' + artFor(game) +
+      (game.category ? '<span class="tile-badge">' + escapeHTML(game.category) + "</span>" : "") +
+      "</span>" +
+      '<span class="tile-info">' +
+      '<span class="tile-title">' + escapeHTML(game.title) + "</span>" +
+      '<span class="tile-meta">' + escapeHTML(game.tagline || "") + "</span>" +
+      "</span></a>"
+    );
+  }
+
+  function visibleGames() {
+    return (window.TNT_GAMES || []).filter(function (g) {
+      return g && g.slug && g.url && !g.hidden;
+    });
+  }
+
+  window.TNT = {
+    artFor: artFor,
+    escapeHTML: escapeHTML,
+    playPath: playPath,
+    tileHTML: tileHTML,
+    visibleGames: visibleGames
+  };
+})();
