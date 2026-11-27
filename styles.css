@@ -228,6 +228,23 @@ main { flex: 1 0 auto; padding-bottom: 48px; }
   background: currentColor;
 }
 
+/* Intro: the page's main heading, so search engines know what the site is */
+
+.intro { margin-top: 36px; max-width: 640px; }
+.intro h1 {
+  margin: 0 0 6px;
+  font-size: clamp(26px, 3.2vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.intro p { margin: 0; color: var(--muted); font-size: 16px; }
+.intro + #featured .hero { margin-top: 22px; }
+
+@media (max-width: 640px) {
+  .intro { margin-top: 24px; }
+}
+
 /* Featured banner */
 
 .hero {
@@ -559,6 +576,21 @@ main { flex: 1 0 auto; padding-bottom: 48px; }
   border-top: 1px solid var(--line);
 }
 .site-footer p { margin: 0; }
+.footer-games { flex: 1 0 100%; margin-bottom: 8px; }
+.footer-games ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-games a {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+.footer-games a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -125,10 +125,84 @@
     });
   }
 
+  function featuredGame(games) {
+    return games.filter(function (g) { return g.featured; })[0] || games[0];
+  }
+
+  var playIcon =
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>';
+
+  function heroHTML(game) {
+    if (!game) return "";
+    return (
+      '<a class="hero" href="' + playPath(game) + '">' +
+      '<div class="hero-art">' + artFor(game) + "</div>" +
+      '<div class="hero-body">' +
+      '<span class="badge">Featured</span>' +
+      '<h2 class="hero-title">' + escapeHTML(game.title) + "</h2>" +
+      '<p class="hero-text">' + escapeHTML(game.tagline || "") + "</p>" +
+      '<span class="btn">' + playIcon + "Play now</span>" +
+      "</div></a>"
+    );
+  }
+
+  var soonTileHTML =
+    '<div class="tile-soon">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>' +
+    "<strong>More games coming</strong>" +
+    "<span>New games get added here, so check back soon.</span>" +
+    "</div>";
+
+  function categoriesOf(games) {
+    var list = ["All"];
+    games.forEach(function (g) {
+      if (g.category && list.indexOf(g.category) === -1) list.push(g.category);
+    });
+    return list;
+  }
+
+  // Category filter buttons. Only shown when there are at least two categories.
+  function chipsHTML(categories, current) {
+    if (categories.length <= 2) return "";
+    return categories
+      .map(function (c) {
+        return '<button class="chip" type="button" data-category="' + escapeHTML(c) + '" aria-pressed="' + (c === current) + '">' + escapeHTML(c) + "</button>";
+      })
+      .join(" ");
+  }
+
+  // Turns text into paragraphs; a blank line ("\n\n") starts a new one.
+  function paragraphsHTML(text) {
+    return String(text || "")
+      .split(/\n\s*\n/)
+      .map(function (p) { return p.trim(); })
+      .filter(Boolean)
+      .map(function (p) { return "<p>" + escapeHTML(p) + "</p>"; })
+      .join("");
+  }
+
+  function controlsHTML(game) {
+    var html = game.controls && game.controls.length
+      ? '<dl class="controls">' +
+        game.controls.map(function (pair) {
+          return "<dt>" + escapeHTML(pair[0]) + "</dt><dd>" + escapeHTML(pair[1]) + "</dd>";
+        }).join("") +
+        "</dl>"
+      : "<p>Press Play and the game shows you the controls before you start.</p>";
+    return html + '<p class="devices">Click inside the game if the keys stop working. Use Full screen for the best view.</p>';
+  }
+
   window.TNT = {
     artFor: artFor,
+    controlsHTML: controlsHTML,
+    paragraphsHTML: paragraphsHTML,
+    categoriesOf: categoriesOf,
+    chipsHTML: chipsHTML,
     escapeHTML: escapeHTML,
+    featuredGame: featuredGame,
+    heroHTML: heroHTML,
     playPath: playPath,
+    soonTileHTML: soonTileHTML,
     tileHTML: tileHTML,
     visibleGames: visibleGames
   };

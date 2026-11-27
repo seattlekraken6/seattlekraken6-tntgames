@@ -10,9 +10,16 @@
                 Lowercase letters, numbers and dashes only.
     title       Name shown on the site.
     category    Used for the filter buttons on the homepage (e.g. "Racing", "Sports").
+    genre       The kind of game in plain words, lowercase (e.g. "hockey", "racing", "puzzle").
+                Google sees it in phrases like "free online hockey game", so pick the word
+                people would search for.
     tags        Extra words people might search for.
     tagline     One short line shown on the game's tile and the featured banner.
-    description A few sentences shown on the game's page.
+    description A few sentences shown on the game's page. Longer is better for Google:
+                aim for 3 to 6 sentences about what you do in the game and its modes.
+                For more than one paragraph, leave a blank line between them ("\n\n").
+    seoDescription  Optional. The short summary Google shows under the link (about 150
+                characters). Leave it out and one is written from the genre and tagline.
     url         Where the game itself is hosted (its Vercel link).
     devices     What you can play it with.
     controls    List of [action, keys] pairs. Leave as [] if the game shows its own controls.
@@ -28,6 +35,7 @@ window.TNT_GAMES = [
     slug: "drive-to-survive",
     title: "Drive to Survive",
     category: "Racing",
+    genre: "racing",
     tags: ["f1", "formula 1", "cars", "driving"],
     tagline: "Race the 2026 Formula 1 season",
     description:
@@ -50,6 +58,7 @@ window.TNT_GAMES = [
     slug: "retro-rink",
     title: "Retro Rink",
     category: "Sports",
+    genre: "hockey",
     tags: ["hockey", "nhl", "ice"],
     tagline: "Arcade hockey with real rosters",
     description:
@@ -63,6 +72,7 @@ window.TNT_GAMES = [
     slug: "city-gridiron",
     title: "City Gridiron",
     category: "Sports",
+    genre: "football",
     tags: ["football", "nfl", "quarterback"],
     tagline: "3D football, city against city",
     description:

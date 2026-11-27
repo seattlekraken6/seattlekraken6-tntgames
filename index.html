@@ -3,15 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TNTgames: free browser games</title>
-  <meta name="description" content="Play free racing, hockey and football games in your browser on TNTgames. No downloads, no sign-up.">
+  <!--@head-->
+  <title>TNTgames | Play free online games in your browser</title>
+  <meta name="description" content="Play free online games on TNTgames. No downloads, no sign-up.">
+  <!--/@head-->
   <meta name="theme-color" content="#0f1016">
-  <link rel="canonical" href="https://tntgames.fun/">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="TNTgames">
-  <meta property="og:title" content="TNTgames: free browser games">
-  <meta property="og:description" content="Play free racing, hockey and football games in your browser. No downloads, no sign-up.">
-  <meta property="og:url" content="https://tntgames.fun/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,14 +37,19 @@
   </header>
 
   <main class="wrap">
-    <div id="featured"></div>
+    <section class="intro">
+      <h1>Play free games in your browser</h1>
+      <p><!--@intro-->No downloads, no sign-up. Pick a game and press Play.<!--/@intro--></p>
+    </section>
+
+    <div id="featured"><!--@featured--><!--/@featured--></div>
 
     <div class="list-head">
       <h2 class="section-title" id="list-title">All games</h2>
-      <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+      <div class="chips" id="chips" role="group" aria-label="Filter by category"><!--@chips--><!--/@chips--></div>
     </div>
 
-    <div class="grid" id="games" aria-labelledby="list-title"></div>
+    <div class="grid" id="games" aria-labelledby="list-title"><!--@games--><!--/@games--></div>
     <div class="empty" id="empty" hidden>
       <p id="empty-text">No games match that search.</p>
       <button class="btn btn-ghost" type="button" id="clear">Show all games</button>
@@ -57,6 +58,7 @@
 
   <footer class="site-footer">
     <div class="wrap">
+      <nav class="footer-games" aria-label="All games"><!--@footer-games--><!--/@footer-games--></nav>
       <p>© 2026 TNTgames</p>
       <p>Free games you can play right in your browser.</p>
     </div>

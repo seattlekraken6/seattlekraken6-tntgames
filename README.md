@@ -1,59 +1,56 @@
 # TNTgames
 
-The website for **tntgames.fun**: a homepage that lists your games and a play page for each one.
+The website for **www.tntgames.fun**: a homepage that lists your games and a page for each one.
 Each game still lives at its own Vercel link. This site shows it inside a TNTgames page, so
 players never leave tntgames.fun.
+
+## How it works
+
+When you push to GitHub, Vercel runs `build.js`. It reads `games.js` and writes the finished
+pages into a `dist` folder, which is what visitors (and Google) get. Every game ends up already
+written into the HTML with its own title, description, share image and search-engine data,
+and the sitemap is made for you.
+
+If something in `games.js` is wrong, the build stops and Vercel keeps the last working version
+of the site online. The error message in Vercel's deployment log says what to fix.
 
 ## What's in this folder
 
 | File | What it does |
 |------|--------------|
 | `games.js` | **The list of games.** This is the only file you edit to add or change a game. |
-| `index.html`, `home.js` | The homepage: featured game, category buttons, search and the game grid. |
-| `play.html`, `play.js` | The game page at `tntgames.fun/play/<game-name>`. |
-| `site.js` | The tile pictures and shared code used by both pages. |
+| `build.js` | Turns `games.js` into the finished pages. Vercel runs it on every deploy. |
+| `index.html` | Template for the homepage. The `<!--@name-->` markers are where the build fills things in. |
+| `play.html` | Template for each game's page at `www.tntgames.fun/play/<game-name>`. |
+| `home.js`, `play.js` | Search, filters and the Play / Full screen buttons. |
+| `site.js` | Tile pictures and shared pieces used by the build and the pages. |
 | `styles.css` | Colors, fonts and layout. |
 | `404.html` | Shown when someone opens a link that doesn't exist. |
-| `vercel.json` | Tells Vercel that `/play/anything` should open the game page. |
-| `favicon.svg` | The little TNT crate icon in the browser tab. |
-| `robots.txt`, `sitemap.xml` | Help Google find and list your games. |
-
-## 1. Put it on GitHub
-
-1. On github.com, click **New repository**, name it `tntgames`, and create it.
-2. On the new repo's page, click **uploading an existing file**.
-3. Unzip the download, open the `tntgames` folder, select **everything inside it**, and drag it
-   onto the GitHub page. `index.html` must be at the top level of the repo, not inside a folder.
-4. Click **Commit changes**.
-
-## 2. Put it on Vercel
-
-1. In Vercel, click **Add New → Project** and import the `tntgames` repo.
-2. Leave **Framework Preset** as **Other**. Don't add a build command.
-3. Click **Deploy**, then open the `.vercel.app` link to check the site.
-
-## 3. Connect tntgames.fun (GoDaddy)
-
-1. In the Vercel project, go to **Settings → Domains**, add `tntgames.fun`, and accept adding
-   `www.tntgames.fun` too.
-2. In GoDaddy, open tntgames.fun's **DNS** page.
-3. Set the **A** record named `@` to the IP shown in Vercel (usually `76.76.21.21`).
-   Delete any other `@` A records and any `@` AAAA records.
-4. Set the **CNAME** named `www` to the target shown on Vercel's `www` card.
-5. Remove any GoDaddy **Forwarding** on the domain.
-6. Wait for Vercel to show **Valid Configuration**. That takes minutes to a few hours.
+| `og/` | Share images (the picture shown when a link is posted). `og/<slug>.png` for each game, `og/tntgames.png` for the site. |
+| `favicon.svg`, `apple-touch-icon.png`, `icon-512.png` | Browser tab, phone home-screen and Google logo icons. |
+| `vercel.json` | Tells Vercel to run the build and serve clean links like `/play/retro-rink`. |
 
 ## Adding a new game
 
 1. Deploy the game to Vercel like your other games and copy its link.
 2. Open `games.js` on GitHub and click the pencil icon to edit it.
 3. Copy one of the game blocks, paste it at the end of the list, and change the values.
-   The comments at the top of the file explain each one.
-4. Commit. Vercel updates tntgames.fun by itself in about a minute.
-5. Add the new game's link to `sitemap.xml` so Google can find it.
+   The comments at the top of the file explain each one. Write a good `description`
+   (3 to 6 sentences): it's the main text Google reads about the game.
+4. Commit. Vercel rebuilds tntgames.fun by itself in about a minute, including the sitemap.
+5. Optional: add a 1200 × 630 picture at `og/<slug>.png` for when the game's link is shared.
+   Without one, the site's own share image is used.
+
+## Trying it on your own computer
+
+You need [Node.js](https://nodejs.org). In this folder run `node build.js`, then serve the
+`dist` folder, for example with `npx serve dist`.
 
 ## Good to know
 
+- **Main address:** the site's official address is `https://www.tntgames.fun`. Visitors who type
+  `tntgames.fun` get sent there. If you ever change that in Vercel, change `SITE` at the top of
+  `build.js` to match.
 - **Saved progress:** browsers keep a game's saves separate when it's played inside another site.
   Progress saved while playing on tntgames.fun won't show up when you open the game's own
   `.vercel.app` link, and the other way around.

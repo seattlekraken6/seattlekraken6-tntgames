@@ -1,8 +1,9 @@
-/* Game page: tntgames.fun/play/<slug> (or play.html?g=<slug>). */
+/* Game page: www.tntgames.fun/play/<slug>.
+   The build (build.js) writes each game's page ahead of time, including its title and
+   description; this script fills the same content in again and runs the Play buttons. */
 
 (function () {
   var T = window.TNT;
-  var esc = T.escapeHTML;
   var games = T.visibleGames();
 
   var match = location.pathname.match(/^\/play\/([^\/]+)\/?$/);
@@ -26,32 +27,13 @@
     return;
   }
 
-  document.title = game.title + " | Play free on TNTgames";
-  var metaDesc = document.querySelector('meta[name="description"]');
-  if (metaDesc) metaDesc.setAttribute("content", game.tagline ? game.title + ": " + game.tagline + ". Play free on TNTgames." : "Play " + game.title + " free on TNTgames.");
-
   document.getElementById("title").textContent = game.title;
   document.getElementById("cover-art").innerHTML = T.artFor(game);
   document.getElementById("cover-note").textContent = game.devices ? "Play with: " + game.devices : "";
-  document.getElementById("description").textContent = game.description || game.tagline || "";
+  document.getElementById("description").innerHTML = T.paragraphsHTML(game.description || game.tagline);
   document.getElementById("devices").textContent = game.devices ? "Play with: " + game.devices + "." : "";
   document.getElementById("newtab").href = game.url;
-
-  var controlsEl = document.getElementById("controls");
-  if (game.controls && game.controls.length) {
-    controlsEl.innerHTML =
-      '<dl class="controls">' +
-      game.controls.map(function (pair) {
-        return "<dt>" + esc(pair[0]) + "</dt><dd>" + esc(pair[1]) + "</dd>";
-      }).join("") +
-      "</dl>";
-  } else {
-    controlsEl.innerHTML = "<p>Press Play and the game shows you the controls before you start.</p>";
-  }
-  var tip = document.createElement("p");
-  tip.className = "devices";
-  tip.textContent = "Click inside the game if the keys stop working. Use Full screen for the best view.";
-  controlsEl.appendChild(tip);
+  document.getElementById("controls").innerHTML = T.controlsHTML(game);
 
   var stage = document.getElementById("stage");
   var cover = document.getElementById("cover");
