@@ -37,9 +37,33 @@ const OUT = path.join(ROOT, "dist");
 // Files and folders that are part of the build itself and don't get copied to the site.
 const NOT_COPIED = new Set([
   "dist", "node_modules", ".git", ".github", ".vercel",
-  "build.js", "index.html", "play.html", "vercel.json",
+  "api", "supabase",                       // server code and database setup: never public
+  "build.js", "index.html", "play.html", "vercel.json", "config.js",
   "README.md", "package.json", "package-lock.json", ".gitignore", ".vercelignore", ".DS_Store"
 ]);
+
+// Other pages that get the shared pieces (sign-in library, footer game links) filled in.
+const PAGES = ["feedback.html", "privacy.html", "admin.html", "auth-callback.html"];
+PAGES.forEach((p) => NOT_COPIED.add(p));
+
+// ---------------------------------------------------------------------------
+// Accounts settings, from Vercel: Project -> Settings -> Environment Variables.
+// Only public values go here; this becomes /config.js, which anyone can read.
+
+const SUPABASE_LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js";
+const config = {
+  supabaseUrl: (process.env.SUPABASE_URL || "").replace(/\/+$/, ""),
+  supabaseKey: process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || "",
+  providers: String(process.env.SIGN_IN_PROVIDERS || "google").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
+  softPromptMinutes: Number(process.env.SOFT_PROMPT_MINUTES) || 20,
+  requiredMinutes: Number(process.env.REQUIRED_SIGN_IN_MINUTES) || 60,
+  halfSeason: 0.5
+};
+if (/^sb_secret_/.test(config.supabaseKey)) {
+  fail("SUPABASE_PUBLISHABLE_KEY is set to a secret key (sb_secret_...). Use the publishable key there; the secret key goes in SUPABASE_SECRET_KEY.");
+}
+const accountsOn = !!(config.supabaseUrl && config.supabaseKey);
+const authLib = accountsOn ? '<script src="' + SUPABASE_LIB + '"></script>' : "";
 
 function fail(message) {
   console.error("\nBuild stopped: " + message + "\n");
@@ -138,15 +162,18 @@ function headHTML(page) {
 }
 
 // Replaces each <!--@name-->...<!--/@name--> slot in a template.
-function fill(template, slots, fileName) {
+// With "optional", slots that a page doesn't have are fine.
+function fill(template, slots, fileName, optional) {
   const used = new Set();
   const html = template.replace(/<!--@([a-z-]+)-->[\s\S]*?<!--\/@\1-->/g, (match, name) => {
     if (!(name in slots)) fail(fileName + ' has a slot "' + name + '" that the build doesn\'t know how to fill.');
     used.add(name);
     return slots[name];
   });
-  for (const name of Object.keys(slots)) {
-    if (!used.has(name)) fail(fileName + ' is missing its "' + name + '" slot. It may have been deleted by accident.');
+  if (!optional) {
+    for (const name of Object.keys(slots)) {
+      if (!used.has(name)) fail(fileName + ' is missing its "' + name + '" slot. It may have been deleted by accident.');
+    }
   }
   return html;
 }
@@ -223,7 +250,8 @@ const homeHTML = fill(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), {
   featured: T.heroHTML(T.featuredGame(games)),
   chips: T.chipsHTML(T.categoriesOf(games), "All"),
   games: games.map(T.tileHTML).join("") + T.soonTileHTML,
-  "footer-games": footerGames
+  "footer-games": footerGames,
+  "auth-lib": authLib
 }, "index.html");
 
 fs.writeFileSync(path.join(OUT, "index.html"), homeHTML);
@@ -284,17 +312,33 @@ for (const g of games) {
     "cover-art": T.artFor(g),
     "cover-note": g.devices ? "Play with: " + esc(g.devices) : "",
     title: esc(g.title),
-    "newtab-open": '<a class="btn btn-ghost" id="newtab" href="' + esc(g.url) + '" target="_blank" rel="noopener">',
+    "newtab-open": '<a class="btn btn-ghost" id="newtab" href="' + T.playPath(g) + '?full=1" target="_blank" rel="noopener">',
     description: T.paragraphsHTML(g.description || g.tagline),
     devices: g.devices ? "Play with: " + esc(g.devices) + "." : "",
     controls: T.controlsHTML(g),
     "more-open": others.length ? '<section id="more">' : '<section id="more" hidden>',
     more: others.map(T.tileHTML).join(""),
-    "footer-games": footerGames
+    "footer-games": footerGames,
+    "auth-lib": authLib
   }, "play.html");
 
   fs.writeFileSync(path.join(OUT, "play", g.slug + ".html"), html);
 }
+
+// ---------------------------------------------------------------------------
+// Other pages and the public settings file
+
+for (const p of PAGES) {
+  if (!exists(p)) continue;
+  const html = fill(fs.readFileSync(path.join(ROOT, p), "utf8"), { "auth-lib": authLib, "footer-games": footerGames }, p, true);
+  fs.writeFileSync(path.join(OUT, p), html);
+}
+
+fs.writeFileSync(
+  path.join(OUT, "config.js"),
+  "// Made by build.js from the settings in Vercel. Public values only.\n" +
+  "window.TNT_CONFIG = " + JSON.stringify(accountsOn ? config : { supabaseUrl: "", supabaseKey: "" }, null, 2) + ";\n"
+);
 
 // ---------------------------------------------------------------------------
 // Sitemap and robots.txt
@@ -307,6 +351,9 @@ fs.writeFileSync(
   urls.map((u) => "  <url><loc>" + esc(u) + "</loc></url>").join("\n") +
   "\n</urlset>\n"
 );
-fs.writeFileSync(path.join(OUT, "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: " + SITE + "/sitemap.xml\n");
+fs.writeFileSync(path.join(OUT, "robots.txt"), "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /auth-callback\n\nSitemap: " + SITE + "/sitemap.xml\n");
 
 console.log("Built " + SITE_NAME + ": homepage + " + games.length + " game pages -> dist/");
+console.log(accountsOn
+  ? "Accounts are on (Supabase: " + config.supabaseUrl + ")."
+  : "Accounts are off. Add SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in Vercel to switch them on.");

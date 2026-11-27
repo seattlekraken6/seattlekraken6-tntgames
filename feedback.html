@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Send feedback | TNTgames</title>
+  <meta name="description" content="Tell TNTgames about a bug or an idea for one of the games.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.tntgames.fun/feedback">
+  <meta name="theme-color" content="#0f1016">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="TNTgames home">
+        <svg class="crate" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <path d="M26 9 C 28 4, 33 6.5, 34.5 3" fill="none" stroke="#c9b48c" stroke-width="2" stroke-linecap="round"/>
+          <circle class="spark" cx="34.5" cy="3" r="2.6" fill="#ffc53d"/>
+          <rect x="2" y="9" width="31" height="29" rx="7" fill="#e8322b"/>
+          <rect x="2" y="19.5" width="31" height="9" fill="#ffffff"/>
+          <text x="17.5" y="26.6" text-anchor="middle" font-family="Geist, Inter, Arial, sans-serif" font-weight="800" font-size="7.4" letter-spacing="0.4" fill="#e8322b">TNT</text>
+        </svg>
+        <span class="wordmark"><b>TNT</b>games</span>
+      </a>
+      <a class="header-link" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>All games</a>
+      <div class="account" id="account" hidden></div>
+    </div>
+  </header>
+
+  <main class="wrap narrow">
+    <section class="page-head">
+      <h1>Send feedback</h1>
+      <p id="fb-about">Found a bug, or have an idea for a game? It goes straight to the person who makes TNTgames.</p>
+    </section>
+    <div class="panel" id="fb-form"></div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav class="footer-games" aria-label="All games"><!--@footer-games--><!--/@footer-games--></nav>
+      <p>© 2026 TNTgames</p>
+      <p class="footer-links"><button type="button" class="linklike" data-feedback>Send feedback</button><a href="/privacy">Privacy</a></p>
+    </div>
+  </footer>
+
+  <script src="/games.js"></script>
+  <script src="/site.js"></script>
+  <script src="/config.js"></script>
+  <!--@auth-lib--><!--/@auth-lib-->
+  <script src="/account.js"></script>
+  <script src="/feedback.js"></script>
+  <script>
+    (function () {
+      var slug = new URLSearchParams(location.search).get("game") || "";
+      var g = (window.TNT_GAMES || []).filter(function (x) { return x.slug === slug; })[0];
+      if (g) document.getElementById("fb-about").textContent = "About " + g.title + ". Found a bug, or have an idea? It goes straight to the person who makes TNTgames.";
+      window.TNTFeedback.mount(document.getElementById("fb-form"), { game: g ? g.slug : "", page: "/feedback" });
+    })();
+  </script>
+</body>
+</html>

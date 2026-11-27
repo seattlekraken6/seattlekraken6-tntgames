@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy | TNTgames</title>
+  <meta name="description" content="What TNTgames collects when you play, and why.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.tntgames.fun/privacy">
+  <meta name="theme-color" content="#0f1016">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="TNTgames home">
+        <svg class="crate" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <path d="M26 9 C 28 4, 33 6.5, 34.5 3" fill="none" stroke="#c9b48c" stroke-width="2" stroke-linecap="round"/>
+          <circle class="spark" cx="34.5" cy="3" r="2.6" fill="#ffc53d"/>
+          <rect x="2" y="9" width="31" height="29" rx="7" fill="#e8322b"/>
+          <rect x="2" y="19.5" width="31" height="9" fill="#ffffff"/>
+          <text x="17.5" y="26.6" text-anchor="middle" font-family="Geist, Inter, Arial, sans-serif" font-weight="800" font-size="7.4" letter-spacing="0.4" fill="#e8322b">TNT</text>
+        </svg>
+        <span class="wordmark"><b>TNT</b>games</span>
+      </a>
+      <a class="header-link" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>All games</a>
+      <div class="account" id="account" hidden></div>
+    </div>
+  </header>
+
+  <main class="wrap narrow">
+    <article class="prose">
+      <h1>Privacy</h1>
+      <p class="muted">Last updated November 2026</p>
+
+      <p>TNTgames is a small site of free browser games. This page explains what we collect when you play, why, and what you can do about it.</p>
+
+      <h2>When you play without an account</h2>
+      <p>We count visits and play time so we can see which games people enjoy. For that, your browser gets a random id that isn't linked to your name or email. With it we store:</p>
+      <ul>
+        <li>the pages you open and the games you play</li>
+        <li>how long you play each time</li>
+        <li>whether you're on a phone, tablet or computer</li>
+        <li>your country (worked out from your connection, not your exact location)</li>
+        <li>the website that sent you here, if any</li>
+      </ul>
+      <p>Your game progress is saved in your own browser. Clearing your browser data removes it.</p>
+
+      <h2>When you make an account</h2>
+      <p>You can sign in with Google (or another listed service) or with a link sent to your email. We store your email address, and your name and profile picture if the sign-in service shares them. We also back up your game saves so they follow you to other devices, and link your earlier play time to your account.</p>
+      <p>You need to be 13 or older to make an account.</p>
+
+      <h2>When you send feedback</h2>
+      <p>We store your message, the game it's about, and your email if you give it, and email a copy to the person who runs the site so they can read and reply.</p>
+
+      <h2>Who else handles the data</h2>
+      <p>We don't sell your data or show ads based on it. These services run parts of the site for us: Vercel (hosting), Supabase (accounts and the database), Resend (sending feedback emails), Google Fonts (the site's font) and Google or the other sign-in service you choose.</p>
+
+      <h2>Deleting your data</h2>
+      <p>To delete your account and everything linked to it, <button type="button" class="linklike" data-feedback>send us a message</button> from the email on your account and we'll remove it.</p>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav class="footer-games" aria-label="All games"><!--@footer-games--><!--/@footer-games--></nav>
+      <p>© 2026 TNTgames</p>
+      <p class="footer-links"><button type="button" class="linklike" data-feedback>Send feedback</button><a href="/privacy">Privacy</a></p>
+    </div>
+  </footer>
+
+  <script src="/games.js"></script>
+  <script src="/site.js"></script>
+  <script src="/config.js"></script>
+  <!--@auth-lib--><!--/@auth-lib-->
+  <script src="/account.js"></script>
+  <script src="/feedback.js"></script>
+
+</body>
+</html>
