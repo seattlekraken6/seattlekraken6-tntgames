@@ -1,9 +1,8 @@
 /* Owner dashboard: www.tntgames.fun/admin
-   Only accounts listed in ADMIN_EMAILS (in Vercel) can load the numbers; everyone else
-   gets "This page is only for the site owner." */
+   Asks for the dashboard password (ADMIN_PASSWORD in Vercel). The password is kept only for
+   this browser tab and is cleared with "Lock" or when the tab closes. */
 
 (function () {
-  var acct = window.TNTAccount;
   var esc = window.TNT.escapeHTML;
   var body = document.getElementById("admin-body");
   var updated = document.getElementById("admin-updated");
@@ -176,7 +175,7 @@
       kpi("Players", num(t.players), num(t.plays) + " plays") +
       kpi("Time played", hours(t.seconds) + " h", "across all games") +
       kpi("Average play", duration(t.avg_seconds), "per play") +
-      kpi("Accounts", num(t.accounts), "+" + num(t.new_accounts) + " in this range") +
+      kpi("Returning players", num(t.returning), "played on more than one day") +
       kpi("Feedback", num(t.feedback), "messages in this range") +
       "</section>" +
 
@@ -185,8 +184,8 @@
       '<div class="panel"><h2>Time played per day</h2><div class="viz" id="chart-time"></div></div>' +
       "</section>" +
       '<details class="viz-table"><summary>Show daily numbers as a table</summary>' +
-      table([{ label: "Day" }, { label: "Visitors", num: 1 }, { label: "Players", num: 1 }, { label: "Time played", num: 1 }, { label: "New accounts", num: 1 }],
-        daily.slice().reverse().map(function (x) { return [esc(day(x.day)), num(x.visitors), num(x.players), duration(x.seconds), num(x.signups)]; }), "No days yet.") +
+      table([{ label: "Day" }, { label: "Visitors", num: 1 }, { label: "Players", num: 1 }, { label: "Time played", num: 1 }],
+        daily.slice().reverse().map(function (x) { return [esc(day(x.day)), num(x.visitors), num(x.players), duration(x.seconds)]; }), "No days yet.") +
       "</details>" +
 
       '<section class="panel"><h2>Games</h2>' +
@@ -199,7 +198,7 @@
       '<div class="panel"><h2>Top players</h2>' +
       table([{ label: "Player" }, { label: "Time played", num: 1 }, { label: "Plays", num: 1 }, { label: "Last played", num: 1 }],
         (d.top_players || []).map(function (p) {
-          return [esc(p.name) + (p.has_account ? ' <span class="tag">Account</span>' : ""), duration(p.seconds), num(p.plays), esc(when(p.last_seen))];
+          return [esc(p.name), duration(p.seconds), num(p.plays), esc(when(p.last_seen))];
         }), "No players yet.") +
       "</div>" +
       '<div class="panel"><h2>Recent plays</h2>' +
@@ -215,8 +214,7 @@
       '<div class="panel"><h2>Where visitors came from</h2>' + shareRows(d.referrers || [], function (x) { return x.name; }, "visitors", num) + "</div>" +
       "</section>" +
 
-      '<section class="admin-grid two">' +
-      '<div class="panel"><h2>Feedback</h2>' +
+      '<section class="panel"><h2>Feedback</h2>' +
       ((d.recent_feedback || []).length
         ? '<ul class="feedback-list">' + d.recent_feedback.map(function (f) {
             var kind = { bug: "Bug", idea: "Idea", other: "Other" }[f.kind] || "Other";
@@ -225,14 +223,7 @@
               (f.emailed ? "" : ' <span class="tag warn">Email not sent</span>') + "</span></li>";
           }).join("") + "</ul>"
         : '<p class="muted">No feedback yet.</p>') +
-      "</div>" +
-      '<div class="panel"><h2>Newest accounts</h2>' +
-      table([{ label: "Email" }, { label: "Signed in with" }, { label: "Joined", num: 1 }],
-        (d.recent_signups || []).map(function (u) {
-          var p = u.provider === "email" ? "Email link" : u.provider ? u.provider.charAt(0).toUpperCase() + u.provider.slice(1) : "Unknown";
-          return [esc(u.email || "No email"), esc(p), esc(when(u.created_at))];
-        }), "No accounts yet.") +
-      "</div></section>";
+      "</section>";
 
     body.innerHTML = html;
     drawCharts();
@@ -270,38 +261,51 @@
     body.innerHTML = '<section class="panel admin-msg"><h2>' + esc(title) + "</h2><p>" + esc(text) + "</p>" + (action || "") + "</section>";
   }
 
+  var PW_KEY = "tnt.adminPassword";
+  function getPassword() { try { return sessionStorage.getItem(PW_KEY) || ""; } catch (e) { return ""; } }
+  function setPassword(v) { try { if (v) sessionStorage.setItem(PW_KEY, v); else sessionStorage.removeItem(PW_KEY); } catch (e) { /* ignore */ } }
+  var lockBtn = document.getElementById("admin-lock");
+
+  function askPassword(error) {
+    lastData = null;
+    if (lockBtn) lockBtn.hidden = true;
+    updated.textContent = "Who's playing TNTgames, and for how long.";
+    body.innerHTML =
+      '<section class="panel admin-msg"><h2>Enter the dashboard password</h2>' +
+      "<p>It's the ADMIN_PASSWORD you set in Vercel.</p>" +
+      '<form class="admin-login" novalidate>' +
+      '<label class="visually-hidden" for="admin-pw">Dashboard password</label>' +
+      '<input id="admin-pw" type="password" autocomplete="current-password" required>' +
+      '<button class="btn" type="submit">Open dashboard</button>' +
+      "</form>" +
+      (error ? '<p class="tnt-fb-error" role="alert">' + esc(error) + "</p>" : "") +
+      "</section>";
+    var input = document.getElementById("admin-pw");
+    input.focus();
+    body.querySelector(".admin-login").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!input.value) { input.focus(); return; }
+      setPassword(input.value);
+      load();
+    });
+  }
+
   function load() {
-    var token = acct.token();
-    if (!token) return;
+    var password = getPassword();
+    if (!password) { askPassword(); return; }
     if (!lastData) body.innerHTML = '<p class="muted">Loading</p>';
-    fetch("/api/admin-stats?days=" + days, { headers: { Authorization: "Bearer " + token } })
+    fetch("/api/admin-stats?days=" + days, { headers: { "X-Admin-Password": password } })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (data) { return { ok: r.ok, status: r.status, data: data }; }); })
       .then(function (res) {
-        if (res.ok) { render(res.data); return; }
-        if (res.status === 403) message("This page is only for the site owner", "You're signed in as " + ((acct.user() && acct.user().email) || "someone else") + ". Sign in with an owner account to see the numbers.", '<button class="btn btn-ghost" type="button" data-signout-admin>Sign out</button>');
-        else message("Couldn't load the numbers", res.data.error || "Something went wrong. Try Refresh in a minute.");
+        if (res.ok) { if (lockBtn) lockBtn.hidden = false; render(res.data); return; }
+        if (res.status === 401) { setPassword(""); askPassword(res.data.error || "That password isn't right."); return; }
+        message("Couldn't load the numbers", res.data.error || "Something went wrong. Try Refresh in a minute.");
       })
       .catch(function () { message("Couldn't reach the server", "Check your connection and press Refresh."); });
   }
 
-  function start(user) {
-    if (!acct.enabled) {
-      message("Accounts aren't switched on yet", "Connect Supabase in Vercel (the steps are in the README) and this page will show who's playing.");
-      return;
-    }
-    if (!acct.ready()) return;
-    if (!user) {
-      lastData = null;
-      updated.textContent = "Who's playing TNTgames, and for how long.";
-      message("Sign in to see your dashboard", "Use the Google account or email address you set up as the owner.", '<button class="btn" type="button" data-admin-signin>Sign in</button>');
-      return;
-    }
-    load();
-  }
-
   document.addEventListener("click", function (e) {
-    if (e.target.closest("[data-admin-signin]")) acct.openSignIn({ title: "Sign in to see your dashboard", text: "Use the Google account or email address you set up as the owner." });
-    if (e.target.closest("[data-signout-admin]")) acct.signOut();
+    if (e.target.closest("#admin-lock")) { setPassword(""); askPassword(); return; }
     var chip = e.target.closest("#admin-range [data-days]");
     if (chip) {
       days = Number(chip.getAttribute("data-days"));
@@ -311,6 +315,5 @@
     if (e.target.closest("#admin-refresh")) load();
   });
 
-  acct.onChange(start);
-  start(acct.user());
+  load();
 })();

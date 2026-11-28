@@ -3,7 +3,7 @@
 
 "use strict";
 
-const { env, hasDatabase, db, userFromToken, readBody, cors, send, clip } = require("./_lib");
+const { env, hasDatabase, db, readBody, cors, send, clip } = require("./_lib");
 
 const KINDS = { bug: "Bug", idea: "Idea", other: "Something else" };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -34,8 +34,6 @@ module.exports = async function handler(req, res) {
     return send(res, 503, { error: "Feedback isn't switched on yet. Please try again later." });
   }
 
-  const user = await userFromToken(e, body.token).catch(() => null);
-
   let saved = false;
   let id = null;
   if (canStore) {
@@ -43,7 +41,7 @@ module.exports = async function handler(req, res) {
       const rows = await db(e, "/rest/v1/feedback", {
         method: "POST",
         headers: { Prefer: "return=representation" },
-        body: { kind, message, email: email || (user && user.email) || null, game, page, anon_id: anonId, user_id: user ? user.id : null }
+        body: { kind, message, email: email || null, game, page, anon_id: anonId }
       });
       id = rows && rows[0] ? rows[0].id : null;
       saved = true;
@@ -54,13 +52,13 @@ module.exports = async function handler(req, res) {
 
   let emailed = false;
   if (canEmail) {
-    const replyTo = email || (user && user.email) || "";
+    const replyTo = email;
     const lines = [
       KINDS[kind] + (game ? " about " + game : ""),
       "",
       message,
       "",
-      "From: " + (replyTo || "no email given") + (user ? " (signed in)" : ""),
+      "From: " + (replyTo || "no email given"),
       "Page: " + (page || "unknown"),
       "Sent: " + new Date().toISOString()
     ];

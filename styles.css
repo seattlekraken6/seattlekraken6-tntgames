@@ -620,60 +620,7 @@ main { flex: 1 0 auto; padding-bottom: 48px; }
   cursor: pointer;
 }
 
-/* Header account button */
-.account { position: relative; display: flex; align-items: center; }
-.account[hidden] { display: none; }
-.search + .account { margin-left: 4px; }
-.header-link + .account { margin-left: 0; }
-.account-btn { margin-left: 0; background: var(--surface); cursor: pointer; font: inherit; font-size: 14px; font-weight: 500; }
-.avatar-btn {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--surface-3);
-  color: var(--ink);
-  font-weight: 600;
-  cursor: pointer;
-}
-.avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
-.account-menu {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  z-index: 30;
-  width: 260px;
-  padding: 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-}
-.account-menu[hidden] { display: none; }
-.account-menu p { margin: 0; }
-.account-email { font-weight: 600; overflow-wrap: anywhere; }
-.account-note { margin: 4px 0 14px !important; color: var(--muted); font-size: 14px; }
-.account-menu button {
-  width: 100%;
-  height: 38px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--ink);
-  font-weight: 500;
-  cursor: pointer;
-}
-.account-menu button:hover { background: var(--surface-3); }
-@media (max-width: 640px) {
-  .site-header .search { order: 3; }
-  .site-header .account { margin-left: auto; }
-}
-
-/* Windows over the page (sign in, feedback) */
+/* Window over the page (feedback) */
 html.tnt-modal-open { overflow: hidden; }
 .tnt-modal {
   position: fixed;
@@ -708,7 +655,7 @@ html.tnt-modal-open { overflow: hidden; }
   letter-spacing: -0.025em;
   line-height: 1.2;
 }
-.tnt-modal-card > div > p, .tnt-fb-sub { margin: 0 0 22px; color: var(--muted); }
+.tnt-fb-sub { margin: 0 0 22px; color: var(--muted); }
 .tnt-modal-x {
   position: absolute;
   top: 14px;
@@ -726,34 +673,7 @@ html.tnt-modal-open { overflow: hidden; }
 .tnt-modal-x:hover { background: var(--surface-2); color: var(--ink); }
 .tnt-modal-x svg { width: 18px; height: 18px; }
 
-.tnt-providers { display: grid; gap: 10px; }
-.tnt-provider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  height: 46px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: #fff;
-  color: #1f1f1f;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-.tnt-provider:hover { background: #f1f2f5; }
-.tnt-provider svg { width: 20px; height: 20px; }
-.tnt-or {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 18px 0 14px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.tnt-or::before, .tnt-or::after { content: ""; flex: 1; height: 1px; background: var(--line-strong); }
-.tnt-email-form { display: grid; gap: 10px; }
-.tnt-email-form input, .tnt-fb input, .tnt-fb textarea {
+.tnt-fb input, .tnt-fb textarea {
   width: 100%;
   padding: 11px 14px;
   border: 1px solid var(--line-strong);
@@ -762,10 +682,9 @@ html.tnt-modal-open { overflow: hidden; }
   color: var(--ink);
   font: inherit;
 }
-.tnt-email-form input:focus, .tnt-fb input:focus, .tnt-fb textarea:focus { outline: none; border-color: var(--focus); }
-.tnt-email-form .btn { width: 100%; }
+.tnt-fb input:focus, .tnt-fb textarea:focus { outline: none; border-color: var(--focus); }
 .btn:disabled { opacity: 0.6; cursor: default; }
-.tnt-auth-error, .tnt-fb-error {
+.tnt-fb-error {
   margin: 12px 0 0;
   padding: 10px 12px;
   border-radius: var(--radius-sm);
@@ -773,24 +692,7 @@ html.tnt-modal-open { overflow: hidden; }
   color: #ffb4b0;
   font-size: 14px;
 }
-.tnt-auth-error[hidden], .tnt-fb-error[hidden] { display: none; }
-.tnt-fine { margin: 16px 0 0 !important; color: var(--muted); font-size: 13px; }
-.tnt-not-now {
-  display: block;
-  margin: 14px auto 0;
-  padding: 6px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-.tnt-not-now:hover { color: var(--ink); background: var(--surface-2); }
-.tnt-auth-sent[hidden], .tnt-auth-main[hidden] { display: none; }
-.tnt-auth-sent p { color: var(--muted); }
-.tnt-auth-sent b { color: var(--ink); overflow-wrap: anywhere; }
+.tnt-fb-error[hidden] { display: none; }
 
 /* Feedback form */
 .tnt-fb-card { width: min(480px, 100%); }
@@ -870,7 +772,7 @@ html.full-window .stage {
 .fw-exit:hover, .fw-exit:focus-visible { opacity: 1; }
 .fw-exit svg { width: 16px; height: 16px; }
 
-/* Simple pages (feedback, privacy, sign-in) */
+/* Simple pages (feedback, privacy) */
 .wrap.narrow { width: min(680px, 100% - 40px); }
 .page-head { margin: 44px 0 22px; }
 .page-head h1, .prose h1 {
@@ -881,8 +783,6 @@ html.full-window .stage {
   line-height: 1.1;
 }
 .page-head p { margin: 0; color: var(--muted); }
-.page-head.callback { margin-top: 80px; text-align: center; }
-.page-head.callback .btn { margin-top: 22px; }
 .wrap.narrow .panel .tnt-fb { gap: 10px; }
 .prose { margin: 44px 0 20px; }
 .prose h2 { margin: 32px 0 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
@@ -1001,22 +901,16 @@ table.data th:last-child, table.data td:last-child { padding-right: 0; }
 .feedback-list p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .feedback-list a { color: var(--ink); }
 
-/* "Which progress do you want to keep?" */
-.tnt-choices { display: grid; gap: 10px; }
-.tnt-choice {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 14px 16px;
+/* Dashboard password */
+.admin-login { display: flex; flex-wrap: wrap; gap: 10px; }
+.admin-login input {
+  flex: 1 1 220px;
+  padding: 11px 14px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  background: var(--surface-2);
+  background: var(--bg);
   color: var(--ink);
   font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
-.tnt-choice:hover { border-color: var(--ink); }
-.tnt-choice b { font-weight: 600; }
-.tnt-choice span { color: var(--muted); font-size: 14px; }
+.admin-login input:focus { outline: none; border-color: var(--focus); }
+.admin-msg .tnt-fb-error { margin-top: 12px; }

@@ -3,47 +3,13 @@
 -- Paste this whole file into Supabase: SQL Editor -> New query -> Run.
 -- It's safe to run again later; it only adds what's missing and updates the stats function.
 --
--- What's stored:
---   saves          each signed-in player's game saves (one row per player per game)
+-- What's stored (there are no player accounts; visitors are counted by a random id per browser):
 --   play_sessions  every time someone plays a game: which game, how long, device, country
 --   page_views     every page someone opens on the site
---   anon_links     connects a device's anonymous id to an account once the player signs in
 --   feedback       everything sent through the feedback form
 --
--- Players can only read and change their own saves. Everything else can only be read
--- by the site's server code, which checks that you are the owner before showing stats.
-
--- ---------------------------------------------------------------------------
--- Game saves
-
-create table if not exists public.saves (
-  user_id    uuid not null references auth.users (id) on delete cascade,
-  game       text not null check (char_length(game) between 1 and 64),
-  data       jsonb not null,
-  updated_at timestamptz not null default now(),
-  primary key (user_id, game)
-);
-
-alter table public.saves enable row level security;
-
-drop policy if exists "Players read their own saves" on public.saves;
-create policy "Players read their own saves" on public.saves
-  for select to authenticated using (auth.uid() = user_id);
-
-drop policy if exists "Players add their own saves" on public.saves;
-create policy "Players add their own saves" on public.saves
-  for insert to authenticated with check (auth.uid() = user_id);
-
-drop policy if exists "Players update their own saves" on public.saves;
-create policy "Players update their own saves" on public.saves
-  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
-
-drop policy if exists "Players delete their own saves" on public.saves;
-create policy "Players delete their own saves" on public.saves
-  for delete to authenticated using (auth.uid() = user_id);
-
--- ---------------------------------------------------------------------------
--- Analytics (written and read only by the site's server code)
+-- Browsers can't read or write any of this directly. Only the site's server code (which uses
+-- the secret key) can, and the dashboard numbers are only shown after the dashboard password.
 
 create table if not exists public.play_sessions (
   id           uuid primary key,
@@ -72,14 +38,6 @@ create table if not exists public.page_views (
 create index if not exists page_views_created_at on public.page_views (created_at);
 alter table public.page_views enable row level security;
 
-create table if not exists public.anon_links (
-  anon_id   text primary key,
-  user_id   uuid not null references auth.users (id) on delete cascade,
-  linked_at timestamptz not null default now()
-);
-create index if not exists anon_links_user_id on public.anon_links (user_id);
-alter table public.anon_links enable row level security;
-
 create table if not exists public.feedback (
   id         bigint generated always as identity primary key,
   created_at timestamptz not null default now(),
@@ -89,13 +47,12 @@ create table if not exists public.feedback (
   game       text,
   page       text,
   anon_id    text,
-  user_id    uuid references auth.users (id) on delete set null,
   emailed    boolean not null default false
 );
 create index if not exists feedback_created_at on public.feedback (created_at);
 alter table public.feedback enable row level security;
 
--- No policies on the four tables above: browsers can't read or write them directly.
+-- No policies on these tables: with row level security on, browsers get nothing.
 
 -- ---------------------------------------------------------------------------
 -- Stats for the owner dashboard (www.tntgames.fun/admin)
@@ -113,10 +70,7 @@ with
            now() - make_interval(days => greatest(1, least(coalesce(days, 30), 365))) as since
   ),
   s as (
-    select ps.*, al.user_id
-    from public.play_sessions ps
-    left join public.anon_links al on al.anon_id = ps.anon_id
-    where ps.started_at >= (select since from range)
+    select * from public.play_sessions where started_at >= (select since from range)
   ),
   v as (
     select * from public.page_views where created_at >= (select since from range)
@@ -133,24 +87,23 @@ select jsonb_build_object(
   'generated_at', now(),
 
   'totals', jsonb_build_object(
-    'visitors',      (select count(distinct anon_id) from v),
-    'page_views',    (select count(*) from v),
-    'players',       (select count(distinct anon_id) from s where seconds >= 10),
-    'plays',         (select count(*) from s where seconds >= 10),
-    'seconds',       (select coalesce(sum(seconds), 0) from s),
-    'avg_seconds',   (select coalesce(round(avg(seconds)), 0) from s where seconds >= 10),
-    'accounts',      (select count(*) from auth.users),
-    'new_accounts',  (select count(*) from auth.users where created_at >= (select since from range)),
-    'feedback',      (select count(*) from public.feedback where created_at >= (select since from range))
+    'visitors',     (select count(distinct anon_id) from v),
+    'page_views',   (select count(*) from v),
+    'players',      (select count(distinct anon_id) from s where seconds >= 10),
+    'plays',        (select count(*) from s where seconds >= 10),
+    'seconds',      (select coalesce(sum(seconds), 0) from s),
+    'avg_seconds',  (select coalesce(round(avg(seconds)), 0) from s where seconds >= 10),
+    'returning',    (select count(*) from (select anon_id from s where seconds >= 10 group by anon_id having count(distinct started_at::date) > 1) r),
+    'feedback',     (select count(*) from public.feedback where created_at >= (select since from range))
   ),
 
   'games', coalesce((
     select jsonb_agg(g order by g.seconds desc)
     from (
       select game,
-             count(*) filter (where seconds >= 10)                       as plays,
-             count(distinct anon_id) filter (where seconds >= 10)        as players,
-             coalesce(sum(seconds), 0)                                   as seconds,
+             count(*) filter (where seconds >= 10)                         as plays,
+             count(distinct anon_id) filter (where seconds >= 10)          as players,
+             coalesce(sum(seconds), 0)                                     as seconds,
              coalesce(round(avg(seconds) filter (where seconds >= 10)), 0) as avg_seconds
       from s group by game
     ) g
@@ -161,13 +114,11 @@ select jsonb_build_object(
       'day', ds.day,
       'visitors', coalesce(vv.visitors, 0),
       'players',  coalesce(ss.players, 0),
-      'seconds',  coalesce(ss.seconds, 0),
-      'signups',  coalesce(uu.signups, 0)
+      'seconds',  coalesce(ss.seconds, 0)
     ) order by ds.day)
     from days_series ds
     left join (select created_at::date as day, count(distinct anon_id) as visitors from v group by 1) vv on vv.day = ds.day
     left join (select started_at::date as day, count(distinct anon_id) filter (where seconds >= 10) as players, sum(seconds) as seconds from s group by 1) ss on ss.day = ds.day
-    left join (select created_at::date as day, count(*) as signups from auth.users where created_at >= (select since from range) group by 1) uu on uu.day = ds.day
   ), '[]'::jsonb),
 
   'devices', coalesce((
@@ -188,15 +139,14 @@ select jsonb_build_object(
   'top_players', coalesce((
     select jsonb_agg(x order by x.seconds desc)
     from (
-      select coalesce(u.email, 'Guest ' || left(s.anon_id, 6)) as name,
-             (u.id is not null) as has_account,
-             sum(s.seconds) as seconds,
-             count(*) filter (where s.seconds >= 10) as plays,
-             count(distinct s.game) as games,
-             max(s.last_seen_at) as last_seen
-      from s left join auth.users u on u.id = s.user_id
-      group by 1, 2
-      order by 3 desc
+      select 'Player ' || upper(left(anon_id, 4)) as name,
+             sum(seconds) as seconds,
+             count(*) filter (where seconds >= 10) as plays,
+             count(distinct game) as games,
+             max(last_seen_at) as last_seen
+      from s
+      group by anon_id
+      order by 2 desc
       limit 15
     ) x
   ), '[]'::jsonb),
@@ -204,20 +154,12 @@ select jsonb_build_object(
   'recent_sessions', coalesce((
     select jsonb_agg(x order by x.started_at desc)
     from (
-      select s.started_at, s.game, s.seconds, s.device, s.country,
-             coalesce(u.email, 'Guest ' || left(s.anon_id, 6)) as player
-      from s left join auth.users u on u.id = s.user_id
-      where s.seconds >= 10
-      order by s.started_at desc
+      select started_at, game, seconds, device, country,
+             'Player ' || upper(left(anon_id, 4)) as player
+      from s
+      where seconds >= 10
+      order by started_at desc
       limit 25
-    ) x
-  ), '[]'::jsonb),
-
-  'recent_signups', coalesce((
-    select jsonb_agg(x order by x.created_at desc)
-    from (
-      select email, created_at, raw_app_meta_data ->> 'provider' as provider
-      from auth.users order by created_at desc limit 15
     ) x
   ), '[]'::jsonb),
 

@@ -3,11 +3,10 @@
 // Body: { anonId, events: [ { type, ... } ] }
 //   pageview       { path, referrer }
 //   play           { sessionId, game, seconds }   start of a play, then every 30 seconds, and when the page closes
-//   identify       { token }                      links this device to the player's account after they sign in
 
 "use strict";
 
-const { env, hasDatabase, db, userFromToken, readBody, cors, send, deviceOf, clip, UUID } = require("./_lib");
+const { env, hasDatabase, db, readBody, cors, send, deviceOf, clip, UUID } = require("./_lib");
 
 const MAX_SESSION_SECONDS = 6 * 60 * 60;
 
@@ -49,15 +48,6 @@ module.exports = async function handler(req, res) {
       if (!UUID.test(id) || !game) continue;
       const seconds = Math.max(0, Math.min(MAX_SESSION_SECONDS, Math.round(Number(ev.seconds) || 0)));
       plays.set(id, { id, anon_id: anonId, game, seconds, last_seen_at: new Date().toISOString(), device, country, referrer: referrerHost(ev.referrer) });
-    } else if (ev.type === "identify") {
-      const user = await userFromToken(e, ev.token).catch(() => null);
-      if (user) {
-        await db(e, "/rest/v1/anon_links?on_conflict=anon_id", {
-          method: "POST",
-          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-          body: [{ anon_id: anonId, user_id: user.id, linked_at: new Date().toISOString() }]
-        }).catch((err) => console.error("track: identify failed", err.message));
-      }
     }
   }
 

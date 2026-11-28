@@ -7,9 +7,11 @@
 //   RESEND_API_KEY        for sending feedback emails
 //   FEEDBACK_FROM         e.g. "TNTgames Feedback <feedback@tntgames.fun>"
 //   FEEDBACK_TO           comma-separated list (defaults to the two owner addresses below)
-//   ADMIN_EMAILS          comma-separated list of accounts that can open /admin (same default)
+//   ADMIN_PASSWORD        the password for the dashboard at /admin
 
 "use strict";
+
+const crypto = require("crypto");
 
 const OWNER_EMAILS = ["michael.jose6@icloud.com", "michaeljose2345@gmail.com"];
 
@@ -25,7 +27,7 @@ function env() {
     resendKey: process.env.RESEND_API_KEY || "",
     feedbackFrom: process.env.FEEDBACK_FROM || "TNTgames Feedback <feedback@tntgames.fun>",
     feedbackTo: list(process.env.FEEDBACK_TO, OWNER_EMAILS),
-    adminEmails: list(process.env.ADMIN_EMAILS, OWNER_EMAILS).map((e) => e.toLowerCase())
+    adminPassword: process.env.ADMIN_PASSWORD || ""
   };
 }
 
@@ -56,15 +58,12 @@ async function db(e, path, options) {
   return type.includes("json") ? res.json() : null;
 }
 
-// Checks a signed-in player's access token and returns their account, or null.
-async function userFromToken(e, token) {
-  if (!token || !hasDatabase(e)) return null;
-  const res = await fetch(e.supabaseUrl + "/auth/v1/user", {
-    headers: { apikey: e.supabaseKey, Authorization: "Bearer " + token }
-  });
-  if (!res.ok) return null;
-  const user = await res.json().catch(() => null);
-  return user && user.id ? user : null;
+// Compares a password without leaking how much of it matched through timing.
+function samePassword(given, expected) {
+  if (!expected) return false;
+  const a = crypto.createHash("sha256").update(String(given || "")).digest();
+  const b = crypto.createHash("sha256").update(String(expected)).digest();
+  return crypto.timingSafeEqual(a, b);
 }
 
 // Request bodies arrive as JSON, or as text when sent with navigator.sendBeacon.
@@ -127,4 +126,4 @@ function clip(value, max) {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-module.exports = { env, hasDatabase, db, userFromToken, readBody, cors, send, deviceOf, clip, UUID };
+module.exports = { env, hasDatabase, db, samePassword, readBody, cors, send, deviceOf, clip, UUID };

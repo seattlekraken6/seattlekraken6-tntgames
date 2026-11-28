@@ -16,8 +16,6 @@
   }
 
   function formHTML(opts) {
-    var acct = window.TNTAccount;
-    var user = acct && acct.user && acct.user();
     var title = gameTitle(opts.game);
     return (
       '<form class="tnt-fb" novalidate>' +
@@ -29,7 +27,7 @@
       '<label class="tnt-fb-label" for="tnt-fb-msg-' + opts.uid + '">' + (title ? "Tell us about " + esc(title) : "Your message") + "</label>" +
       '<textarea id="tnt-fb-msg-' + opts.uid + '" name="message" rows="5" maxlength="4000" required placeholder="What happened, or what would make the game better?"></textarea>' +
       '<label class="tnt-fb-label" for="tnt-fb-email-' + opts.uid + '">Email <span class="tnt-fb-opt">(optional, if you want a reply)</span></label>' +
-      '<input id="tnt-fb-email-' + opts.uid + '" name="email" type="email" autocomplete="email" maxlength="200" value="' + esc((user && user.email) || "") + '" placeholder="you@example.com">' +
+      '<input id="tnt-fb-email-' + opts.uid + '" name="email" type="email" autocomplete="email" maxlength="200" placeholder="you@example.com">' +
       '<div class="tnt-fb-trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>' +
       '<p class="tnt-fb-error" role="alert" hidden></p>' +
       '<div class="tnt-fb-actions"><button class="btn" type="submit">Send feedback</button></div>' +
@@ -63,7 +61,7 @@
       showError("");
       submit.disabled = true;
       submit.textContent = "Sending";
-      var acct = window.TNTAccount || {};
+      var stats = window.TNTStats || {};
       fetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -74,8 +72,7 @@
           website: data.get("website"),
           game: opts.game || "",
           page: opts.page || location.pathname,
-          anonId: acct.anonId || "",
-          token: acct.token ? acct.token() : null
+          anonId: stats.anonId || ""
         })
       })
         .then(function (r) {
