@@ -36,10 +36,10 @@ window.TNT_GAMES = [
     title: "Drive to Survive",
     category: "Racing",
     genre: "racing",
-    tags: ["f1", "formula 1", "cars", "driving"],
-    tagline: "Race the 2026 Formula 1 season",
+    tags: ["f1", "grand prix", "cars", "driving"],
+    tagline: "Race a 24-race world championship",
     description:
-      "Take on the 2026 grid with 11 teams, 22 drivers and the full 24-race calendar. Jump into a quick race, chase hot laps in time trial, run a whole championship, or build your own team in career mode. Manage your tyres, pit stops and Overtake Mode to get to the front.",
+      "Take on a 2026-style grid of 11 teams and 22 drivers across a 24-race calendar. Jump into a quick race, chase hot laps in time trial, run a whole championship, or build your own team in career mode. Manage your tyres, pit stops and Overtake Mode to get to the front.",
     url: "https://seattlekraken6-drive-to-survive-2ld.vercel.app/",
     devices: "Keyboard, game controller, or a phone turned sideways",
     controls: [
