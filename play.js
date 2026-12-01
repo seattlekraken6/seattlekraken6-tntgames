@@ -34,7 +34,11 @@
 
   var stats = window.TNTStats || { referrer: "", track: function () {}, uuid: function () { return String(Date.now()); } };
   var feedback = window.TNTFeedback;
-  var gameOrigin = new URL(game.url).origin;
+  // The game is served from this site at /g/<slug>/play (vercel.json passes it through from the
+  // game's own Vercel link), so the game and the page share one address.
+  var framePath = T.framePath(game);
+  var gameOrigin = location.origin;
+  var config = window.TNT_CONFIG || {};
   var pagePath = T.playPath(game);
   var fullWindow = new URLSearchParams(location.search).has("full");
 
@@ -45,6 +49,12 @@
   document.getElementById("devices").textContent = game.devices ? "Play with: " + game.devices + "." : "";
   document.getElementById("newtab").href = pagePath + "?full=1";
   document.getElementById("controls").innerHTML = T.controlsHTML(game);
+  var guide = document.getElementById("guide");
+  if (guide && game.guide && game.guide.length) {
+    document.getElementById("guide-title").textContent = "How to play " + game.title;
+    document.getElementById("guide-body").innerHTML = T.guideHTML(game);
+    guide.hidden = false;
+  }
   var fbButton = document.getElementById("feedback-btn");
   if (fbButton) fbButton.setAttribute("data-feedback", game.slug);
 
@@ -74,7 +84,7 @@
     if (!m || m.tnt !== 1) return;
     if (m.type === "hello") {
       bridgeReady = true;
-      post({ type: "ready" });
+      post({ type: "ready", ads: config.ads || null });
     } else if (m.type === "feedback") {
       openFeedback();
     }
@@ -113,12 +123,66 @@
   document.addEventListener("visibilitychange", function () { if (document.hidden) beat(true); });
 
   // ---------------------------------------------------------------------------
+  // Bringing saves over from the game's old address
+  //
+  // Games used to run from their own Vercel link inside this page, so a player's saves live in
+  // that link's storage. Once per game, a tiny page on the old link hands them over and they're
+  // copied here (anything already saved here wins). It runs while the page loads, so it's
+  // normally finished before Play is pressed.
+
+  var moveKey = "tnt.moved." + game.slug;
+  var moved = (function () {
+    try { if (localStorage.getItem(moveKey)) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
+    var oldUrl;
+    try { oldUrl = new URL("tnt-move.html", game.url); } catch (e) { return Promise.resolve(); }
+    return new Promise(function (resolve) {
+      var box = document.createElement("iframe"), done = false;
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        window.removeEventListener("message", onMessage);
+        box.remove();
+        try {
+          if (ok) localStorage.setItem(moveKey, "1");
+          else {
+            // Stop trying after a few visits if the old link never answers.
+            var n = Number(localStorage.getItem(moveKey + ".tries") || 0) + 1;
+            localStorage.setItem(moveKey + ".tries", String(n));
+            if (n >= 3) localStorage.setItem(moveKey, "gave-up");
+          }
+        } catch (e) { /* storage blocked */ }
+        resolve();
+      }
+      function onMessage(e) {
+        if (e.source !== box.contentWindow || e.origin !== oldUrl.origin) return;
+        var m = e.data;
+        if (!m || m.tnt !== 1 || m.type !== "saves" || typeof m.data !== "object") return;
+        try {
+          Object.keys(m.data).forEach(function (k) {
+            if (typeof m.data[k] === "string" && localStorage.getItem(k) === null) localStorage.setItem(k, m.data[k]);
+          });
+          finish(true);
+        } catch (err) { finish(false); }
+      }
+      window.addEventListener("message", onMessage);
+      box.hidden = true;
+      box.title = "Moving saved games";
+      box.addEventListener("load", function () {
+        try { box.contentWindow.postMessage({ tnt: 1, type: "move" }, oldUrl.origin); } catch (e) { finish(false); }
+      });
+      box.src = oldUrl.href;
+      document.body.appendChild(box);
+      setTimeout(function () { finish(false); }, 4000);
+    });
+  })();
+
+  // ---------------------------------------------------------------------------
   // Starting the game
 
   function start() {
     if (frame) return frame;
     frame = document.createElement("iframe");
-    frame.src = game.url;
+    moved.then(function () { frame.src = framePath; });
     frame.title = game.title;
     frame.setAttribute("allow", "fullscreen; autoplay; gamepad; accelerometer; gyroscope; screen-wake-lock");
     frame.setAttribute("allowfullscreen", "");

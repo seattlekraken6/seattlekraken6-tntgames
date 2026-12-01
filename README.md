@@ -1,8 +1,9 @@
 # TNTgames
 
 The website for **www.tntgames.fun**: a homepage that lists your games and a page for each one.
-Each game still lives at its own Vercel link. This site shows it inside a TNTgames page, so
-players never leave tntgames.fun.
+Each game still lives at its own Vercel link, but players load it through tntgames.fun at
+`/g/<game>/play` (the lines in `vercel.json` pass those addresses through to the game's link).
+So the games run on your own domain, which Google AdSense needs, and players never leave tntgames.fun.
 
 ## How it works
 
@@ -28,12 +29,13 @@ of the site online. The error message in Vercel's deployment log says what to fi
 | `404.html` | Shown when someone opens a link that doesn't exist. |
 | `og/` | Share images (the picture shown when a link is posted). `og/<slug>.png` for each game, `og/tntgames.png` for the site. |
 | `favicon.svg`, `apple-touch-icon.png`, `icon-512.png` | Browser tab, phone home-screen and Google logo icons. |
-| `vercel.json` | Tells Vercel to run the build and serve clean links like `/play/retro-rink`. |
+| `vercel.json` | Tells Vercel to run the build, serve clean links like `/play/retro-rink`, and pass `/g/<game>/...` through to each game's own Vercel link. |
 | `stats.js` | Anonymous page-view and play-time stats for the dashboard (no names or emails). |
 | `feedback.js`, `feedback.html` | The feedback form (pop-up on every page, and its own page at `/feedback`). |
 | `admin.html`, `admin.js` | Your password-protected dashboard at `/admin`. |
 | `privacy.html` | The privacy page. |
-| `tnt-bridge.js` | The piece each game includes so it can talk to the site (pausing and the in-game Feedback button). The original lives here; each game has a copy. |
+| `about.html` | The About page. |
+| `tnt-bridge.js` | The piece each game includes so it can talk to the site (pausing, the in-game Feedback button and ads). The original lives here; each game has a copy. |
 | `api/` | Server code (runs on Vercel, never sent to browsers): sends feedback emails, records stats, serves the dashboard numbers. |
 | `supabase/schema.sql` | Sets up the database. Run it once in Supabase. |
 
@@ -77,17 +79,38 @@ Optional: `FEEDBACK_TO` (comma-separated; defaults to your two addresses) and `F
 
 Then **Deployments -> ... -> Redeploy**, open `www.tntgames.fun/admin` and enter your password.
 
+## Ads (Google AdSense)
+
+Ads stay off until you add your AdSense publisher id. Then, with no change to any game:
+
+- every page gets the tag AdSense uses to check the site is yours, and `/ads.txt` is made for you;
+- the games show an ad at natural breaks (after a game or race, between periods) when Google has
+  one ready, and offer optional "watch an ad for a reward" buttons.
+
+1. Sign up at [adsense.google.com](https://adsense.google.com) and add the site `tntgames.fun`.
+2. Copy your publisher id from **Account -> Settings -> Account information** (it looks like `pub-1234567890123456`).
+3. In Vercel, add the environment variable `ADSENSE_CLIENT` with that id, then redeploy.
+4. Back in AdSense, ask Google to review the site. Ads start showing once it's approved.
+5. In AdSense **Privacy & messaging**, turn on the consent message for Europe and the UK.
+
+To check the ads work before approval, also add `ADSENSE_TEST` = `on` and redeploy: the games then
+show Google's test ads. Remove it (and redeploy) to switch to real ads.
+
 ## Adding a new game
 
-1. Deploy the game to Vercel like your other games and copy its link.
+1. Deploy the game to Vercel like your other games and copy its link (ending in `/`). Its files
+   must use relative links (`src/game.js`, not `/src/game.js`), because players load it from
+   `tntgames.fun/g/<slug>/`.
 2. Open `games.js` on GitHub and click the pencil icon to edit it.
 3. Copy one of the game blocks, paste it at the end of the list, and change the values.
    The comments at the top of the file explain each one. Write a good `description`
    (3 to 6 sentences): it's the main text Google reads about the game.
-4. Commit. Vercel rebuilds tntgames.fun by itself in about a minute, including the sitemap.
+4. Add the game's two lines to the `rewrites` list in `vercel.json`. If you forget, the build stops
+   and its message shows the exact lines to paste.
+5. Commit. Vercel rebuilds tntgames.fun by itself in about a minute, including the sitemap.
    For the in-game Feedback option, copy `tnt-bridge.js` into the game and follow the
    instructions at the top of that file.
-5. Optional: add a 1200 × 630 picture at `og/<slug>.png` for when the game's link is shared.
+6. Optional: add a 1200 × 630 picture at `og/<slug>.png` for when the game's link is shared.
    Without one, the site's own share image is used.
 
 ## Trying it on your own computer
@@ -100,9 +123,10 @@ You need [Node.js](https://nodejs.org). In this folder run `node build.js`, then
 - **Main address:** the site's official address is `https://www.tntgames.fun`. Visitors who type
   `tntgames.fun` get sent there. If you ever change that in Vercel, change `SITE` at the top of
   `build.js` to match.
-- **Saved progress:** browsers keep a game's saves separate when it's played inside another site.
-  Progress saved while playing on tntgames.fun won't show up when you open the game's own
-  `.vercel.app` link, and the other way around.
+- **Saved progress:** saves made on tntgames.fun stay on tntgames.fun. Progress from the game's own
+  `.vercel.app` link doesn't show up there, and the other way around. Saves from before the games
+  moved to `/g/` are copied over automatically the first time a player opens each game's page
+  (each game has a small `tnt-move.html` page for this).
 - **Phones:** iPhones can't make part of a page full screen, so the Full screen button opens the
   game on its own there.
 - **Fonts:** the site uses Geist, a free font loaded from Google Fonts.

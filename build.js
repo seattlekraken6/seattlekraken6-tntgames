@@ -9,6 +9,7 @@
     dist/play/<slug>.html      one page per game, served at /play/<slug>
     dist/sitemap.xml           list of pages for Google (made from games.js automatically)
     dist/robots.txt            tells search engines where the sitemap is
+    dist/ads.txt               lists your Google AdSense account (once ADSENSE_CLIENT is set)
     ...plus every other file in the repo (styles, scripts, images)
 
   Writing the games into the HTML means search engines see them without running
@@ -43,7 +44,7 @@ const NOT_COPIED = new Set([
 ]);
 
 // Other pages that get the shared pieces (sign-in library, footer game links) filled in.
-const PAGES = ["feedback.html", "privacy.html", "admin.html"];
+const PAGES = ["feedback.html", "privacy.html", "admin.html", "about.html"];
 PAGES.forEach((p) => NOT_COPIED.add(p));
 
 // ---------------------------------------------------------------------------
@@ -51,6 +52,12 @@ PAGES.forEach((p) => NOT_COPIED.add(p));
 // (Project -> Settings -> Environment Variables). See README.md.
 
 const statsOn = !!(process.env.SUPABASE_URL && (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY));
+
+// Ads are switched on by adding ADSENSE_CLIENT (your AdSense publisher id, "ca-pub-..." or
+// "pub-...") in Vercel. ADSENSE_TEST=on shows Google's test ads instead of real ones.
+const adClientRaw = String(process.env.ADSENSE_CLIENT || "").trim();
+const adPub = (adClientRaw.match(/^(?:ca-)?(pub-\d{10,20})$/) || [])[1] || "";
+const ads = adPub ? { client: "ca-" + adPub, test: /^(on|1|true|yes)$/i.test(String(process.env.ADSENSE_TEST || "")) } : null;
 
 function fail(message) {
   console.error("\nBuild stopped: " + message + "\n");
@@ -85,6 +92,30 @@ for (const g of games) {
   seen.add(g.slug);
   if (!g.title) fail('the game with slug "' + g.slug + '" needs a title.');
   if (!/^https:\/\//.test(g.url)) fail(name + "'s url must start with https://");
+  if (!/\/$/.test(g.url)) fail(name + "'s url must end with a slash, like https://my-game.vercel.app/");
+}
+
+if (adClientRaw && !adPub) {
+  fail('ADSENSE_CLIENT in Vercel should look like "ca-pub-1234567890123456". It is "' + adClientRaw + '".');
+}
+
+// Each game is played from this site at /g/<slug>/play. vercel.json passes those addresses
+// through to the game's own Vercel link, so every game needs two lines there.
+{
+  let rewrites = [];
+  try { rewrites = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8")).rewrites || []; }
+  catch (err) { fail("vercel.json has a mistake in it (" + err.message + ")."); }
+  for (const g of games) {
+    const need = [
+      { source: "/g/" + g.slug + "/play", destination: g.url },
+      { source: "/g/" + g.slug + "/:path*", destination: g.url + ":path*" }
+    ];
+    const missing = need.filter((n) => !rewrites.some((r) => r.source === n.source && r.destination === n.destination));
+    if (missing.length) {
+      fail("vercel.json needs these lines in its \"rewrites\" list so " + (g.title || g.slug) + " can be played on the site:\n\n" +
+        missing.map((n) => "    " + JSON.stringify(n).replace(/,"/g, ', "').replace(/":/g, '": ')).join(",\n"));
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -302,6 +333,9 @@ for (const g of games) {
     description: T.paragraphsHTML(g.description || g.tagline),
     devices: g.devices ? "Play with: " + esc(g.devices) + "." : "",
     controls: T.controlsHTML(g),
+    "guide-open": g.guide && g.guide.length ? '<section class="panel guide" id="guide">' : '<section class="panel guide" id="guide" hidden>',
+    "guide-title": "How to play " + esc(g.title),
+    guide: T.guideHTML(g),
     "more-open": others.length ? '<section id="more">' : '<section id="more" hidden>',
     more: others.map(T.tileHTML).join(""),
     "footer-games": footerGames
@@ -321,13 +355,13 @@ for (const p of PAGES) {
 
 fs.writeFileSync(
   path.join(OUT, "config.js"),
-  "// Made by build.js. Public values only.\nwindow.TNT_CONFIG = " + JSON.stringify({ stats: statsOn }) + ";\n"
+  "// Made by build.js. Public values only.\nwindow.TNT_CONFIG = " + JSON.stringify({ stats: statsOn, ads: ads }) + ";\n"
 );
 
 // ---------------------------------------------------------------------------
 // Sitemap and robots.txt
 
-const urls = [SITE + "/"].concat(games.map((g) => abs(T.playPath(g))));
+const urls = [SITE + "/"].concat(games.map((g) => abs(T.playPath(g))), [abs("/about")]);
 fs.writeFileSync(
   path.join(OUT, "sitemap.xml"),
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -337,7 +371,28 @@ fs.writeFileSync(
 );
 fs.writeFileSync(path.join(OUT, "robots.txt"), "User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: " + SITE + "/sitemap.xml\n");
 
+// ---------------------------------------------------------------------------
+// AdSense: ads.txt, plus the tag on every page that tells Google the site is yours.
+
+if (ads) {
+  fs.writeFileSync(path.join(OUT, "ads.txt"), "google.com, " + adPub + ", DIRECT, f08c47fec0942fa0\n");
+  const tag = '<meta name="google-adsense-account" content="' + ads.client + '">';
+  (function walk(dir) {
+    for (const f of fs.readdirSync(dir)) {
+      const full = path.join(dir, f);
+      if (fs.statSync(full).isDirectory()) walk(full);
+      else if (f.endsWith(".html")) {
+        const html = fs.readFileSync(full, "utf8");
+        if (html.includes("</head>") && !html.includes("google-adsense-account")) fs.writeFileSync(full, html.replace("</head>", "  " + tag + "\n</head>"));
+      }
+    }
+  })(OUT);
+}
+
 console.log("Built " + SITE_NAME + ": homepage + " + games.length + " game pages -> dist/");
 console.log(statsOn
   ? "Stats are on."
   : "Stats are off. Add SUPABASE_URL and SUPABASE_SECRET_KEY in Vercel to switch them on.");
+console.log(ads
+  ? "Ads are on (" + ads.client + (ads.test ? ", test ads" : "") + ")."
+  : "Ads are off. Add ADSENSE_CLIENT in Vercel to switch them on.");

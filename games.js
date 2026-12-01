@@ -20,9 +20,13 @@
                 For more than one paragraph, leave a blank line between them ("\n\n").
     seoDescription  Optional. The short summary Google shows under the link (about 150
                 characters). Leave it out and one is written from the genre and tagline.
-    url         Where the game itself is hosted (its Vercel link).
+    url         Where the game itself is hosted (its Vercel link, ending in "/").
+                Players load it through tntgames.fun/g/<slug>/play, so vercel.json needs two
+                lines for each game. If they're missing, the build says exactly what to add.
     devices     What you can play it with.
     controls    List of [action, keys] pairs. Leave as [] if the game shows its own controls.
+    guide       Optional. A longer how-to-play guide shown on the game's page, as
+                [heading, text] pairs. Good for players and for Google.
     art         Built-in tile picture: "racing", "hockey" or "football".
                 Or remove "art" and set image: "/thumbs/my-game.png" to use your own picture
                 (put the picture in a "thumbs" folder in the repo).
@@ -51,6 +55,18 @@ window.TNT_GAMES = [
       ["Switch camera", "C (controller: Y)"],
       ["Pause", "Esc (controller: Start)"]
     ],
+    guide: [
+      ["Pick a mode",
+        "Quick Race drops you into one Grand Prix at any of the 24 circuits, with your choice of driver, race length and AI difficulty. Time Trial is just you and the clock: chase a hot lap with no traffic. Championship runs the whole 24-race season for one of the 22 drivers, with points after every race. My Team Career lets you design your own team, from its name and colours to its logo and livery, and build it up over several seasons."],
+      ["Driving fast",
+        "Brake in a straight line before the corner, turn in, then squeeze the throttle as the car straightens up. The assists in the race menu (braking assist, traction control, ABS and the racing line) make the car easier to handle while you learn. Turn them off once you're comfortable: you'll be quicker without them."],
+      ["Energy and Overtake Mode",
+        "Your car stores electrical energy. Press Q to switch between Harvest (saves energy), Balanced and Attack (spends it for more speed). Hold Space for a boost. Get within one second of the car ahead at the detection point and Overtake Mode switches on for the next lap, giving you extra speed down the straights to make the pass."],
+      ["Tyres and pit stops",
+        "Every Grand Prix needs one pit stop onto a different tyre compound. Softer tyres are faster but wear out sooner, so plan when to stop. Press T to choose the tyres you'll get, then P to come in. When the Safety Car comes out, your team will tell you it's a good time to pit."],
+      ["My Team and leaderboards",
+        "In My Team Career, race results earn research points (RP) to spend on car upgrades, and your upgrades and driver ratings carry into the next season. Quick Race also posts to online leaderboards for each circuit: fastest lap, most overtakes and biggest comeback."]
+    ],
     art: "racing",
     featured: true
   },
@@ -59,13 +75,35 @@ window.TNT_GAMES = [
     title: "Retro Rink",
     category: "Sports",
     genre: "hockey",
-    tags: ["hockey", "nhl", "ice"],
-    tagline: "Arcade hockey with real rosters",
+    tags: ["hockey", "ice hockey", "arcade", "franchise"],
+    tagline: "Arcade hockey, 32 cities",
     description:
-      "Fast arcade hockey shown through a TV-style broadcast camera, with real rosters and player ratings. Play a single game, or take a team through a full franchise and build it into a champion.",
+      "Fast arcade hockey shown through a TV-style broadcast camera. Pick one of 32 city teams, each with a full roster of skaters and goalies, and play a quick game or take a team through a full franchise: trades, the draft, free agents and a run at the championship.",
     url: "https://retro-rink.vercel.app/",
-    devices: "Keyboard",
-    controls: [],
+    devices: "Keyboard (on a phone you can run a franchise and sim games)",
+    controls: [
+      ["Skate", "W A S D or arrow keys"],
+      ["Shoot, body check", "J or Space"],
+      ["Pass, poke check, block", "K or Z"],
+      ["Deke, grab", "L or X"],
+      ["Switch player", "Q or C"],
+      ["Hustle", "Shift"],
+      ["Skill skating", "E or B"],
+      ["Drop the gloves", "F or V"],
+      ["Pause", "Esc or P"]
+    ],
+    guide: [
+      ["Quick game or franchise",
+        "A quick game is one game between any two teams, at Rookie, Pro or All-Star difficulty. In a franchise you pick a team and run it for as many seasons as you like: play each game on the ice or sim it, then make the moves that turn a team into a champion. You can change every key in Controls."],
+      ["Scoring goals",
+        "Hold Shift to hustle up the ice, then deke (L) to get past a defender. Shoot when you have a clear lane to the net. The game marks good one-timer chances with a green 1T tag: pass to that player and shoot as soon as the puck arrives. On defense, use poke checks and body checks to win the puck back, but checks from behind can draw a penalty."],
+      ["Coaching credits",
+        "Wins earn coaching credits (CC), and wins you play on the ice pay double. Spend them on free agents, re-signing your stars, and three facilities: Training (players earn XP faster), Arena (more fans and more CC per win) and Scouting (better draft prospects)."],
+      ["Players and X-Factors",
+        "Players gain XP in games and level up, which raises their ratings. Every season they also grow or decline a little in the offseason. Some players have X-Factors: special abilities like Wheels for speed or Rocket for a booming shot. A player earns a new one the first time his overall reaches 85, 90 and 95."],
+      ["Seasons and the playoffs",
+        "The top eight teams in each conference make the playoffs. Then comes the offseason: re-sign players whose contracts are ending, draft prospects and sign free agents. Stay under the salary cap, or switch the cap off when you start a franchise."]
+    ],
     art: "hockey"
   },
   {
@@ -73,13 +111,34 @@ window.TNT_GAMES = [
     title: "City Gridiron",
     category: "Sports",
     genre: "football",
-    tags: ["football", "nfl", "quarterback"],
+    tags: ["football", "american football", "quarterback", "franchise"],
     tagline: "3D football, city against city",
     description:
-      "A 3D football game where every team plays for its city. Line up under center, find your receiver and lead your team down the field, then make trades and build a roster that can win it all.",
+      "A 3D football game where every team plays for its city. Line up under center, find your receiver and lead your team down the field, then make trades and build a roster that can win it all. Start a franchise with any of 32 teams, or begin as a high school senior and play your way to the pros.",
     url: "https://city-remix-bowl.vercel.app/",
-    devices: "Mouse and keyboard",
-    controls: [],
+    devices: "Keyboard and mouse, or a phone or tablet",
+    controls: [
+      ["Snap the ball", "Space (or tap)"],
+      ["Run", "W A S D or arrow keys (drag on a phone)"],
+      ["Throw", "The receiver's number key (or tap him)"],
+      ["Juke / spin", "Space / E or F"],
+      ["Pitch the ball", "L"],
+      ["Switch defender", "Q"],
+      ["Timeout, hurry-up, spike", "T, H, K"],
+      ["Replay", "R"]
+    ],
+    guide: [
+      ["Pick how to play",
+        "Start a franchise with any of the 32 city teams, or begin as a high school senior: earn a scholarship, play college ball, then hear your name called at the Pro Draft. Prefer to skip ahead? Start as a first-year pro."],
+      ["On offense",
+        "The coach suggests plays for the situation, or open the full playbook, including trick plays like the flea flicker. Snap with Space, then each receiver shows his route in his own color and number: press the number to throw to him. With the ball, Space jukes and E or F spins. At the line you can audible to a new play or change one receiver's route."],
+      ["On defense",
+        "Pick a coverage, then control the player under the blue marker. Run into the ball carrier to tackle, press Space to dive at him, or press it as a pass arrives to knock it down. Q switches to the defender nearest the ball. Intercept a pass and you can run it back."],
+      ["Clock and weather",
+        "After a play that ends in bounds the clock keeps running, so call your next play quickly when time matters. Each team has three timeouts per half (T). Hurry-up (H) saves time between plays and a spike (K) stops the clock. Rain and snow make the ball harder to throw and hold, and wind moves passes and kicks."],
+      ["Building your team",
+        "Every game earns training points. Spend them to raise player ratings or sign free agents. Name up to four captains, who each play two points better, make trades and draft rookies. Star players have X-Factors: special abilities that switch on after a couple of good plays, shown by a gold ring."]
+    ],
     art: "football"
   }
 ];

@@ -914,3 +914,9 @@ table.data th:last-child, table.data td:last-child { padding-right: 0; }
 }
 .admin-login input:focus { outline: none; border-color: var(--focus); }
 .admin-msg .tnt-fb-error { margin-top: 12px; }
+
+/* How-to-play guide under the game */
+.guide { margin-top: 20px; }
+.guide h3 { margin: 20px 0 6px; font-size: 16px; font-weight: 600; letter-spacing: -0.005em; }
+.guide h3:first-of-type { margin-top: 10px; }
+.guide p { max-width: 72ch; color: #d4d7e0; margin: 0 0 8px; }

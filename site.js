@@ -192,7 +192,19 @@
     return html + '<p class="devices">Click inside the game if the keys stop working. Use Full screen for the best view.</p>';
   }
 
+  // Where the game itself is loaded from: this site, passed through to the game's Vercel link.
+  function framePath(game) { return "/g/" + game.slug + "/play"; }
+
+  // The longer how-to-play guide from games.js: [heading, text] pairs.
+  function guideHTML(game) {
+    return (game.guide || []).map(function (part) {
+      return "<h3>" + escapeHTML(part[0]) + "</h3>" + paragraphsHTML(part[1]);
+    }).join("");
+  }
+
   window.TNT = {
+    framePath: framePath,
+    guideHTML: guideHTML,
     artFor: artFor,
     controlsHTML: controlsHTML,
     paragraphsHTML: paragraphsHTML,
