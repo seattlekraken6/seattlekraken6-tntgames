@@ -23,11 +23,14 @@
     url         Where the game itself is hosted (its Vercel link, ending in "/").
                 Players load it through tntgames.fun/g/<slug>/play, so vercel.json needs two
                 lines for each game. If they're missing, the build says exactly what to add.
+    local       Use local: true (instead of url) for a game whose files live in this repo, in
+                the folder g/<slug>/ with the game itself at g/<slug>/play.html. It needs no
+                Vercel project of its own and no lines in vercel.json.
     devices     What you can play it with.
     controls    List of [action, keys] pairs. Leave as [] if the game shows its own controls.
     guide       Optional. A longer how-to-play guide shown on the game's page, as
                 [heading, text] pairs. Good for players and for Google.
-    art         Built-in tile picture: "racing", "hockey" or "football".
+    art         Built-in tile picture: "racing", "hockey", "football" or "jets".
                 Or remove "art" and set image: "/thumbs/my-game.png" to use your own picture
                 (put the picture in a "thumbs" folder in the repo).
     featured    true = show it in the big banner at the top of the homepage.
@@ -140,5 +143,43 @@ window.TNT_GAMES = [
         "Every game earns training points. Spend them to raise player ratings or sign free agents. Name up to four captains, who each play two points better, make trades and draft rookies. Star players have X-Factors: special abilities that switch on after a couple of good plays, shown by a gold ring."]
     ],
     art: "football"
+  },
+  {
+    slug: "fighter-force",
+    title: "Fighter Force",
+    category: "Action",
+    genre: "fighter jet",
+    tags: ["planes", "jets", "dogfight", "air combat", "flight", "shooter", "aircraft carrier"],
+    tagline: "3D jet combat across two campaigns",
+    description:
+      "Fly a fighter jet through 12 missions across two campaigns. Intercept bomber raids, dogfight enemy aces, sink warships with bombs, sneak up a canyon under enemy radar and bring down the Leviathan, a giant flying fortress. Launch from an aircraft carrier and land back on its deck to repair and rearm.\n\nEvery mission earns credits to buy new jets, engine and armor upgrades and paint jobs, and medals carry you up the ranks from Second Lieutenant to Colonel. New to flying? Flight School teaches the basics in 12 quick steps, and Instant Action throws endless waves of fighters at you for a high score.",
+    seoDescription: "Free 3D fighter jet game: dogfights, bombing runs, carrier landings and a flying-fortress boss across 12 missions. Play in your browser.",
+    local: true,
+    devices: "Keyboard and mouse, game controller, or a phone or tablet",
+    controls: [
+      ["Fly", "W A S D or arrow keys (Q and E for rudder)"],
+      ["Afterburner / air brake", "Shift / Z"],
+      ["Guns", "Space or left mouse"],
+      ["Fire missile, bomb or rockets", "F or right mouse"],
+      ["Switch weapon", "R"],
+      ["Flares / chaff", "X / V"],
+      ["Next target", "T or Tab"],
+      ["Wingman orders", "1 attack, 2 cover me, 3 engage, 4 form up"],
+      ["Camera / night vision", "C / N"],
+      ["Pause", "Esc"]
+    ],
+    guide: [
+      ["Pick how to play",
+        "The campaign has two theaters. Kestrel Valley is six missions over green valleys and mountains, ending in a duel with the ace Crimson 1. Win three missions there to open the Saffron Coast: desert canyons, open sea, a night attack and the Leviathan. Flight School walks you through flying and fighting step by step, and Instant Action is endless waves for a high score."],
+      ["Locking on and firing",
+        "Keep a target inside the big circle until its box turns solid red, then press F to fire a missile. Heat-seeking IR missiles lock fast at short range; radar missiles reach 7 km. For guns, put the small lead circle on the enemy and hold Space. Bombs drop where the amber bomb circle sits, and rockets fly to the small cross."],
+      ["Staying alive",
+        "When MISSILE flashes, the HUD tells you what is coming. Drop flares (X) against heat-seekers and chaff (V) against radar missiles and SAMs, then turn hard across the missile's path. Hard turns pull G-forces: hold one too long and your vision grays out, so ease off before it goes black."],
+      ["The carrier",
+        "Saffron Coast missions fly from the carrier RESOLUTE. Hold the afterburner to launch. To land, come in from behind the ship, follow the glide-path hints, slow below 300 knots with the air brake and touch down on the back half of the deck with your wings level. Landing mid-mission repairs and rearms your jet."],
+      ["Credits, jets and medals",
+        "Missions pay credits, with a bonus for a better grade. Spend them in the Hangar on the stealthy Wraith or the top-tier Valkyrie, on engine, armor, seeker and magazine upgrades, and on paint jobs. Your Pilot Record shows your rank, 14 medals to earn and your best Instant Action scores."]
+    ],
+    art: "jets"
   }
 ];

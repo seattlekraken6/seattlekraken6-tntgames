@@ -134,6 +134,7 @@
   var moved = (function () {
     try { if (localStorage.getItem(moveKey)) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
     var oldUrl;
+    if (game.local || !game.url) return Promise.resolve(); // hosted here from the start: nothing to move
     try { oldUrl = new URL("tnt-move.html", game.url); } catch (e) { return Promise.resolve(); }
     return new Promise(function (resolve) {
       var box = document.createElement("iframe"), done = false;

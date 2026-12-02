@@ -113,6 +113,13 @@ show Google's test ads. Remove it (and redeploy) to switch to real ads.
 6. Optional: add a 1200 × 630 picture at `og/<slug>.png` for when the game's link is shared.
    Without one, the site's own share image is used.
 
+### Games hosted in this repo
+
+A game can also live right here instead of at its own Vercel link. Put its files in
+`g/<slug>/` with the game itself at `g/<slug>/play.html`, then give its block in `games.js`
+`local: true` instead of a `url`. It needs no lines in `vercel.json`. Fighter Force works this way:
+its single file is `g/fighter-force/play.html`, next to its copy of `tnt-bridge.js`.
+
 ## Trying it on your own computer
 
 You need [Node.js](https://nodejs.org). In this folder run `node build.js`, then serve the

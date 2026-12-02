@@ -91,6 +91,12 @@ for (const g of games) {
   if (seen.has(g.slug)) fail('two games use the slug "' + g.slug + '". Each game needs its own.');
   seen.add(g.slug);
   if (!g.title) fail('the game with slug "' + g.slug + '" needs a title.');
+  if (g.local) {
+    // The game's files live in this repo at g/<slug>/, with the game itself in g/<slug>/play.html.
+    if (g.url) fail(name + ' has local: true, so leave out its url (the game is in this repo at g/' + g.slug + '/).');
+    if (!fs.existsSync(path.join(ROOT, "g", g.slug, "play.html"))) fail(name + " has local: true, but g/" + g.slug + "/play.html is missing.");
+    continue;
+  }
   if (!/^https:\/\//.test(g.url)) fail(name + "'s url must start with https://");
   if (!/\/$/.test(g.url)) fail(name + "'s url must end with a slash, like https://my-game.vercel.app/");
 }
@@ -106,6 +112,7 @@ if (adClientRaw && !adPub) {
   try { rewrites = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8")).rewrites || []; }
   catch (err) { fail("vercel.json has a mistake in it (" + err.message + ")."); }
   for (const g of games) {
+    if (g.local) continue; // served straight from this repo's g/<slug>/ folder
     const need = [
       { source: "/g/" + g.slug + "/play", destination: g.url },
       { source: "/g/" + g.slug + "/:path*", destination: g.url + ":path*" }

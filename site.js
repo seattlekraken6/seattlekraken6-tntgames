@@ -75,6 +75,22 @@
       '<path d="M-28 -16 Q-24 0 -28 16 M28 -16 Q24 0 28 16" stroke="#FFFFFF" stroke-width="4" fill="none"/>' +
       '<line x1="-14" y1="0" x2="14" y2="0" stroke="#FFFFFF" stroke-width="3"/>' +
       '<g stroke="#FFFFFF" stroke-width="3"><line x1="-9" y1="-5" x2="-9" y2="5"/><line x1="-3" y1="-5" x2="-3" y2="5"/><line x1="3" y1="-5" x2="3" y2="5"/><line x1="9" y1="-5" x2="9" y2="5"/></g>' +
+      "</g></svg>",
+    jets:
+      '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+      '<rect width="400" height="300" fill="#2D6BD8"/>' +
+      '<g fill="#FFFFFF" fill-opacity=".9"><ellipse cx="60" cy="262" rx="90" ry="26"/><ellipse cx="140" cy="276" rx="70" ry="22"/><ellipse cx="350" cy="250" rx="80" ry="22"/><ellipse cx="300" cy="44" rx="56" ry="14"/></g>' +
+      '<g stroke="#FFFFFF" stroke-opacity=".8" stroke-width="5" stroke-linecap="round"><line x1="179" y1="110" x2="-32" y2="243"/><line x1="235" y1="198" x2="23" y2="331"/></g>' +
+      '<g transform="translate(345 120)"><rect x="-24" y="-24" width="48" height="48" fill="none" stroke="#E8322B" stroke-width="4"/>' +
+      '<path d="M0 -12 L4 2 L14 6 L4 6 L3 12 L-3 12 L-4 6 L-14 6 L-4 2 Z" fill="#14151B"/></g>' +
+      '<g transform="translate(230 140) rotate(-32)">' +
+      '<path d="M-50 -4 L-74 0 L-50 4 Z" fill="#FFC53D"/>' +
+      '<path d="M20 -5 L-18 -52 L-34 -52 L-24 -5 Z" fill="#D9DEE3"/><path d="M20 5 L-18 52 L-34 52 L-24 5 Z" fill="#D9DEE3"/>' +
+      '<rect x="-34" y="-55" width="16" height="6" fill="#E8322B"/><rect x="-34" y="49" width="16" height="6" fill="#E8322B"/>' +
+      '<path d="M-32 -6 L-52 -24 L-60 -24 L-50 -6 Z" fill="#D9DEE3"/><path d="M-32 6 L-52 24 L-60 24 L-50 6 Z" fill="#D9DEE3"/>' +
+      '<path d="M72 0 L42 -7 L-44 -8 L-52 -4 L-52 4 L-44 8 L42 7 Z" fill="#F2F4F6"/>' +
+      '<ellipse cx="36" cy="0" rx="13" ry="4.5" fill="#14151B"/>' +
+      '<path d="M-44 -8 L-52 -4 L-52 4 L-44 8 Z" fill="#E8322B"/>' +
       "</g></svg>"
   };
 
@@ -121,7 +137,7 @@
 
   function visibleGames() {
     return (window.TNT_GAMES || []).filter(function (g) {
-      return g && g.slug && g.url && !g.hidden;
+      return g && g.slug && (g.url || g.local) && !g.hidden;
     });
   }
 
