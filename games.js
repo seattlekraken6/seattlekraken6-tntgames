@@ -30,7 +30,7 @@
     controls    List of [action, keys] pairs. Leave as [] if the game shows its own controls.
     guide       Optional. A longer how-to-play guide shown on the game's page, as
                 [heading, text] pairs. Good for players and for Google.
-    art         Built-in tile picture: "racing", "hockey", "football" or "jets".
+    art         Built-in tile picture: "racing", "hockey", "football", "jets" or "themepark".
                 Or remove "art" and set image: "/thumbs/my-game.png" to use your own picture
                 (put the picture in a "thumbs" folder in the repo).
     featured    true = show it in the big banner at the top of the homepage.
@@ -181,5 +181,39 @@ window.TNT_GAMES = [
         "Missions pay credits, with a bonus for a better grade. Spend them in the Hangar on the stealthy Wraith or the top-tier Valkyrie, on engine, armor, seeker and magazine upgrades, and on paint jobs. Your Pilot Record shows your rank, 14 medals to earn and your best Instant Action scores."]
     ],
     art: "jets"
+  },
+  {
+    slug: "micromanager",
+    title: "Micromanager",
+    category: "Simulation",
+    genre: "theme park",
+    tags: ["amusement park", "tycoon", "roller coaster", "builder", "management", "kids", "idle", "monkey mart"],
+    tagline: "Run your own theme park on foot",
+    description:
+      "Walk around your very own theme park and do every job yourself. Sell tickets at the gate, pick up the cash your rides make, carry popcorn and ice cream to the snack stands, fix rides when they break down and stand on the build spots to buy new rides. Open four themed lands, from Jungle Jamboree to the Space Station, and climb from an empty field to the busiest park in town.\n\nDesign your own roller coaster with hills, loops and giant drops, then hop on for a first-person ride. Hire ticket sellers, janitors, stockers, mechanics, cash collectors and dancing mascots, and train them to work faster. Spend your money at the Wardrobe on hats, shirts, speedy shoes, bigger backpacks and a pet that fetches cash for you. Every day brings a surprise, like a parade, a rainstorm, a lost puppy or a hunt for golden coins.",
+    seoDescription: "Free theme park game: walk around your park, build rides, design roller coasters, hire helpers and dress up your manager. Play in your browser.",
+    local: true,
+    devices: "Keyboard, mouse, or a phone or tablet",
+    controls: [
+      ["Walk", "W A S D or arrow keys, or drag on the screen"],
+      ["Walk to a spot", "Click or tap it (or tap the map)"],
+      ["Ride the ride you're next to", "E"],
+      ["Rename a ride", "R"],
+      ["Coaster workshop", "B (next to your coaster)"],
+      ["Close a window", "Esc"]
+    ],
+    guide: [
+      ["Getting started",
+        "Stand on the yellow spot behind the ticket booth to let guests in. Every ride and snack stand makes a pile of cash next to it: walk over a pile to pick it up. Stand on a dashed circle to build something new, and your money flows in until it's finished. The yellow arrows always point to your next goal."],
+      ["Snacks and broken rides",
+        "Walk past a snack machine to grab food, then walk to its stand's counter to fill it up. Empty stands make hungry guests grumpy. When a ride shows a wrench, stand next to it until it's fixed."],
+      ["Goals, stars and stickers",
+        "Captain Pip gives you goals. Finishing them earns stars, and stars open new lands like Thrill Hill, Pirate Cove and the Space Station, plus the coolest rides. Collect stickers for things like finding the lost puppy or building a coaster that's way too scary."],
+      ["Helpers and the Wardrobe",
+        "Walk into the Staff Office to hire helpers who sell tickets, sweep, stock snacks, fix rides, collect cash or dance with your guests. Train them to make them faster. At the Wardrobe you can buy hats and shirts just for fun, plus shoes that make you walk faster, bags that carry more snacks, and pets that fetch cash for you."],
+      ["Build your own coaster",
+        "Stand next to your roller coaster and open the workshop. Add hills, loops, corkscrews, tunnels, splashes and giant drops, and watch the Fun and Scary meters. Too scary and guests get sick. Press Test ride to try it first."]
+    ],
+    art: "themepark"
   }
 ];

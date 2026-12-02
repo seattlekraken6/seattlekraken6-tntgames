@@ -117,8 +117,8 @@ show Google's test ads. Remove it (and redeploy) to switch to real ads.
 
 A game can also live right here instead of at its own Vercel link. Put its files in
 `g/<slug>/` with the game itself at `g/<slug>/play.html`, then give its block in `games.js`
-`local: true` instead of a `url`. It needs no lines in `vercel.json`. Fighter Force works this way:
-its single file is `g/fighter-force/play.html`, next to its copy of `tnt-bridge.js`.
+`local: true` instead of a `url`. It needs no lines in `vercel.json`. Fighter Force and Micromanager
+work this way: each is a single file, `g/<slug>/play.html`, next to its copy of `tnt-bridge.js`.
 
 ## Trying it on your own computer
 
