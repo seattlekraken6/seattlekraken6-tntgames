@@ -454,7 +454,8 @@ const MEDAL=Object.fromEntries(MEDALS.map(m=>[m[0],{id:m[0],name:m[1],desc:m[2],
 const RANKS=[[0,'Second Lieutenant','2LT'],[2500,'First Lieutenant','1LT'],[7000,'Captain','CPT'],[15000,'Major','MAJ'],[30000,'Lieutenant Colonel','LTC'],[55000,'Colonel','COL']];
 function rankOf(xp){let i=0;for(let k=0;k<RANKS.length;k++)if(xp>=RANKS[k][0])i=k;return i}
 // Easier across the board (Dec 2026): enemies aim worse, turn slower, hit softer, fire less often, and flares work more often.
-const DIFF=[{n:'Rookie',skill:.55,agi:.75,gun:.7,msl:18,flare:.97,cd:1.8},{n:'Veteran',skill:.75,agi:.87,gun:1.3,msl:30,flare:.88,cd:1.3},{n:'Ace',skill:1,agi:1,gun:2.4,msl:45,flare:.75,cd:.9}];
+// spd: enemy aircraft fly at this share of their normal speeds (cruise, top and stall speed).
+const DIFF=[{n:'Rookie',skill:.55,agi:.75,gun:.7,msl:18,flare:.97,cd:1.8,spd:.8},{n:'Veteran',skill:.75,agi:.87,gun:1.3,msl:30,flare:.88,cd:1.3,spd:.9},{n:'Ace',skill:1,agi:1,gun:2.4,msl:45,flare:.75,cd:.9,spd:1}];
 const D=()=>DIFF[settings.diff]||DIFF[1];
 const CMX=[1.5,1.25,1]; // extra flares and chaff on Rookie and Veteran
 const AI={
@@ -1661,7 +1662,9 @@ const V=(x,y,z)=>new V3(x,y,z);
 function headingTo(fx,fz,tx,tz){return Math.atan2(tx-fx,-(tz-fz))}
 function spawnAI(type,team,x,y,z,h,o){
   o=o||{};const red=team==='red';
-  const p=new Plane(type,team,Object.assign({},o,{skill:(o.skill!=null?o.skill:.6)*(red?D().skill:1),agility:red?D().agi:1}));
+  // Each enemy gets its own copy of its speeds, slowed by difficulty (missions can also tweak their copy).
+  const base=o.stats||AI[type],sp=red?(D().spd||1):1,stats=red?Object.assign({},base,{cruise:base.cruise*sp,max:base.max*sp,min:base.min*sp}):base;
+  const p=new Plane(type,team,Object.assign({},o,{stats,skill:(o.skill!=null?o.skill:.6)*(red?D().skill:1),agility:red?D().agi:1}));
   y=Math.max(y,surfaceAt(x,z)+(type==='fortress'?700:500));p.pos.set(x,y,z);p.setHeading(h);p.sync();G.planes.push(p);return p;
 }
 const ACE_TAUNT={Hammerhead:'Hammerhead here. You will not touch my bombers.',Jackal:'Jackal leading. Spread out and box him in.',Nightjar:'Nightjar scrambling. This valley is ours.',
@@ -1689,7 +1692,7 @@ function spawnWave(n,o){
 }
 function makeWingman(){
   const P=G.player;const w=spawnAI('wing','blue',0,0,0,0,{name:'Viper 2',role:'wing',skill:.85,model:'viper',num:'02',msl:10,flares:8,chaff:8});
-  P.right(_b);w.pos.copy(P.pos).addScaledVector(_b,70).addScaledVector(P.f,-60);w.q.copy(P.q);w.f.copy(P.f);w.speed=P.speed;w.sync();G.wing=w;G.wingOrder='engage';return w;
+  P.right(_b);w.pos.copy(P.pos).addScaledVector(_b,70).addScaledVector(P.f,-60);w.pos.y=Math.max(w.pos.y,surfaceAt(w.pos.x,w.pos.z)+260);w.q.copy(P.q);w.f.copy(P.f);w.speed=Math.max(P.speed,w.st.cruise*.8);w.sync();G.wing=w;G.wingOrder='engage';return w;
 }
 function addRing(pos,r,head){const m=buildRing(r);m.position.copy(pos);m.rotation.y=-head;scene.add(m);const R={mesh:m,pos:pos.clone(),r,passed:false};G.rings.push(R);return R}
 function clearRings(){for(const r of G.rings){scene.remove(r.mesh);r.mesh.material.dispose()}G.rings=[]}
@@ -2038,7 +2041,7 @@ const ORDERS=['engage','attack','cover','form'];
 const ORDER_TXT={attack:['Viper 2, attack my target.','Copy, engaging your target.','ATTACK MY TARGET'],cover:['Viper 2, cover me.','On your six. Nobody touches you.','COVER ME'],
   engage:['Viper 2, engage at will.','Weapons free, picking my own targets.','ENGAGE AT WILL'],form:['Viper 2, form up on me.','Rejoining on your wing.','FORM UP']};
 function setWingOrder(o){
-  if(!valid(G.wing)){flashMsg('NO WINGMAN ON THIS MISSION',1.2);return}
+  if(!valid(G.wing)){flashMsg(G.wingPending?'VIPER 2 JOINS ONCE YOU ARE AIRBORNE':G.mission&&(G.mission.tutorial||G.mission.instant)?'NO WINGMAN ON THIS MISSION':'VIPER 2 IS DOWN',1.2);return}
   G.wingOrder=o;G.wing.retargetT=0;const t=ORDER_TXT[o];flashMsg('WINGMAN: '+t[2],1.2);
   radio('Viper 1',t[0],'ally');setTimeout(()=>{if(valid(G.wing))radio('Viper 2',t[1],'ally')},900);
 }
@@ -2457,11 +2460,13 @@ function startMission(m){
   G.mission=m;G.cid=m.cid||null;G.midx=m.idx!=null?m.idx:-1;
   G.loadout=progress.loadout[missionKey(m)]||m.load||'air';
   Object.assign(G,{t:0,kills:0,airKills:0,aceKills:0,shipKills:0,score:0,shots:0,hits:0,dmg:0,hurt:0,shake:0,splash:0,hitT:0,banner:3.5,ending:null,ms:{},outT:0,toneT:0,
-    phase:'fly',timeScale:1,killcam:null,gB:0,gR:0,wingOrder:'engage',nvg:false,msg:'',msgT:0,maxDetect:0,landings:0,camToggles:0,firePulse:false});
+    phase:'fly',timeScale:1,killcam:null,gB:0,gR:0,wingOrder:'engage',wingPending:false,nvg:false,msg:'',msgT:0,maxDetect:0,landings:0,camToggles:0,firePulse:false});
   setSky(m.sky);
   $('#tut').hidden=true;$('#radio').innerHTML='';
   const P=startPlayer(m);camQ.copy(P.q);
   m.setup();
+  // Every mission (not Flight School or Instant Action) gets Viper 2. Carrier launches pick him up once airborne.
+  if(!m.tutorial&&!m.instant&&!G.wing){if(G.phase==='fly'){makeWingman();radio('Viper 2','Viper 2, on your wing.','ally')}else G.wingPending=true}
   G.state='play';showScreen(null);
   $('#obj').hidden=false;$('#radio').hidden=false;$('#touch').hidden=!G.touch;
   const nb=$('#nvgbtn');nb.hidden=curSky!=='night';nb.classList.remove('on');
@@ -2568,7 +2573,7 @@ function openBrief(cid,i){
   if(G.state!=='menu')toMenuWorld();
   ensureWorld(m.theater);
   $('#b-eye').textContent=`${CAMP[cid].name} · Mission ${i+1} of ${CAMP[cid].missions.length} · ${m.kind}`;$('#b-name').textContent=m.code;
-  $('#b-kv').innerHTML=`<dt>Area</dt><dd>${esc(m.loc)}</dd><dt>Time</dt><dd>${m.clock} local</dd><dt>Launch</dt><dd>${m.startCarrier?'Carrier RESOLUTE':'Airborne'}</dd><dt>Reward</dt><dd>${fmt(m.reward)} cr</dd><dt>Difficulty</dt><dd>${D().n}</dd>`;
+  $('#b-kv').innerHTML=`<dt>Area</dt><dd>${esc(m.loc)}</dd><dt>Time</dt><dd>${m.clock} local</dd><dt>Launch</dt><dd>${m.startCarrier?'Carrier RESOLUTE':'Airborne'}</dd>${m.tutorial||m.instant?'':'<dt>Wingman</dt><dd>Viper 2</dd>'}<dt>Reward</dt><dd>${fmt(m.reward)} cr</dd><dt>Difficulty</dt><dd>${D().n}</dd>`;
   $('#b-text').textContent=m.text;$('#b-obj').innerHTML=m.obj.map(o=>`<li>${esc(o)}</li>`).join('');$('#b-intel').textContent=m.intel;
   renderLoadout();drawMap(m);showScreen('s-brief');
 }
@@ -2787,6 +2792,7 @@ function update(dt,rdt){
   G.planes=G.planes.filter(p=>p.alive);G.missiles=G.missiles.filter(m=>m.alive);
   FIRE.update(dt);SMOKE.update(dt);
   const m=G.mission;
+  if(G.wingPending&&G.phase==='fly'&&valid(G.player)&&G.player.pos.y-surfaceAt(G.player.pos.x,G.player.pos.z)>200){G.wingPending=false;makeWingman();radio('Viper 2','Viper 2 joining up on your wing.','ally')}
   if(m.update&&!G.ending)m.update(dt);
   if(!G.ending){const r=m.check();if(r==='win')endMission(true);else if(r&&r.startsWith('lose:'))endMission(false,r.slice(5))}
   if(G.ending){G.ending.t+=rdt;if(G.ending.t>(G.ending.win?3.4:3.6)&&!G.killcam)finishMission()}
