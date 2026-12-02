@@ -354,9 +354,15 @@ for (const g of games) {
 // ---------------------------------------------------------------------------
 // Other pages and the public settings file
 
+// The About page lists every game with the first sentence of its description.
+const aboutGames = games.map((g) => {
+  const first = (String(g.description || "").match(/^[^.!?]*[.!?]/) || [g.tagline || ""])[0];
+  return '\n        <li><a href="' + T.playPath(g) + '">' + esc(g.title) + "</a>: " + esc(first) + "</li>";
+}).join("") + "\n      ";
+
 for (const p of PAGES) {
   if (!exists(p)) continue;
-  const html = fill(fs.readFileSync(path.join(ROOT, p), "utf8"), { "footer-games": footerGames }, p, true);
+  const html = fill(fs.readFileSync(path.join(ROOT, p), "utf8"), { "footer-games": footerGames, "about-games": aboutGames }, p, true);
   fs.writeFileSync(path.join(OUT, p), html);
 }
 

@@ -8,6 +8,8 @@
 
     slug        Short name used in the link: tntgames.fun/play/<slug>
                 Lowercase letters, numbers and dashes only.
+    formerSlugs Optional. Slugs the game used before a rename, so its old saves and stats
+                still match. Add a redirect for the old link in vercel.json too.
     title       Name shown on the site.
     category    Used for the filter buttons on the homepage (e.g. "Racing", "Sports").
     genre       The kind of game in plain words, lowercase (e.g. "hockey", "racing", "puzzle").
@@ -39,8 +41,9 @@
 
 window.TNT_GAMES = [
   {
-    slug: "drive-to-survive",
-    title: "Drive to Survive",
+    slug: "trackside",
+    formerSlugs: ["drive-to-survive"], // its old name: old links redirect (vercel.json) and old stats still count
+    title: "Trackside",
     category: "Racing",
     genre: "racing",
     tags: ["f1", "grand prix", "cars", "driving"],

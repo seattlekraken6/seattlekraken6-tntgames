@@ -10,7 +10,10 @@
   var lastData = null;
 
   var gameNames = {};
-  (window.TNT_GAMES || []).forEach(function (g) { gameNames[g.slug] = g.title; });
+  (window.TNT_GAMES || []).forEach(function (g) {
+    gameNames[g.slug] = g.title;
+    (g.formerSlugs || []).forEach(function (old) { gameNames[old] = g.title; }); // renamed games
+  });
   function gameName(slug) { return gameNames[slug] || slug || "Unknown"; }
 
   // ---------------------------------------------------------------------------

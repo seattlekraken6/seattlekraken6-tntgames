@@ -4,9 +4,13 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/play/drive-to-survive", "destination": "/play/trackside", "permanent": true },
+    { "source": "/g/drive-to-survive/:path*", "destination": "/g/trackside/:path*", "permanent": true }
+  ],
   "rewrites": [
-    { "source": "/g/drive-to-survive/play", "destination": "https://seattlekraken6-drive-to-survive-2ld.vercel.app/" },
-    { "source": "/g/drive-to-survive/:path*", "destination": "https://seattlekraken6-drive-to-survive-2ld.vercel.app/:path*" },
+    { "source": "/g/trackside/play", "destination": "https://seattlekraken6-drive-to-survive-2ld.vercel.app/" },
+    { "source": "/g/trackside/:path*", "destination": "https://seattlekraken6-drive-to-survive-2ld.vercel.app/:path*" },
     { "source": "/g/retro-rink/play", "destination": "https://retro-rink.vercel.app/" },
     { "source": "/g/retro-rink/:path*", "destination": "https://retro-rink.vercel.app/:path*" },
     { "source": "/g/city-gridiron/play", "destination": "https://city-remix-bowl.vercel.app/" },

@@ -132,7 +132,12 @@
 
   var moveKey = "tnt.moved." + game.slug;
   var moved = (function () {
-    try { if (localStorage.getItem(moveKey)) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
+    try {
+      if (localStorage.getItem(moveKey)) return Promise.resolve();
+      // A renamed game already moved its saves under its old name.
+      var before = (game.formerSlugs || []).filter(function (s) { return localStorage.getItem("tnt.moved." + s); })[0];
+      if (before) { localStorage.setItem(moveKey, localStorage.getItem("tnt.moved." + before)); return Promise.resolve(); }
+    } catch (e) { return Promise.resolve(); }
     var oldUrl;
     if (game.local || !game.url) return Promise.resolve(); // hosted here from the start: nothing to move
     try { oldUrl = new URL("tnt-move.html", game.url); } catch (e) { return Promise.resolve(); }
