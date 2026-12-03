@@ -47,9 +47,9 @@ window.TNT_GAMES = [
     category: "Racing",
     genre: "racing",
     tags: ["f1", "grand prix", "cars", "driving"],
-    tagline: "Race a 24-race world championship",
+    tagline: "Race a 10, 15 or 24-race championship",
     description:
-      "Take on a 2026-style grid of 11 teams and 22 drivers across a 24-race calendar. Jump into a quick race, chase hot laps in time trial, run a whole championship, or build your own team in career mode. Manage your tyres, pit stops and Overtake Mode to get to the front, and watch your pit crew jack the car up and swap all four tyres while your engineers look on from the pit wall.",
+      "Take on a 2026-style grid of 11 teams and 22 drivers across a 24-race calendar. Jump into a quick race, chase hot laps in time trial, run a championship of 10, 15 or all 24 races, or build your own team in career mode. Manage your tyres, pit stops and Overtake Mode to get to the front, and watch your pit crew jack the car up and swap all four tyres while your engineers look on from the pit wall.",
     url: "https://seattlekraken6-drive-to-survive-2ld.vercel.app/",
     devices: "Keyboard, game controller, or a phone turned sideways",
     controls: [
@@ -63,7 +63,7 @@ window.TNT_GAMES = [
     ],
     guide: [
       ["Pick a mode",
-        "Quick Race drops you into one Grand Prix at any of the 24 circuits, with your choice of driver, race length and AI difficulty. Time Trial is just you and the clock: chase a hot lap with no traffic. Championship runs the whole 24-race season for one of the 22 drivers, with points after every race. My Team Career lets you design your own team, from its name and colours to its logo and livery, and build it up over several seasons."],
+        "Quick Race drops you into one Grand Prix at any of the 24 circuits, with your choice of driver, race length and AI difficulty. Time Trial is just you and the clock: chase a hot lap with no traffic. Championship runs a season of 10, 15 or all 24 races (you pick on the season screen before the first session) for one of the 22 drivers, with points after every race. My Team Career lets you design your own team, from its name and colours to its logo and livery, and build it up over several seasons."],
       ["Driving fast",
         "Brake in a straight line before the corner, turn in, then squeeze the throttle as the car straightens up. The assists in the race menu (braking assist, traction control, ABS and the racing line) make the car easier to handle while you learn. Turn them off once you're comfortable: you'll be quicker without them."],
       ["Energy and Overtake Mode",
@@ -157,11 +157,11 @@ window.TNT_GAMES = [
     title: "Fighter Force",
     category: "Action",
     genre: "fighter jet",
-    tags: ["planes", "jets", "dogfight", "air combat", "flight", "shooter", "aircraft carrier"],
-    tagline: "3D jet combat: fighters, bombers and helicopters",
+    tags: ["planes", "jets", "dogfight", "air combat", "flight", "shooter", "aircraft carrier", "helicopter", "bomber", "b-52", "f-16"],
+    tagline: "Fly real jets, the Apache, the B-1B and the B-52",
     description:
-      "Fly a fighter jet through 12 missions across two campaigns, then take the controls of a heavy bomber and an attack helicopter. Intercept bomber raids, dogfight enemy aces, sink warships with bombs, sneak up a canyon under enemy radar and bring down the Leviathan, a giant flying fortress. Launch from an aircraft carrier and land back on its deck to repair and rearm: hold the air brake behind the ship and the autopilot lands you.\n\nEvery mission earns credits to buy new jets, engine and armor upgrades and paint jobs, and medals carry you up the ranks from Second Lieutenant to Colonel. New to flying? Flight School teaches the basics in 12 quick steps, and Instant Action throws endless waves of fighters at you for a high score.",
-    seoDescription: "Free 3D fighter jet game: dogfights, bombing runs, carrier landings, a bomber, a helicopter and a flying-fortress boss. Play in your browser.",
+      "Fly real aircraft through 27 missions in five campaigns. Take the F-16, F-15, A-10, F-35 or F-22 into dogfights, bomber intercepts, a canyon run under enemy radar and the fight against the Leviathan, a giant flying fortress. Launch from an aircraft carrier and land back on its deck: hold the air brake behind the ship and the autopilot lands you.\n\nThree more campaigns put you in other cockpits: hunt convoys and ships at treetop height in the AH-64 Apache, raid an airfield and dash under the radar in the B-1B Lancer, and carpet-bomb and launch cruise missiles from the B-52 Stratofortress. Missions earn credits for jets, upgrades and paint jobs, and medals carry you up the ranks. New to flying? Flight School teaches the basics, and Instant Action throws endless waves of fighters at you.",
+    seoDescription: "Free 3D air combat game: fly the F-16, F-22, AH-64 Apache, B-1B and B-52 through 27 missions. Play in your browser.",
     local: true,
     devices: "Keyboard and mouse, game controller, or a phone or tablet",
     controls: [
@@ -178,7 +178,9 @@ window.TNT_GAMES = [
     ],
     guide: [
       ["Pick how to play",
-        "The campaign has two theaters. Kestrel Valley is six missions over green valleys and mountains, ending in a duel with the ace Crimson 1. Win three missions there to open the Saffron Coast: desert canyons, open sea, a night attack and the Leviathan. Other Aircraft puts you in a B-7 bomber (its gunners shoot at fighters for you) and an AH-9 helicopter, which hovers and flies low: stick forward to speed up, Shift to climb, Z to descend. Flight School walks you through flying and fighting step by step, and Instant Action is endless waves for a high score. Every mission except those two has a wingman flying with you."],
+        "The fighter campaign has two theaters. Kestrel Valley is six missions over green valleys and mountains, ending in a duel with the ace Crimson 1. Win three missions there to open the Saffron Coast: desert canyons, open sea, a night attack and the Leviathan. Every mission has your wingman Viper 2 flying with you. Flight School walks you through flying and fighting step by step, and Instant Action is endless waves for a high score."],
+      ["Apache, B-1B and B-52",
+        "Three campaigns of five missions each, all open from the start. The AH-64 Apache hovers: stick forward to speed up, back to hover, Shift to climb and Z to descend. Below 40 meters enemy radars and guns cannot see it, so hide low and pop up to fire Hellfires (AGM). The B-1B Lancer and B-52 Stratofortress carry bombs and cruise missiles (CRUISE) that lock from 9.5 km and fly themselves to the target. Bombers have no guns, so Viper 2 deals with the fighters."],
       ["Locking on and firing",
         "Keep a target inside the big circle until its box turns solid red, then press F to fire a missile. Heat-seeking IR missiles lock fast at short range; radar missiles reach 7 km. For guns, put the small lead circle on the enemy and hold Space. Bombs drop where the amber bomb circle sits, and rockets fly to the small cross."],
       ["Staying alive",
@@ -186,7 +188,7 @@ window.TNT_GAMES = [
       ["The carrier",
         "Saffron Coast missions fly from the carrier RESOLUTE. Hold the afterburner to launch. Landing is easy: fly toward the back of the ship and hold the air brake (Z), and the autopilot takes over and lands you. It also brings you in automatically when a mission sends you home. Hit the afterburner to wave off. If you land by hand, the deck catches you as long as you're roughly level. Landing mid-mission repairs and rearms your jet."],
       ["Credits, jets and medals",
-        "Missions pay credits, with a bonus for a better grade. Spend them in the Hangar on the stealthy Wraith or the top-tier Valkyrie, on engine, armor, seeker and magazine upgrades, and on paint jobs. Your Pilot Record shows your rank, 14 medals to earn and your best Instant Action scores."]
+        "Missions pay credits, with a bonus for a better grade. You start with the F-16C, F-15C and A-10C. Spend credits in the Hangar on the stealthy F-35A or the top-tier F-22A, on engine, armor, seeker and magazine upgrades, and on paint jobs. Your Pilot Record shows your rank, 17 medals to earn and your best Instant Action scores."]
     ],
     art: "jets"
   },

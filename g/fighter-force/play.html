@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Fighter Force: free 3D jet combat game with two campaigns, dogfights, carrier landings and a flying-fortress boss.">
+<meta name="description" content="Fighter Force: free 3D air combat game. Fly the F-16, F-15, A-10, F-35 and F-22, plus campaigns in the AH-64 Apache, B-1B Lancer and B-52 Stratofortress.">
 <title>Fighter Force</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -216,13 +216,13 @@ kbd{font:400 13px var(--f-mono);border:1px solid var(--line);padding:1px 6px;bac
   <div class="title">
     <div class="eyebrow">VFA-21 "Vipers" · Carrier Air Wing 7</div>
     <h1 class="logo"><span>Fighter</span><span class="b">Force</span></h1>
-    <p class="tag">Twelve missions across two campaigns. Intercept bombers, sink warships, fly a canyon under enemy radar and bring down a flying fortress.</p>
+    <p class="tag">27 missions across five campaigns. Fly fighter jets, the AH-64 Apache, the B-1B Lancer and the B-52: dogfights, convoy hunts, airfield raids and a flying fortress.</p>
     <div class="pilotline"><span class="rk" id="t-rank">2LT</span><span id="t-pilot"></span><span class="cr" id="t-cred"></span></div>
     <div class="menu">
       <button class="mbtn plate primary" data-go="campaign">Campaign <small id="t-prog">0 / 12</small></button>
       <button class="mbtn plate" data-go="instant">Instant Action <small id="t-best">Endless waves</small></button>
       <button class="mbtn plate" data-go="school">Flight School <small id="t-school">12 steps</small></button>
-      <button class="mbtn plate" data-go="hangar">Hangar <small id="t-jet">FX-9 Viper</small></button>
+      <button class="mbtn plate" data-go="hangar">Hangar <small id="t-jet">F-16C Fighting Falcon</small></button>
       <button class="mbtn plate" data-go="pilot">Pilot Record <small id="t-medals"></small></button>
       <button class="mbtn plate" data-go="settings">Settings &amp; Controls <small id="t-diff">Rookie</small></button>
     </div>
@@ -232,7 +232,7 @@ kbd{font:400 13px var(--f-mono);border:1px solid var(--line);padding:1px 6px;bac
 
 <section id="s-campaign" class="screen shade-full" hidden>
   <div class="wrap">
-    <header class="hdr"><div><div class="eyebrow">Two campaigns · 12 missions</div><h2>Campaign</h2></div><button class="mbtn plate sm" data-go="title">Back <small>Esc</small></button></header>
+    <header class="hdr"><div><div class="eyebrow">Five campaigns · 27 missions</div><h2>Campaign</h2></div><button class="mbtn plate sm" data-go="title">Back <small>Esc</small></button></header>
     <div id="camps"></div>
   </div>
 </section>
@@ -398,26 +398,28 @@ const kn=a=>keyName(settings.keys[a]);
 
 /* ---------- data ---------- */
 const JETS={
-  viper:{name:'FX-9 Viper',role:'Multirole',price:0,cruise:230,max:340,min:110,pitch:1.35,roll:3.0,yaw:.55,hp:100,msl:24,ammo:1600,cm:20,bombs:12,gunDmg:6,stealth:1,
-    blurb:'Balanced and forgiving. The squadron workhorse.',bars:{Speed:6,Agility:6,Armor:6,Weapons:6,Stealth:3}},
-  specter:{name:'FX-14 Specter',role:'Air superiority',price:0,cruise:250,max:380,min:120,pitch:1.6,roll:3.6,yaw:.6,hp:80,msl:18,ammo:1400,cm:16,bombs:8,gunDmg:6,stealth:1.1,
-    blurb:'Fast and sharp-turning. Thin armor and a smaller weapons load.',bars:{Speed:9,Agility:9,Armor:4,Weapons:4,Stealth:4}},
-  bulldog:{name:'AX-3 Bulldog',role:'Ground attack',price:0,cruise:205,max:300,min:95,pitch:1.15,roll:2.5,yaw:.5,hp:160,msl:30,ammo:2200,cm:24,bombs:20,gunDmg:9,stealth:.9,
-    blurb:'Slow, but built like a tank. Heavy cannon and the biggest bomb load.',bars:{Speed:4,Agility:4,Armor:10,Weapons:9,Stealth:2}},
-  wraith:{name:'FX-22 Wraith',role:'Stealth fighter',price:6000,cruise:245,max:365,min:115,pitch:1.5,roll:3.4,yaw:.6,hp:95,msl:22,ammo:1400,cm:18,bombs:10,gunDmg:6,stealth:1.8,
+  viper:{name:'F-16C Fighting Falcon',role:'Multirole',price:0,cruise:230,max:340,min:110,pitch:1.35,roll:3.0,yaw:.55,hp:100,msl:24,ammo:1600,cm:20,bombs:12,gunDmg:6,stealth:1,
+    blurb:'The Viper: light, balanced and forgiving. The squadron workhorse.',bars:{Speed:6,Agility:6,Armor:6,Weapons:6,Stealth:3}},
+  specter:{name:'F-15C Eagle',role:'Air superiority',price:0,cruise:250,max:380,min:120,pitch:1.6,roll:3.6,yaw:.6,hp:80,msl:18,ammo:1400,cm:16,bombs:8,gunDmg:6,stealth:1.1,
+    blurb:'A big twin-engine dogfighter: fast and sharp-turning, with a smaller weapons load.',bars:{Speed:9,Agility:9,Armor:4,Weapons:4,Stealth:4}},
+  bulldog:{name:'A-10C Thunderbolt II',role:'Ground attack',price:0,cruise:205,max:300,min:95,pitch:1.15,roll:2.5,yaw:.5,hp:160,msl:30,ammo:2200,cm:24,bombs:20,gunDmg:9,stealth:.9,
+    blurb:'The Warthog: slow, but built like a tank around a huge 30 mm cannon. The biggest bomb load.',bars:{Speed:4,Agility:4,Armor:10,Weapons:9,Stealth:2}},
+  wraith:{name:'F-35A Lightning II',role:'Stealth fighter',price:6000,cruise:245,max:365,min:115,pitch:1.5,roll:3.4,yaw:.6,hp:95,msl:22,ammo:1400,cm:18,bombs:10,gunDmg:6,stealth:1.8,
     blurb:'Enemy radars and missiles take almost twice as long to lock on to it.',bars:{Speed:8,Agility:8,Armor:5,Weapons:5,Stealth:10}},
-  valkyrie:{name:'FX-40 Valkyrie',role:'Top-tier fighter',price:12000,cruise:258,max:395,min:115,pitch:1.68,roll:3.8,yaw:.65,hp:130,msl:30,ammo:1800,cm:24,bombs:14,gunDmg:7,stealth:1.3,
-    blurb:'The best jet in the wing. Fastest, most agile and heavily armed.',bars:{Speed:10,Agility:10,Armor:7,Weapons:8,Stealth:6}}
+  valkyrie:{name:'F-22A Raptor',role:'Top-tier fighter',price:12000,cruise:258,max:395,min:115,pitch:1.68,roll:3.8,yaw:.65,hp:130,msl:30,ammo:1800,cm:24,bombs:14,gunDmg:7,stealth:1.3,
+    blurb:'The best jet in the wing: stealthy, fastest, most agile and heavily armed.',bars:{Speed:10,Agility:10,Armor:7,Weapons:8,Stealth:6}}
 };
-/* Other aircraft you can fly (the "Other Aircraft" missions): a heavy bomber and an attack helicopter. */
+/* Aircraft flown in their own campaigns: the AH-64D Apache, the B-1B Lancer and the B-52H Stratofortress. */
 const PILOTS={
-  bomber:{name:'B-7 Thunderhead',role:'Heavy bomber',model:'bomberBlue',cruise:150,max:205,min:90,pitch:.6,roll:1.15,yaw:.3,hp:460,msl:0,ammo:0,cm:40,bombs:40,gunDmg:5,stealth:.8,
-    turret:true,camBack:64,camUp:16,radius:20,slots:['bomb'],blurb:'Slow and heavy: 40 bombs, and gunners who shoot at any fighter that gets close.'},
-  heli:{name:'AH-9 Hornet',role:'Attack helicopter',model:'heli',heli:true,cruise:0,max:84,min:0,pitch:1,roll:1,yaw:1,hp:220,msl:8,ammo:1800,rkt:38,cm:30,gunDmg:5,stealth:1.1,
-    camBack:30,camUp:8,radius:8,slots:['rkt','ir'],blurb:'Hovers, flies low and slow, with a chin gun, rocket pods and heat-seekers.'}
+  heli:{name:'AH-64D Apache',call:'Reaper 1',role:'Attack helicopter',model:'heli',heli:true,cruise:0,max:84,min:0,pitch:1,roll:1,yaw:1,hp:240,msl:4,agm:12,ammo:1200,rkt:38,cm:30,gunDmg:6,stealth:1.1,
+    camBack:30,camUp:8,radius:8,slots:['agm','rkt','ir'],blurb:'Hovers and hugs the ground. A 30 mm chin cannon, 12 Hellfire guided missiles, Hydra rocket pods and 4 Stinger missiles for aircraft.'},
+  lancer:{name:'B-1B Lancer',call:'Bone 1',role:'Supersonic bomber',model:'b1',cruise:205,max:300,min:105,pitch:.78,roll:1.45,yaw:.35,hp:420,msl:0,ammo:0,cm:44,bombs:48,alcm:8,gunDmg:5,stealth:.95,
+    camBack:58,camUp:14,radius:18,slots:['bomb','alcm'],blurb:'Fast and low: 48 bombs and 8 JASSM cruise missiles. It has no guns, so let Viper 2 handle the fighters and keep your flares handy.'},
+  b52:{name:'B-52H Stratofortress',call:'Titan 1',role:'Heavy bomber',model:'b52',cruise:170,max:230,min:95,pitch:.55,roll:1.05,yaw:.28,hp:560,msl:0,ammo:0,cm:56,bombs:60,alcm:12,gunDmg:5,stealth:.8,
+    camBack:80,camUp:18,radius:24,slots:['bomb','alcm'],blurb:'The heaviest hitter: 60 bombs for carpet bombing and 12 cruise missiles that fly to targets 9 km away. Slow, so plan your runs.'}
 };
 function pilotStats(k){return Object.assign({},PILOTS[k],{accel:1,lockMul:1,turnMul:1,mag:1})}
-function pilotLoadout(k){const S=PILOTS[k],x=CMX[settings.diff]||1;return {gun:S.ammo,ir:S.msl,rad:0,bomb:S.bombs||0,rkt:S.rkt||0,flares:Math.round(S.cm*x),chaff:Math.round(S.cm*.75*x)}}
+function pilotLoadout(k){const S=PILOTS[k],x=CMX[settings.diff]||1;return {gun:S.ammo,ir:S.msl,rad:0,bomb:S.bombs||0,rkt:S.rkt||0,agm:S.agm||0,alcm:S.alcm||0,flares:Math.round(S.cm*x),chaff:Math.round(S.cm*.75*x)}}
 const PAINTS={
   std:{name:'Squadron',cost:0},
   arctic:{name:'Arctic',cost:600,body:0xd3dbe1,dark:0x8b96a0,accent:0x2f5f99},
@@ -440,6 +442,8 @@ const LOADOUTS={
 const WEAP={
   ir:{short:'IR',name:'IR missile',lock:.8,range:3400,cone:.38,turn:2.7,speed:720,life:8,dmg:110},
   rad:{short:'RAD',name:'Radar missile',lock:1.5,range:7000,cone:.5,turn:2.1,speed:880,life:12,dmg:125},
+  agm:{short:'AGM',name:'Hellfire missile',lock:.7,range:4500,cone:.42,turn:2.4,speed:430,life:14,dmg:170,ground:true},
+  alcm:{short:'CRUISE',name:'Cruise missile',lock:1,range:9500,cone:.7,turn:1.5,speed:310,life:45,dmg:420,ground:true},
   bomb:{short:'BOMB',name:'Iron bombs'},
   rkt:{short:'RKT',name:'Rockets'}
 };
@@ -457,7 +461,10 @@ const MEDALS=[
   ['dragon','Leviathan Slayer','Destroy the Leviathan flying fortress.',1500],
   ['endure','Iron Will','Reach wave 10 in Instant Action.',1000],
   ['valley','Valley Hero','Finish the Kestrel Valley campaign. Unlocks the Gold Ace paint.',1500],
-  ['coast','Coast Guardian','Finish the Saffron Coast campaign.',2000]
+  ['coast','Coast Guardian','Finish the Saffron Coast campaign.',2000],
+  ['rotor','Apache Pilot','Finish the AH-64 Apache campaign.',1500],
+  ['bone','Bone Crusher','Finish the B-1B Lancer campaign.',1500],
+  ['titan','Big Stick','Finish the B-52 Stratofortress campaign.',2000]
 ];
 const MEDAL=Object.fromEntries(MEDALS.map(m=>[m[0],{id:m[0],name:m[1],desc:m[2],reward:m[3]}]));
 const RANKS=[[0,'Second Lieutenant','2LT'],[2500,'First Lieutenant','1LT'],[7000,'Captain','CPT'],[15000,'Major','MAJ'],[30000,'Lieutenant Colonel','LTC'],[55000,'Colonel','COL']];
@@ -477,11 +484,12 @@ const AI={
   fortress:{cruise:95,max:110,min:80,pitch:.22,roll:.45,yaw:.15,hp:1400}
 };
 const RAD={fighter:9,ace:9,player:9,wing:9,bomber:22,cargo:24,drone:6,fortress:14};
-const VAL={fighter:100,ace:600,bomber:200,drone:50,fortress:3000,sam:150,aaa:100,radar:150,truck:120,frigate:500,destroyer:800,tanker:300,engine:250,turret:150};
+const VAL={fighter:100,ace:600,bomber:200,drone:50,fortress:3000,sam:150,aaa:100,radar:150,truck:120,frigate:500,destroyer:800,tanker:300,engine:250,turret:150,
+  hangar:250,fuel:120,parked:200,bunker:600,grounded:3000};
 const BULLET=1100;
 
 /* ---------- progress ---------- */
-const P0={v:2,unlocked:{kestrel:1,saffron:0,pilots:2},grades:{},credits:0,xp:0,owned:{viper:true,specter:true,bulldog:true},jet:'viper',paints:{std:true},paint:'std',
+const P0={v:2,unlocked:{kestrel:1,saffron:0,heli:1,lancer:1,strato:1},grades:{},credits:0,xp:0,owned:{viper:true,specter:true,bulldog:true},jet:'viper',paints:{std:true},paint:'std',
   upgrades:{engine:0,armor:0,seeker:0,magazine:0},medals:{},stats:{missions:0,flights:0,kills:0,ground:0,aces:0,ships:0,landings:0,earned:0},board:[],best:0,bestWave:0,loadout:{}};
 const progress=(function(){
   const o=store.get('progress',null),p=JSON.parse(JSON.stringify(P0));
@@ -499,6 +507,10 @@ const progress=(function(){
   if(!JETS[p.jet]||!p.owned[p.jet])p.jet='viper';
   if(!PAINTS[p.paint]||!p.paints[p.paint])p.paint='std';
   if(p.unlocked.kestrel>=4)p.unlocked.saffron=Math.max(1,p.unlocked.saffron||0);
+  // the old two-mission "Other Aircraft" list became the B-1B and Apache campaigns
+  const mv=(a,b,c,n)=>{if(p.grades[a]){if(!p.grades[b])p.grades[b]=p.grades[a];p.unlocked[c]=Math.max(p.unlocked[c]||1,n)}delete p.grades[a]};
+  mv('pilots-0','lancer-0','lancer',2);mv('pilots-1','heli-1','heli',3);delete p.unlocked.pilots;
+  for(const k of['heli','lancer','strato'])p.unlocked[k]=Math.max(1,p.unlocked[k]||0);
   return p;
 })();
 function saveProgress(){store.set('progress',progress)}
@@ -901,89 +913,170 @@ const HEAD_M=new THREE.MeshBasicMaterial({color:0xfff2c0});
 const LIGHT_GEO=new THREE.SphereGeometry(.28,6,4);LIGHT_GEO.__shared=true;
 
 /* ---------- jets ---------- */
+/* Real aircraft. Shapes are simplified but each keeps its real layout: wing planform, one or two fins,
+   chin or side intakes, one or two engines. Nose toward -z, x to the right, y up. */
 const JSPEC={
-  viper:{body:0x8a97a3,dark:0x46515c,accent:0xc9902f,twin:true,len:14,wing:[[1,-2.5],[8.6,3.4],[8.6,4.6],[1,5.2]]},
-  specter:{body:0x6b7580,dark:0x363d45,accent:0x59626c,twin:true,len:15,wing:[[1,-4.6],[9.4,3.4],[9.4,4.4],[1,5.6]],fin:[[3.2,0],[6.6,3.4],[7.8,3.4],[7.6,0]],stab:[[.8,5],[4.6,7.2],[4.6,7.8],[.8,7.8]]},
-  bulldog:{body:0x76805f,dark:0x41472f,accent:0x5d6a45,len:14,wing:[[1,-.8],[10.8,.2],[10.8,2.6],[1,3.4]],fin:[[3.4,0],[5.6,4.6],[7.2,4.6],[7.4,0]],pods:true},
-  wraith:{body:0x5c636b,dark:0x30353b,accent:0x434a52,twin:true,cant:.5,len:15,facet:true,wing:[[1,-4.4],[9.8,4.2],[9.8,5.2],[1,5.8]],fin:[[3.6,0],[6.4,3.2],[7.6,3.2],[7.8,0]],stab:[[.8,5.4],[4.4,7.4],[4.4,8],[.8,8]]},
-  valkyrie:{body:0x7d8894,dark:0x3a434c,accent:0x2f6bd1,twin:true,canard:true,len:16,wing:[[1,-3.4],[9.6,3.8],[9.6,5],[1,5.8]]},
-  fighter:{body:0x6b4a43,dark:0x382523,accent:0xa63026,canard:true,len:14,team:'red',wing:[[1,-1.5],[8.2,3.6],[8.2,4.6],[1,5]]},
-  ace:{body:0x1d1e22,dark:0x0d0d0f,accent:0xc5241c,canard:true,twin:true,len:14,team:'red',wing:[[1,-2],[8.6,3.6],[8.6,4.6],[1,5.2]]}
+  viper:{type:'F-16C',body:0x9aa3ad,dark:0x5b636c,accent:0x6f7882,len:14,fw:.95,chin:true,
+    wing:[[.9,-1.4],[6.4,3],[6.4,3.8],[.9,4.6]],lerx:[[.55,-6.2],[1.25,-1.6],[1.25,1],[.55,1]],
+    fin:[[2.6,0],[5.6,4.3],[6.7,4.3],[7.3,0]],stab:[[.7,4.9],[3.6,6.7],[3.6,7.3],[.7,7.4]]},
+  specter:{type:'F-15C',body:0x8f9caa,dark:0x56616d,accent:0x6d7a87,len:16,fw:1.28,intake:[1.15,1.5,6.2],finX:1.55,cant:.03,noz:[[-.8,0],[.8,0]],
+    wing:[[1.4,-3],[9.9,3.9],[9.9,5.3],[1.4,6]],fin:[[3.8,0],[6.6,3.9],[7.9,3.9],[8,0]],stab:[[1,5.6],[5.4,7.6],[5.4,8.6],[1,8.6]]},
+  bulldog:{type:'A-10C',body:0x646d6f,dark:0x3b4244,accent:0x4f585a,len:15,fw:.92,noIntake:true,wingY:-.55,gun:true,
+    wing:[[1,-1.4],[10.8,-.5],[10.8,1.7],[1,2.5]],stab:[[.7,5.4],[4.6,5.6],[4.6,7.1],[.7,7.4]],htail:4.6,
+    fin:[[5,-1.3],[5.5,2.4],[6.9,2.4],[7.4,-1.3]],pods:[[-1.75,1.25,3.3],[1.75,1.25,3.3]],noz:[[-1.75,1.25],[1.75,1.25]],nozZ:6,noNoz:true},
+  wraith:{type:'F-35A',body:0x6b7279,dark:0x3d4349,accent:0x50575e,len:15,fw:1.22,facet:true,finX:1.25,cant:.45,intake:[.8,1.2,4.6],
+    wing:[[1.2,-2.4],[7.3,3.1],[7.3,4.3],[1.2,5.2]],fin:[[3.6,0],[5.9,2.9],[7,2.9],[7.3,0]],stab:[[.8,5.1],[3.9,6.7],[3.9,7.7],[.8,7.7]]},
+  valkyrie:{type:'F-22A',body:0x7c868f,dark:0x434b53,accent:0x5e6770,len:17,fw:1.32,facet:true,finX:1.6,cant:.5,intake:[1,1.3,5.6],noz:[[-.85,0],[.85,0]],
+    wing:[[1.5,-3.4],[9,3.6],[9,4.5],[1.5,5.6]],fin:[[3.9,0],[6.4,3.4],[7.7,3.4],[7.9,0]],stab:[[.9,5.8],[4.8,7.7],[4.8,8.7],[.9,8.7]]},
+  /* enemy air force */
+  fighter:{type:'MiG-29',body:0x6b4a43,dark:0x382523,accent:0xa63026,len:15,fw:1.22,team:'red',intake:[1,1.1,4.4],intakeY:-.75,finX:1.7,cant:.12,noz:[[-.95,0],[.95,0]],
+    wing:[[1.3,-1.8],[8.1,3.4],[8.1,4.4],[1.3,5.2]],lerx:[[.6,-6.6],[1.8,-1.8],[1.8,1],[.6,1]],fin:[[3.6,0],[6.2,3.6],[7.3,3.6],[7.6,0]],stab:[[.9,5.2],[4.6,7],[4.6,7.8],[.9,7.9]]},
+  ace:{type:'Su-35',body:0x1d1e22,dark:0x0d0d0f,accent:0xc5241c,len:17,fw:1.35,team:'red',intake:[1.1,1.2,5],intakeY:-.85,finX:2.1,cant:.03,noz:[[-1.25,0],[1.25,0]],stinger:true,
+    wing:[[1.5,-2.4],[9.7,3.8],[9.7,5],[1.5,6.1]],lerx:[[.6,-7.4],[2,-2.4],[2,1],[.6,1]],fin:[[4.2,0],[7,4.3],[8.3,4.3],[8.4,0]],stab:[[1,5.8],[5.3,8],[5.3,8.9],[1,8.9]]}
 };
+const JET_NAME=Object.fromEntries(Object.entries(JSPEC).map(([k,v])=>[k,v.type]));
 const ACE_PAINT={Hammerhead:{body:0x3d4a2f,dark:0x1c2216,accent:0xd9b43a},Jackal:{body:0x8a6a3a,dark:0x3a2a16,accent:0x1a1a1a},Nightjar:{body:0x1f2633,dark:0x0d1118,accent:0x6a3bc9},
   Bloodhound:{body:0x5a1d1a,dark:0x2a0c0b,accent:0xe0e0e0},'Crimson 1':{body:0x1d1e22,dark:0x0d0d0f,accent:0xc5241c},Barracuda:{body:0x2f4f5a,dark:0x15252b,accent:0xe5c33a},
   Sirocco:{body:0xb5893f,dark:0x5a4320,accent:0x5a1d1a},Mirage:{body:0xe1e4e8,dark:0x8d9399,accent:0xb3261e}};
+function flameSet(g,list,z,r){
+  // one group so the existing afterburner code can scale every flame together
+  // the group is turned so its local y runs aft: scale.y then stretches the flames, as before
+  const flame=new THREE.Group();flame.position.z=z;flame.rotation.x=Math.PI/2;g.add(flame);
+  for(const [x,y] of list){
+    const fg=new THREE.ConeGeometry(.75*r,6*r,10,1,true);fg.translate(0,3*r,0);const f=new THREE.Mesh(fg,FLAME_M);f.position.set(x,0,-y);flame.add(f);
+    const cg=new THREE.ConeGeometry(.45*r,2.6*r,8);cg.translate(0,1.3*r,0);const c=new THREE.Mesh(cg,CORE_M);c.position.set(x,0,-y);flame.add(c);
+  }
+  return flame;
+}
 function buildJet(sp,o){
   o=o||{};const pt=o.paint&&o.paint.body!=null?o.paint:null,team=o.team||sp.team||'blue';
   const g=new THREE.Group(),bodyC=pt?pt.body:sp.body;
   const body=mat(bodyC,{flatShading:!!sp.facet,roughness:.5,metalness:.4}),wingM=mat(bodyC),dark=mat(pt?pt.dark:sp.dark),acc=mat(pt?pt.accent:sp.accent);
   const glass=mat(0x1b2a38,{metalness:.85,roughness:.1,emissive:0x0b1824,flatShading:false});
-  const L=sp.len||14,N=-L/2-5;
+  const L=sp.len||14,N=-L/2-5,fw=sp.fw||1;
   const prof=[[0,N],[.38,N+1.2],[.72,N+2.6],[.98,N+4.2],[1.14,N+6],[1.22,-L/2+3],[1.28,0],[1.22,L/2-3],[1.06,L/2-.4],[.96,L/2+.6],[0,L/2+.61]];
-  const fus=new THREE.Mesh(lathe(prof,sp.facet?6:16),body);fus.scale.set(1.12,.84,1);g.add(fus);
+  const fus=new THREE.Mesh(lathe(prof,sp.facet?6:16),body);fus.scale.set(1.12*fw,.84,1);g.add(fus);
   const radome=new THREE.Mesh(new THREE.ConeGeometry(.42,1.6,12),dark);radome.rotation.x=-Math.PI/2;radome.position.z=N+.75;g.add(radome);
   const can=new THREE.Mesh(new THREE.SphereGeometry(.85,14,10),glass);can.scale.set(.82,.72,2.4);can.position.set(0,.88,-L/2+1.4);g.add(can);
-  for(const s of[-1,1]){const it=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,5),dark);it.position.set(s*1.35,-.3,-1);g.add(it)}
-  g.add(wingMesh(sp.wing,wingM,.24,.06));g.add(wingMesh(mirror(sp.wing),wingM,.24,.06));
+  if(sp.chin){const it=new THREE.Mesh(new THREE.BoxGeometry(1.5,.95,4.6),dark);it.position.set(0,-1.05,-L/2+4.4);g.add(it)}
+  else if(!sp.noIntake){const I=sp.intake||[.9,1.1,5];for(const s of[-1,1]){const it=new THREE.Mesh(new THREE.BoxGeometry(I[0],I[1],I[2]),dark);it.position.set(s*1.35*fw,sp.intakeY!=null?sp.intakeY:-.3,-1);g.add(it)}}
+  const wy=sp.wingY||0;
+  for(const w of[wingMesh(sp.wing,wingM,.24,.06),wingMesh(mirror(sp.wing),wingM,.24,.06)]){w.position.y=wy;g.add(w)}
+  if(sp.lerx){g.add(wingMesh(sp.lerx,wingM,.18,.03));g.add(wingMesh(mirror(sp.lerx),wingM,.18,.03))}
   const st=sp.stab||[[.8,4.6],[4.2,6.6],[4.2,7.4],[.8,7.4]];g.add(wingMesh(st,wingM,.18,.04));g.add(wingMesh(mirror(st),wingM,.18,.04));
   const fp=sp.fin||[[3,0],[6.2,3.8],[7.4,3.8],[7.4,0]];
   const fins=[];
-  if(sp.twin){for(const s of[-1,1]){const f=finMesh(fp,acc,.22);f.position.set(s*1.1,.6,0);f.rotation.z=-s*(sp.cant||.28);g.add(f);fins.push(f)}}
+  if(sp.htail){for(const s of[-1,1]){const f=finMesh(fp,acc,.22);f.position.set(s*sp.htail,.1,0);g.add(f);fins.push(f)}}
+  else if(sp.finX){for(const s of[-1,1]){const f=finMesh(fp,acc,.22);f.position.set(s*sp.finX,.6,0);f.rotation.z=-s*(sp.cant||0);g.add(f);fins.push(f)}}
   else{const f=finMesh(fp,acc,.26);f.position.y=.7;g.add(f);fins.push(f)}
-  if(sp.canard){const cp=[[.8,-5.2],[2.9,-3.6],[2.9,-3.1],[.8,-3.3]];g.add(wingMesh(cp,wingM,.15));g.add(wingMesh(mirror(cp),wingM,.15))}
-  if(sp.pods){for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.9,1,5,10),dark);p.rotation.x=Math.PI/2;p.position.set(s*1.9,1.3,3.4);g.add(p)}}
-  const noz=new THREE.Mesh(new THREE.CylinderGeometry(.85,1,1.4,12,1,true),mat(0x2a2d30,{metalness:.8,roughness:.4,side:THREE.DoubleSide}));noz.rotation.x=Math.PI/2;noz.position.z=L/2+.6;g.add(noz);
-  const fg=new THREE.ConeGeometry(.75,6,10,1,true);fg.translate(0,3,0);
-  const flame=new THREE.Mesh(fg,FLAME_M);flame.rotation.x=Math.PI/2;flame.position.z=L/2+1.1;g.add(flame);
-  const cg=new THREE.ConeGeometry(.45,2.6,8);cg.translate(0,1.3,0);const core=new THREE.Mesh(cg,CORE_M);core.rotation.x=Math.PI/2;core.position.z=L/2+1.1;g.add(core);
+  if(sp.pods){for(const q of sp.pods){const p=new THREE.Mesh(new THREE.CylinderGeometry(.85,.95,5,12),dark);p.rotation.x=Math.PI/2;p.position.set(q[0],q[1],q[2]);g.add(p);
+    const fan=new THREE.Mesh(new THREE.CircleGeometry(.8,12),mat(0x1a1c1e));fan.position.set(q[0],q[1],q[2]-2.51);fan.rotation.y=Math.PI;g.add(fan)}}
+  if(sp.gun){const b=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1.6,6),mat(0x1e1f21));b.rotation.x=Math.PI/2;b.position.set(0,-.45,N-.4);g.add(b)}
+  if(sp.stinger){const t=new THREE.Mesh(new THREE.ConeGeometry(.45,3,8),dark);t.rotation.x=Math.PI/2;t.position.z=L/2+2;g.add(t)}
+  const nz=sp.noz||[[0,0]],nzZ=sp.nozZ||L/2+.6,nr=nz.length>1?.75:1;
+  if(!sp.noNoz)for(const [x,y] of nz){const n=new THREE.Mesh(new THREE.CylinderGeometry(.85*nr,1*nr,1.4,12,1,true),mat(0x2a2d30,{metalness:.8,roughness:.4,side:THREE.DoubleSide}));n.rotation.x=Math.PI/2;n.position.set(x,y,nzZ);g.add(n)}
+  const flame=flameSet(g,nz,nzZ+.5,nr);
   const tx=sp.wing[1][0],tz=sp.wing[1][1]+.6;
-  const l1=new THREE.Mesh(LIGHT_GEO,LIGHT_R);l1.position.set(-tx,0,tz);g.add(l1);const l2=new THREE.Mesh(LIGHT_GEO,LIGHT_G);l2.position.set(tx,0,tz);g.add(l2);
+  const l1=new THREE.Mesh(LIGHT_GEO,LIGHT_R);l1.position.set(-tx,wy,tz);g.add(l1);const l2=new THREE.Mesh(LIGHT_GEO,LIGHT_G);l2.position.set(tx,wy,tz);g.add(l2);
   /* markings */
   const rt=decalTex(team==='red'?'roundel-red':'roundel-blue','');
   const wx=(sp.wing[0][0]+sp.wing[1][0])*.5+.6,wz=(sp.wing[1][1]+sp.wing[3][1])*.5-.4;
-  for(const s of[-1,1]){const d=decal(rt,2.1);d.rotation.x=-Math.PI/2;d.position.set(s*wx,.2,wz);g.add(d)}
+  for(const s of[-1,1]){const d=decal(rt,2.1);d.rotation.x=-Math.PI/2;d.position.set(s*wx,wy+.2,wz);g.add(d)}
   if(o.num){const nt=decalTex('num',o.num),fz=(fp[0][0]+fp[3][0])*.5,fy=(fp[1][1])*.42;
     for(const f of fins){for(const s of[-1,1]){const d=decal(nt,1.5);d.rotation.y=s*Math.PI/2;d.position.set(s*.16,fy,fz);f.add(d)}}}
-  g.userData={flame,tipX:tx,tipZ:tz,tail:L/2+1.2};
+  g.userData={flame,tipX:tx,tipZ:tz,tail:nzZ+.6};
   return g;
 }
+function props(g,list,R,m){ // turboprop discs; they spin in sync()
+  const out=[];for(const [x,y,z] of list){const d=new THREE.Mesh(new THREE.CylinderGeometry(R,R,.12,18),m);d.rotation.x=Math.PI/2;d.position.set(x,y,z);g.add(d);
+    const h=new THREE.Mesh(new THREE.ConeGeometry(.5,1.4,8),mat(0x2a2d30));h.rotation.x=-Math.PI/2;h.position.set(x,y,z-.7);g.add(h);out.push(d)}return out}
+const PROP_M=new THREE.MeshBasicMaterial({color:0x202224,transparent:true,opacity:.35,depthWrite:false});
+function nacelle(g,m,x,y,z,r,l){const n=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.1,l,12),m);n.rotation.x=Math.PI/2;n.position.set(x,y,z);g.add(n);return n}
 function buildHeavy(kind,o){
-  const g=new THREE.Group(),cargo=kind==='cargo',blue=!!(o&&o.blue);
-  const body=mat(cargo?0xc7ccd1:blue?0x56636c:0x5a4c44,{flatShading:false}),wingM=mat(cargo?0xc7ccd1:blue?0x56636c:0x5a4c44),dark=mat(cargo?0x5d6670:blue?0x2a3036:0x2e2622),acc=mat(cargo||blue?0x2d6fb0:0x8a2b22),glass=mat(0x1b2a38,{metalness:.8,roughness:.15});
-  const R=cargo?3:2.4,L=cargo?30:32;
-  g.add(new THREE.Mesh(lathe([[0,-L/2-R*1.6],[R*.6,-L/2-R*1.2],[R*.92,-L/2-R*.4],[R,-L/2+2],[R,L/2-6],[R*.7,L/2+1],[R*.35,L/2+6],[0,L/2+7]],14),body));
-  const win=new THREE.Mesh(new THREE.BoxGeometry(R*1.2,.8,1.8),glass);win.position.set(0,R*.55,-L/2-R*.9);g.add(win);
-  const wy=cargo?R*.8:-R*.2;
-  const wp=cargo?[[R*.6,-4],[24,-1.5],[24,2.5],[R*.6,3.5]]:[[R*.6,-6],[25,2],[25,5],[R*.6,4]];
-  const w1=wingMesh(wp,wingM,.7);w1.position.y=wy;g.add(w1);const w2=wingMesh(mirror(wp),wingM,.7);w2.position.y=wy;g.add(w2);
-  for(const x of[-15,-8,8,15]){const e=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.3,6,10),dark);e.rotation.x=Math.PI/2;e.position.set(x,wy-1.4,cargo?-2.2:-6+Math.abs(x)/25*8-1);g.add(e)}
-  const f=finMesh([[0,0],[5,8],[8.5,8],[9,0]],acc,.5);f.position.set(0,R*.6,L/2-5);g.add(f);
-  const sp=[[.5,0],[9,3],[9,5],[.5,6]],sy=cargo?R*.6+7.6:R*.2;
-  const s1=wingMesh(sp,wingM,.4);s1.position.set(0,sy,L/2-1);g.add(s1);const s2=wingMesh(mirror(sp),wingM,.4);s2.position.set(0,sy,L/2-1);g.add(s2);
-  const rt=decalTex(cargo||blue?'roundel-blue':'roundel-red','');for(const s of[-1,1]){const d=decal(rt,4);d.rotation.x=-Math.PI/2;d.position.set(s*16,wy+.4,1);g.add(d)}
-  g.userData={tipX:24,tipZ:1,tail:L/2+6};
+  // enemy 'bomber': Tu-95 Bear, four turboprops on a swept wing. 'cargo' (friendly): C-130 Hercules, high straight wing.
+  const g=new THREE.Group(),cargo=kind==='cargo';
+  const bodyC=cargo?0x8f979b:0x5a4c44,body=mat(bodyC,{flatShading:false}),wingM=mat(bodyC),dark=mat(cargo?0x4a5257:0x2e2622),acc=mat(cargo?0x6b7378:0x8a2b22),glass=mat(0x1b2a38,{metalness:.8,roughness:.15});
+  const R=cargo?2.7:1.9,L=cargo?28:40;
+  const fus=new THREE.Mesh(lathe(cargo?[[0,-L/2-3.6],[R*.7,-L/2-3],[R*.98,-L/2-.8],[R,-L/2+2],[R,L/2-7],[R*.8,L/2-2],[R*.45,L/2+3],[0,L/2+3.6]]
+    :[[0,-L/2-5],[R*.6,-L/2-4],[R*.95,-L/2-1.5],[R,-L/2+2],[R,L/2-6],[R*.6,L/2+2],[R*.3,L/2+5],[0,L/2+5.3]],14),body);g.add(fus);
+  const win=new THREE.Mesh(new THREE.BoxGeometry(R*1.1,.7,1.6),glass);win.position.set(0,R*.62,cargo?-L/2-2.2:-L/2-2.6);g.add(win);
+  let wp,wy,eng,tipX,tipZ;
+  if(cargo){wp=[[R*.5,-3.2],[20,-2.4],[20,.6],[R*.5,1.6]];wy=R*.86;eng=[[-12.5,-3.4],[-6.5,-4],[6.5,-4],[12.5,-3.4]];tipX=20;tipZ=-1}
+  else{wp=[[R*.5,-5.5],[25,6.5],[25,9],[R*.5,3]];wy=R*.1;eng=[[-15,.2],[-7,-2.5],[7,-2.5],[15,.2]];tipX=25;tipZ=7.5}
+  for(const w of[wingMesh(wp,wingM,.6),wingMesh(mirror(wp),wingM,.6)]){w.position.y=wy;g.add(w)}
+  const disc=[];for(const [x,z] of eng){nacelle(g,dark,x,wy-.2,z+2,.85,5);disc.push([x,wy-.2,z-.7])}
+  const pr=props(g,disc,cargo?2.1:2.8,PROP_M);
+  const fin=cargo?[[0,0],[3,8],[7,8],[8.5,0]]:[[0,0],[5.5,8],[8.5,8],[9,0]];
+  const f=finMesh(fin,acc,.5);f.position.set(0,R*.55,L/2-(cargo?6:5));g.add(f);
+  const sp=cargo?[[.5,0],[8,1.5],[8,4],[.5,5]]:[[.5,0],[8,3],[8,5],[.5,6]],sy=cargo?R*.7:R*.2;
+  for(const w of[wingMesh(sp,wingM,.4),wingMesh(mirror(sp),wingM,.4)]){w.position.set(0,sy,L/2-(cargo?3:1));g.add(w)}
+  const rt=decalTex(cargo?'roundel-blue':'roundel-red','');for(const s of[-1,1]){const d=decal(rt,3.6);d.rotation.x=-Math.PI/2;d.position.set(s*(tipX-6),wy+.4,cargo?-1:5);g.add(d)}
+  g.userData={tipX,tipZ,tail:L/2+5,props:pr};
+  return g;
+}
+function buildB1(){
+  // B-1B Lancer: blended body, swept wings (shown at mid sweep), four engines in two paired nacelles, one fin. Nose toward -z.
+  const g=new THREE.Group(),body=mat(0x4c5258,{flatShading:false,roughness:.55}),wingM=mat(0x4c5258),dark=mat(0x2a2e32),acc=mat(0x3c4248),glass=mat(0x151d26,{metalness:.8,roughness:.15});
+  const L=40;
+  const fus=new THREE.Mesh(lathe([[0,-L/2-6],[.7,-L/2-4.6],[1.5,-L/2-2],[2.1,-L/2+2],[2.3,-L/2+9],[2.4,L/2-10],[2,L/2-3],[1.3,L/2+1],[0,L/2+1.2]],16),body);fus.scale.set(1.25,.82,1);g.add(fus);
+  const cp=new THREE.Mesh(new THREE.BoxGeometry(1.9,.7,2.6),glass);cp.position.set(0,1.45,-L/2-1.6);cp.rotation.x=.18;g.add(cp);
+  const glove=[[1.6,-11],[5,-3],[5,6],[1.6,8]];g.add(wingMesh(glove,wingM,.6));g.add(wingMesh(mirror(glove),wingM,.6));
+  const w=[[4.6,-3],[21,8.6],[21,10.6],[4.6,4.4]];for(const m of[wingMesh(w,wingM,.4),wingMesh(mirror(w),wingM,.4)]){m.position.y=.1;g.add(m)}
+  for(const s of[-1,1]){const box=new THREE.Mesh(new THREE.BoxGeometry(3.4,1.8,10),dark);box.position.set(s*4,-1.7,9);g.add(box);
+    for(const k of[-.85,.85]){const n=new THREE.Mesh(new THREE.CylinderGeometry(.75,.8,1.2,10,1,true),mat(0x222426,{side:THREE.DoubleSide}));n.rotation.x=Math.PI/2;n.position.set(s*4+k,-1.75,14.4);g.add(n)}}
+  const f=finMesh([[0,0],[4.6,8.6],[8.4,8.6],[9.2,0]],acc,.45);f.position.set(0,1.3,L/2-8);g.add(f);
+  const st=[[.4,0],[7.2,3.2],[7.2,4.8],[.4,5.4]];for(const m of[wingMesh(st,wingM,.3),wingMesh(mirror(st),wingM,.3)]){m.position.set(0,2.3,L/2-6.6);g.add(m)}
+  const flame=flameSet(g,[[-4.85,-1.75],[-3.15,-1.75],[3.15,-1.75],[4.85,-1.75]],14.9,.7);
+  const rt=decalTex('roundel-blue','');for(const s of[-1,1]){const d=decal(rt,2.8);d.rotation.x=-Math.PI/2;d.position.set(s*14,.5,6.6);g.add(d)}
+  g.userData={flame,tipX:21,tipZ:9.6,tail:L/2+2};
+  return g;
+}
+function buildB52(){
+  // B-52H Stratofortress: long slab-sided fuselage, high swept wing, eight engines in four twin pods, very tall fin.
+  const g=new THREE.Group(),body=mat(0x5d6366,{flatShading:false,roughness:.6}),wingM=mat(0x5d6366),dark=mat(0x34393c),acc=mat(0x4a5053),glass=mat(0x151d26,{metalness:.8,roughness:.15});
+  const L=46;
+  const fus=new THREE.Mesh(lathe([[0,-L/2-4],[1.2,-L/2-3.2],[2,-L/2-1.2],[2.4,-L/2+2],[2.5,L/2-8],[2,L/2-2],[1,L/2+2],[0,L/2+2.4]],14),body);fus.scale.set(.9,1.05,1);g.add(fus);
+  const cp=new THREE.Mesh(new THREE.BoxGeometry(2.4,.8,2.4),glass);cp.position.set(0,2.2,-L/2+.2);g.add(cp);
+  const wp=[[1.8,-9],[28,9.5],[28,12.4],[1.8,2.5]];for(const m of[wingMesh(wp,wingM,.55),wingMesh(mirror(wp),wingM,.55)]){m.position.y=1.9;g.add(m)}
+  for(const s of[-1,1])for(const x of[8.5,16]){const z=-9+(x-1.8)/(28-1.8)*18.5-2.6;
+    const py=new THREE.Mesh(new THREE.BoxGeometry(.4,1.6,3),dark);py.position.set(s*x,1.1,z+1.4);g.add(py);
+    for(const k of[-.75,.75])nacelle(g,dark,s*x+k,.1,z+1.6,.62,5.2)}
+  const f=finMesh([[0,0],[4.2,11.5],[8.4,11.5],[9.4,0]],acc,.45);f.position.set(0,2.2,L/2-8.5);g.add(f);
+  const st=[[.4,0],[9,4],[9,6],[.4,6.6]];for(const m of[wingMesh(st,wingM,.32),wingMesh(mirror(st),wingM,.32)]){m.position.set(0,1.6,L/2-6);g.add(m)}
+  for(const s of[-1,1]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,5,10),dark);t.rotation.x=Math.PI/2;t.position.set(s*24,1.5,9);g.add(t)} // wing tanks
+  const rt=decalTex('roundel-blue','');for(const s of[-1,1]){const d=decal(rt,3);d.rotation.x=-Math.PI/2;d.position.set(s*20,2.3,7);g.add(d)}
+  g.userData={tipX:28,tipZ:11,tail:L/2+3};
   return g;
 }
 function buildHeli(){
-  // AH-9 Hornet: tandem cockpit, stub wings with rocket pods, four-blade main rotor and a tail rotor. Nose toward -z.
-  const g=new THREE.Group(),body=mat(0x4d573b),dark=mat(0x22261b),glass=mat(0x1b2a38,{metalness:.8,roughness:.2}),pod=mat(0x30352a),blade=mat(0x1a1c18);
-  const fus=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.3,8),body);g.add(fus);
-  const nose=new THREE.Mesh(new THREE.ConeGeometry(1.15,3.2,8),body);nose.rotation.x=-Math.PI/2;nose.position.z=-5.5;nose.scale.set(1,1,.85);g.add(nose);
-  const cpit=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.2,4.4),glass);cpit.position.set(0,1.45,-1.9);g.add(cpit);
-  const eng=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.1,3.4),dark);eng.position.set(0,1.55,1.4);g.add(eng);
-  const boom=new THREE.Mesh(new THREE.BoxGeometry(.75,.8,8.5),body);boom.position.set(0,.55,7.8);g.add(boom);
-  const fin=new THREE.Mesh(new THREE.BoxGeometry(.22,2.6,1.7),body);fin.position.set(0,1.7,11.7);g.add(fin);
-  const hs=new THREE.Mesh(new THREE.BoxGeometry(3.4,.18,1),body);hs.position.set(0,.7,10.6);g.add(hs);
-  const gun=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1.8,6),dark);gun.rotation.x=Math.PI/2;gun.position.set(0,-1.35,-4.6);g.add(gun);
-  const wing=new THREE.Mesh(new THREE.BoxGeometry(6.2,.28,1.4),body);wing.position.set(0,-.25,.2);g.add(wing);
-  for(const s of[-1,1]){const pd=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,2.6,8),pod);pd.rotation.x=Math.PI/2;pd.position.set(s*2.6,-.75,.1);g.add(pd);
-    const sk=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,6),dark);sk.position.set(s*1.25,-2.05,-.3);g.add(sk);
-    for(const z of[-1.6,1.2]){const st=new THREE.Mesh(new THREE.BoxGeometry(.12,.9,.12),dark);st.position.set(s*1.15,-1.6,z);g.add(st)}}
-  const mast=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,.9,8),dark);mast.position.set(0,2.4,.4);g.add(mast);
-  const rotor=new THREE.Group();rotor.position.set(0,2.9,.4);for(let i=0;i<2;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.45,.07,13.5),blade);b.rotation.y=i*Math.PI/2;rotor.add(b)}g.add(rotor);
-  const trotor=new THREE.Group();trotor.position.set(.35,1.9,11.9);for(let i=0;i<2;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.06,2.6,.22),blade);b.rotation.x=i*Math.PI/2;trotor.add(b)}g.add(trotor);
-  const rt=decalTex('roundel-blue','');for(const s of[-1,1]){const d=decal(rt,1.4);d.rotation.y=s*Math.PI/2;d.position.set(s*.4,.6,7.4);g.add(d)}
-  g.userData={tipX:3.1,tipZ:0,tail:12,rotor,trotor};return g;
+  // AH-64D Apache: stepped tandem cockpit, engine pods on both sides, Longbow radar over the rotor,
+  // stub wings with Hellfire racks and rocket pods, chin cannon, four-blade main and tail rotors. Nose toward -z.
+  const g=new THREE.Group(),body=mat(0x48503a),dark=mat(0x22261b),glass=mat(0x1b2a38,{metalness:.8,roughness:.2}),pod=mat(0x30352a),blade=mat(0x1a1c18);
+  const add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o};
+  add(new THREE.BoxGeometry(1.5,2.3,7.6),body,0,0,0);
+  const nose=add(new THREE.ConeGeometry(.95,2.8,8),body,0,-.2,-5.1);nose.rotation.x=-Math.PI/2;
+  const c1=add(new THREE.BoxGeometry(1.3,1,2.2),glass,0,1.05,-3.4);c1.rotation.x=.25; // gunner, front and lower
+  const c2=add(new THREE.BoxGeometry(1.3,1.1,2),glass,0,1.55,-1.4);c2.rotation.x=.18;  // pilot, behind and higher
+  for(const s of[-1,1]){nacelle(g,dark,s*1.2,1.35,1.2,.55,3.6);add(new THREE.BoxGeometry(.5,.5,.6),dark,s*1.2,1.35,3.2)}
+  add(new THREE.BoxGeometry(.7,.75,8.4),body,0,.45,7.6);
+  add(new THREE.BoxGeometry(.2,2.8,1.6),body,0,1.7,11.4);
+  add(new THREE.BoxGeometry(3.2,.14,1),body,0,.45,11);
+  add(new THREE.BoxGeometry(.16,.7,.16),dark,0,-.25,11.2); // tail wheel strut
+  const gun=add(new THREE.CylinderGeometry(.11,.11,1.9,6),dark,0,-1.3,-3.8);gun.rotation.x=Math.PI/2;
+  add(new THREE.SphereGeometry(.35,8,6),dark,0,-1.15,-3.2);
+  add(new THREE.BoxGeometry(5.2,.24,1.2),body,0,-.35,.4);
+  for(const s of[-1,1]){
+    const rp=add(new THREE.CylinderGeometry(.42,.42,2.3,8),pod,s*2.4,-.95,.4);rp.rotation.x=Math.PI/2; // Hydra rocket pod
+    for(const [x,y] of[[-.22,-.2],[.22,-.2],[-.22,.18],[.22,.18]]){const h=add(new THREE.CylinderGeometry(.09,.09,1.7,6),mat(0xd0cfc4),s*1.5+x,-.85+y,.3);h.rotation.x=Math.PI/2} // Hellfires
+    for(const z of[-2.4,-.6]){add(new THREE.BoxGeometry(.12,1.2,.12),dark,s*.95,-1.6,z)}
+    add(new THREE.BoxGeometry(.3,.3,.5),dark,s*.95,-2.2,-1.5);
+  }
+  add(new THREE.CylinderGeometry(.22,.28,1.2,8),dark,0,1.9,.4);
+  const lb=add(new THREE.SphereGeometry(.75,12,8),mat(0x3a4030),0,3.35,.4);lb.scale.set(1,.55,1); // Longbow radar dome
+  const rotor=new THREE.Group();rotor.position.set(0,2.75,.4);for(let i=0;i<2;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.45,.07,14.6),blade);b.rotation.y=i*Math.PI/2;rotor.add(b)}g.add(rotor);
+  const trotor=new THREE.Group();trotor.position.set(.35,2.4,11.6);for(let i=0;i<2;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.06,2.8,.24),blade);b.rotation.x=i*Math.PI/2+.5;trotor.add(b)}g.add(trotor);
+  const rt=decalTex('roundel-blue','');for(const s of[-1,1]){const d=decal(rt,1.2);d.rotation.y=s*Math.PI/2;d.position.set(s*.37,.55,7.2);g.add(d)}
+  g.userData={tipX:2.6,tipZ:.4,tail:12,rotor,trotor};return g;
 }
 function buildDrone(){
   const g=new THREE.Group(),o=mat(0xff7a1a),d=mat(0x3a3a3a);
@@ -1074,11 +1167,38 @@ function buildGround(kind){
   }
   g.scale.setScalar(1.6);return g;
 }
+/* hangars, fuel tanks, bunkers and parked aircraft for the bomber and helicopter campaigns */
+function buildSite(kind){
+  const g=new THREE.Group();
+  if(kind==='hangar'){ // arched hangar, doors facing local -z
+    const m=mat(0x8d8f86,{metalness:.3,roughness:.7});
+    const arch=new THREE.CylinderGeometry(14,14,36,18,1,true,Math.PI/2,Math.PI);arch.rotateX(Math.PI/2);
+    g.add(new THREE.Mesh(arch,mat(0x8d8f86,{metalness:.3,roughness:.7,side:THREE.DoubleSide})));
+    const back=new THREE.Mesh(new THREE.CircleGeometry(14,18,0,Math.PI),m);back.position.z=18;g.add(back);
+    const door=new THREE.Mesh(new THREE.CircleGeometry(14,18,0,Math.PI),mat(0x2b2d2f));door.position.z=-18;door.rotation.y=Math.PI;g.add(door);
+    const pad=new THREE.Mesh(new THREE.BoxGeometry(34,1.2,52),mat(0x77766c,{metalness:0,roughness:1}));pad.position.set(0,-.2,-6);g.add(pad);
+    return g}
+  if(kind==='fuel'){
+    const m=mat(0xd9d6cc,{metalness:.4,roughness:.5});const t=new THREE.Mesh(new THREE.CylinderGeometry(7,7,9,18),m);t.position.y=4.5;g.add(t);
+    const top=new THREE.Mesh(new THREE.CylinderGeometry(6.6,7,1,18),mat(0x9a9890));top.position.y=9.5;g.add(top);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(9.5,.6,6,20),mat(0x6f6b5e));ring.rotation.x=Math.PI/2;ring.position.y=.4;g.add(ring);
+    return g}
+  if(kind==='bunker'){
+    const m=mat(0x7d7d74,{metalness:0,roughness:1});const b=new THREE.Mesh(new THREE.BoxGeometry(30,6,22),m);b.position.y=2;g.add(b);
+    const d=new THREE.Mesh(new THREE.SphereGeometry(12,14,8,0,Math.PI*2,0,Math.PI/2),m);d.scale.set(1.15,.5,.85);d.position.y=5;g.add(d);
+    const ant=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,12,6),mat(0x2b3023));ant.position.set(9,13,4);g.add(ant);
+    const door=new THREE.Mesh(new THREE.BoxGeometry(6,4,.4),mat(0x2b2d2f));door.position.set(0,2,-11.2);g.add(door);
+    return g}
+  if(kind==='parked'){const j=buildJet(JSPEC.fighter,{team:'red',num:String(10+((Math.random()*89)|0))});j.userData.flame.visible=false;return j}
+  if(kind==='grounded'){const f=buildFortress();f.traverse(o=>{if(o.material===FLAME_M)o.visible=false});return f}
+  return null;
+}
 function buildModel(kind,o){
   o=o||{};
   if(kind==='fortress')return buildFortress();
   if(kind==='bomber'||kind==='cargo')return buildHeavy(kind);
-  if(kind==='bomberBlue')return buildHeavy('bomber',{blue:true});
+  if(kind==='b1')return buildB1();
+  if(kind==='b52')return buildB52();
   if(kind==='heli')return buildHeli();
   if(kind==='drone')return buildDrone();
   if(kind==='ace')return buildJet(JSPEC.ace,{team:'red',paint:o.aceName?ACE_PAINT[o.aceName]:null,num:''});
@@ -1201,7 +1321,8 @@ const Voice={
 if(Voice.ok)try{speechSynthesis.onvoiceschanged=()=>Voice.load();Voice.load()}catch(e){}
 
 /* ================= 05 ENTITIES: planes, ground units, weapons, damage ================= */
-const G={state:'menu',planes:[],grounds:[],missiles:[],decoys:[],bombs:[],rockets:[],rings:[],player:null,wing:null,mission:null,cid:null,midx:0,
+const CS=()=>G.callsign||'Viper 1';
+const G={state:'menu',extras:[],callsign:'Viper 1',planes:[],grounds:[],missiles:[],decoys:[],bombs:[],rockets:[],rings:[],player:null,wing:null,mission:null,cid:null,midx:0,
   t:0,kills:0,airKills:0,aceKills:0,shipKills:0,score:0,shots:0,hits:0,dmg:0,hurt:0,shake:0,splash:0,splashTxt:'',hitT:0,banner:0,toneT:0,toneHi:false,
   camMode:0,camToggles:0,ending:null,ms:{},touch:false,pad:null,outT:0,demo:null,phase:'fly',launchT:0,trapT:0,landings:0,timeScale:1,killcam:null,gB:0,gR:0,
   wingOrder:'engage',nvg:false,msg:'',msgT:0,pstats:null,maxDetect:0,lastKill:0};
@@ -1215,7 +1336,7 @@ class Plane{
     this.pos=new V3();this.vel=new V3();this.q=new Q();this.f=new V3(0,0,-1);
     this.speed=this.st.cruise;this.radius=o.radius||RAD[type]||10;this.accel=o.accel||1;this.stealth=o.stealth||1;
     this.mesh=buildModel(o.model||type,o);scene.add(this.mesh);
-    const ud=this.mesh.userData;this.flame=ud.flame||null;this.tipX=ud.tipX||0;this.tipZ=ud.tipZ||0;this.tail=ud.tail||9;this.rotor=ud.rotor||null;this.trotor=ud.trotor||null;
+    const ud=this.mesh.userData;this.flame=ud.flame||null;this.tipX=ud.tipX||0;this.tipZ=ud.tipZ||0;this.tail=ud.tail||9;this.rotor=ud.rotor||null;this.trotor=ud.trotor||null;this.props=ud.props||null;
     this.heli=!!o.heli;this.turret=!!o.turret;
     this.alive=true;this.dying=false;this.dieT=0;this.spin=0;
     this.ctl={pitch:0,roll:0,yaw:0,boost:false,brake:false};
@@ -1263,6 +1384,7 @@ class Plane{
   sync(){
     this.mesh.position.copy(this.pos);this.mesh.quaternion.copy(this.q);
     if(this.rotor){this.rotor.rotation.y=G.t*27;if(this.trotor)this.trotor.rotation.x=G.t*44}
+    if(this.props)for(const d of this.props)d.rotation.y=G.t*30;
     if(this.flame){const s=this.ctl.boost?1.35:this.ctl.brake?.3:.7;this.flame.scale.y=lerp(this.flame.scale.y,s*(.85+Math.random()*.3),.35);this.flame.scale.x=this.flame.scale.z=this.ctl.boost?1.1:.9}
   }
 }
@@ -1276,8 +1398,14 @@ const GDEF={
   destroyer:{hp:650,r:48,name:'Destroyer',weap:['aaa','sam'],ship:{L:140,W:17}},
   tanker:{hp:300,r:48,name:'Supply ship',weap:[],ship:{L:150,W:22}},
   engine:{hp:240,r:9,name:'Engine',weap:[]},
-  turret:{hp:130,r:7,name:'Gun turret',weap:['aaa']}
+  turret:{hp:130,r:7,name:'Gun turret',weap:['aaa']},
+  hangar:{hp:260,r:22,name:'Hangar',weap:[]},
+  fuel:{hp:110,r:12,name:'Fuel tank',weap:[]},
+  parked:{hp:60,r:9,name:'Parked MiG-29',weap:[]},
+  bunker:{hp:420,r:20,name:'Command bunker',weap:[]},
+  grounded:{hp:1600,r:42,name:'Leviathan',weap:['aaa']}
 };
+const SITE_LIFT={parked:1.4,grounded:9};
 class Ground{
   constructor(kind,x,z,o){
     o=o||{};const d=GDEF[kind];
@@ -1290,8 +1418,8 @@ class Ground{
     if(this.mount){this.mesh=null;this.syncMount();return}
     const y=this.ship?0:groundAt(x,z);
     this.pos.set(x,y+(this.ship?6:kind==='truck'?3:6),z);
-    this.mesh=this.ship?buildShip(kind):kind==='truck'?buildTruck():buildGround(kind);
-    this.mesh.position.set(x,y,z);this.mesh.rotation.y=(this.ship||this.path)?-this.heading:rand(0,6.28);scene.add(this.mesh);
+    this.mesh=this.ship?buildShip(kind):kind==='truck'?buildTruck():buildSite(kind)||buildGround(kind);
+    this.mesh.position.set(x,y+(SITE_LIFT[kind]||0),z);this.mesh.rotation.y=(this.ship||this.path)?-this.heading:o.face!=null?-o.face:rand(0,6.28);scene.add(this.mesh);
   }
   syncMount(){this.pos.copy(this.offset).applyQuaternion(this.mount.q).add(this.mount.pos);this.vel.copy(this.mount.vel)}
 }
@@ -1409,7 +1537,11 @@ function updateMissile(m,dt){
   const t=m.target;
   if(t){
     const d=m.pos.distanceTo(t.pos),tgo=d/Math.max(m.speed,1);
-    _a.copy(t.pos).addScaledVector(t.vel,Math.min(tgo,3)*.8).sub(m.pos).normalize();
+    _a.copy(t.pos).addScaledVector(t.vel,Math.min(tgo,3)*.8);
+    // cruise missiles follow the terrain until they are close, then dive on the target
+    if(m.kind==='alcm'&&Math.hypot(t.pos.x-m.pos.x,t.pos.z-m.pos.z)>1300){_b.copy(m.dir).multiplyScalar(350).add(m.pos);
+      _a.y=Math.max(m.pos.y-60,surfaceAt(_b.x,_b.z)+110,surfaceAt(m.pos.x,m.pos.z)+90)}
+    _a.sub(m.pos).normalize();
     const ang=m.dir.angleTo(_a);
     if(ang>1.35)m.target=null;
     else if(ang>1e-4){const k=Math.min(1,m.turn*dt/ang);_mq.setFromUnitVectors(m.dir,_a);_mq2.set(0,0,0,1).slerp(_mq,k);m.dir.applyQuaternion(_mq2).normalize()}
@@ -1496,7 +1628,7 @@ function destroy(u,src){
   }
   credit(u,src);
   if(u===G.player)endMission(false,'You were shot down.');
-  if(u===G.wing)radio('Overlord','Viper 2 is down. Viper 1, you are on your own.','cmd');
+  if(u===G.wing)radio('Overlord',`Viper 2 is down. ${CS()}, you are on your own.`,'cmd');
   if(G.mission&&G.mission.onKill)G.mission.onKill(u);
 }
 function credit(u,src){
@@ -1505,9 +1637,9 @@ function credit(u,src){
   if(src===G.player){
     G.kills++;G.score+=v;G.splash=1.6;G.lastKill=G.t;
     if(u.isPlane)G.airKills++;if(u.aceName)G.aceKills++;if(u.ship)G.shipKills++;
-    G.splashTxt=u.isBoss?'LEVIATHAN DOWN':u.aceName?'ACE DOWN':u.ship?'SHIP SUNK':u.isGround?'TARGET DESTROYED':(u.role==='bomber'?'BOMBER DOWN':'SPLASH');
-    if(u.aceName)radio('Overlord',`${u.aceName} is going down! Outstanding, Viper 1.`,'cmd');
-    else if(Math.random()<.3)radio('Overlord',pick(['Good kill, Viper 1.','Splash one. Nice shooting.','Target destroyed.','Confirmed kill.']),'cmd',true);
+    G.splashTxt=u.isBoss?'LEVIATHAN DOWN':u.kind==='grounded'?'LEVIATHAN DESTROYED':u.aceName?'ACE DOWN':u.ship?'SHIP SUNK':u.isGround?'TARGET DESTROYED':(u.role==='bomber'?'BOMBER DOWN':'SPLASH');
+    if(u.aceName)radio('Overlord',`${u.aceName} is going down! Outstanding, ${CS()}.`,'cmd');
+    else if(Math.random()<.3)radio('Overlord',pick([`Good kill, ${CS()}.`,'Splash one. Nice shooting.','Target destroyed.','Confirmed kill.']),'cmd',true);
     const big=u.isBoss||u.aceName||u.role==='bomber'||u.ship||(u.isPlane&&hostileAir()===0&&!G.mission.tutorial);
     if(settings.killcam&&big&&!G.killcam){G.killcam={u,pos:u.pos.clone(),t:0,dur:1.9,a0:rand(0,6.28),r:u.isBoss?260:u.ship?190:u.radius>15?120:60};G.timeScale=.25}
   }else if(src===G.wing){G.score+=Math.round(v/4);radio('Viper 2',pick(['Splash one!','Bandit down!','Got him!','Scratch one.']),'ally',true)}
@@ -1691,7 +1823,7 @@ function updateGround(g,dt){
   if(!g.weap.length)return;
   const sr=g.weap.includes('sam')?3600:0,ar=g.weap.includes('aaa')?g.aaaRange:0,range=Math.max(sr,ar);
   let tgt=null,bd=range;
-  for(const p of G.planes){if(p.team!=='blue'||!valid(p))continue;const d=p.pos.distanceTo(g.pos);if(d<bd&&p.pos.y-surfaceAt(p.pos.x,p.pos.z)>40){bd=d;tgt=p}}
+  for(const p of G.planes){if(p.team!=='blue'||!valid(p))continue;const d=p.pos.distanceTo(g.pos);if(d<bd&&p.pos.y-surfaceAt(p.pos.x,p.pos.z)>40){bd=d;tgt=p}} // below 40 m (nap of the earth) radars and guns can't track you
   if(!tgt)return;
   if(g.mesh&&g.mesh.userData.turret)g.mesh.userData.turret.rotation.y=Math.atan2(tgt.pos.x-g.pos.x,tgt.pos.z-g.pos.z)-g.mesh.rotation.y;
   if(sr&&bd<sr){g.cdS-=dt;
@@ -1721,7 +1853,7 @@ function spawnAI(type,team,x,y,z,h,o){
 }
 const ACE_TAUNT={Hammerhead:'Hammerhead here. You will not touch my bombers.',Jackal:'Jackal leading. Spread out and box him in.',Nightjar:'Nightjar scrambling. This valley is ours.',
   Bloodhound:'Bloodhound has the scent. Go for the cargo plane.',Barracuda:'Barracuda here. Leave my fleet alone.',Sirocco:'Sirocco. You cannot see me in this storm.',
-  Mirage:'Mirage escorting Leviathan. Nobody gets close.','Crimson 1':'Another Viper. You will be my twelfth.'};
+  Mirage:'Mirage escorting Leviathan. Nobody gets close.',Cobra:'Cobra here. Those ships are under my wing.',Diablo:'Diablo airborne. You picked the wrong base to visit.',Tempest:'Tempest leading. Headquarters stands tonight.','Crimson 1':'Another Viper. You will be my twelfth.'};
 const INSTANT_ACES=['Wolfsbane','Cobra','Diablo','Raptor','Banshee','Tempest','Grendel'];
 function spawnAce(name,x,y,z,h,o){return spawnAI('ace','red',x,y,z,h,Object.assign({name,aceName:name,role:'ace',skill:.95,msl:8,flares:6,chaff:6,hp:200},o||{}))}
 function spawnWave(n,o){
@@ -1936,24 +2068,57 @@ const S_MISSIONS=[
  check(){return valid(G.ms.boss)?null:'win'}}
 ];
 
-const P_MISSIONS=[
-{code:'Hammer Down',kind:'Bomber',pilot:'bomber',loc:'Ridgeback Range',clock:'10:20',sky:'day',reward:1500,load:'strike',
- text:'Fly the B-7 Thunderhead north to the Ridgeback missile site and flatten it. Your gunners shoot at any fighter that gets close, and Viper 2 flies escort.',
- obj:['Destroy all 3 SAM launchers','Destroy both radar stations'],
- intel:'The bomber is slow and turns like a truck, so line up early. Put the target under the bomb sight and hold fire to drop a stick of bombs; each one flattens everything within about 60 meters. Two groups of fighters will come for you. Drop flares when a missile is coming.',
- start:[0,1700,5600,0],
- map(){const L=k4Layout();return [...L.sam.map(p=>({t:'sam',x:p.x,z:p.z})),...L.radar.map(p=>({t:'radar',x:p.x,z:p.z})),...L.aaa.map(p=>({t:'aaa',x:p.x,z:p.z})),{t:'path',pts:[[0,5600],[2200,-2900]],c:'#6fd3ff'}]},
- setup(){const L=k4Layout();for(const k of['sam','radar','aaa'])for(const q of L[k])G.grounds.push(new Ground(k,q.x,q.z));
-   G.ms={wave:0};radio('Overlord','Thunderhead, you are cleared north to the Ridgeback missile site. Viper 2 has your back.','cmd')},
- update(){const s=G.ms,P=G.player;if(!valid(P))return;
-   if(s.wave===0&&G.t>22){s.wave=1;spawnWave(2,{dist:3400});radio('Overlord','Two bandits climbing to intercept, Thunderhead. Gunners, wake up.','cmd')}
-   if(s.wave===1&&G.t>75){s.wave=2;spawnWave(3,{dist:3600});radio('Overlord','Three more fighters inbound.','cmd')}},
- status(){return `SAM launchers left  ${liveCount('sam')} / 3\nRadar stations left  ${liveCount('radar')} / 2`},
- check(){return liveCount('sam')===0&&liveCount('radar')===0?'win':null}},
-{code:'Low and Slow',kind:'Helicopter',pilot:'heli',loc:'Millbrook Road',clock:'16:10',sky:'day',reward:1500,load:'rocket',
- text:'An enemy supply convoy is driving north from Millbrook. Take the AH-9 Hornet down low, hunt the trucks along the road and knock out the gun sites guarding it.',
+/* ---------- helpers for the helicopter and bomber campaigns ---------- */
+function site(kind,x,z,o){const g=new Ground(kind,x,z,o);G.grounds.push(g);return g}
+const agl=P=>P.pos.y-surfaceAt(P.pos.x,P.pos.z);
+const leftOf=kinds=>G.grounds.filter(g=>kinds.includes(g.kind)&&g.alive).length;
+const totalOf=kinds=>G.grounds.filter(g=>kinds.includes(g.kind)).length;
+const pct=u=>valid(u)?Math.max(0,Math.round(u.hp/u.maxHp*100)):0;
+const shotsFired=()=>G.grounds.some(g=>g.hp<g.maxHp);
+const LAY={};function lay(key,fn){const k=key+'@'+curTheater;return LAY[k]||(LAY[k]=fn())}
+// points every `gap` meters along a polyline [[x,z],...], with the heading toward the next point
+function polyWalk(pts,gap){const out=[];let d=gap;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  while(d<=L){const t=d/L;out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,headingTo(a[0],a[1],b[0],b[1])]);d+=gap}d-=L}return out}
+const RIVER_N=K_RIVER.slice(2,6).reverse(); // Kestrel river from south of the base north to Ridgeway
+function gatesAlong(pts,gap,alt,r){for(const q of polyWalk(pts,gap))addRing(V(q[0],Math.max(groundAt(q[0],q[1]),0)+alt,q[1]),r,q[2])}
+function addStrip(x0,z0,x1,z1,w,col){ // a flat strip laid on the terrain: runways, aprons
+  const L=Math.hypot(x1-x0,z1-z0),n=Math.max(2,Math.ceil(L/25)),tx=(x1-x0)/L,tz=(z1-z0)/L,pos=[],idx=[];
+  for(let i=0;i<=n;i++){const t=i/n,cx=x0+(x1-x0)*t,cz=z0+(z1-z0)*t;
+    for(const k of[-1,1]){const x=cx-tz*w/2*k,z=cz+tx*w/2*k;pos.push(x,Math.max(rawAt(x,z),1)+.7,z)}
+    if(i)idx.push((i-1)*2,(i-1)*2+1,i*2,(i-1)*2+1,i*2+1,i*2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col||0x55575a,roughness:1,metalness:0,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));
+  scene.add(m);G.extras.push(m);return m}
+// a cluster of sites around a center, offsets in meters
+const around=(C,list)=>list.map(o=>({x:C.x+o[0],z:C.z+o[1]}));
+const mk=(t,list,label)=>list.map((q,i)=>Object.assign({t,x:q.x,z:q.z},i===0&&label?{label}:{}));
+/* Tamar Air Base on the Saffron Coast: runway, apron, hangars, parked fighters, fuel and air defenses */
+function tamarAF(){return lay('tamar',()=>{const C=findLand(700,-4300,350);
+  return {c:C,run:around(C,[[-130,760],[-130,-760]]),apron:around(C,[[70,430],[70,-430]]),
+    parked:around(C,[[70,-350],[70,-210],[70,-70],[70,70],[70,210],[70,350]]),hangars:around(C,[[205,-300],[205,-100],[205,100],[205,300]]),
+    fuel:around(C,[[340,-120],[340,120]]),aaa:around(C,[[-420,-520],[450,330],[120,820]]),sam:around(C,[[620,-620],[-640,520],[520,940],[-520,-940]])}})}
+function buildAirfield(L){addStrip(L.run[0].x,L.run[0].z,L.run[1].x,L.run[1].z,44,0x56585b);addStrip(L.apron[0].x,L.apron[0].z,L.apron[1].x,L.apron[1].z,64,0x6d6c66);
+  addStrip(L.c.x-130,L.c.z,L.c.x+70,L.c.z,18,0x6d6c66)}
+const afMap=L=>[{t:'strip',x:L.run[0].x,z:L.run[0].z,x2:L.run[1].x,z2:L.run[1].z}];
+const scr=(n,o)=>{spawnWave(n,Object.assign({dist:3400},o||{}))};
+
+/* ---------- AH-64D Apache ---------- */
+const H_MISSIONS=[
+{code:'Rotor Wash',kind:'Training',loc:'Kestrel River',clock:'06:50',sky:'dawn',reward:700,load:'rocket',
+ text:'Welcome to the Apache, Reaper 1. Follow the river north through the gates, staying low, then put the 6 old trucks on the Ridgeway range out of service.',
+ obj:['Fly through all 6 river gates','Destroy the 6 target trucks on the range'],
+ intel:'The Apache hovers. Stick forward to speed up, back to slow down and hover. Roll left or right to turn. Afterburner climbs, air brake descends, rudder slides sideways. Hellfires (AGM) lock onto ground targets like a missile: keep the target in the circle until the box goes solid, then fire. Hydra rockets fly straight to the small cross.',
+ get start(){const x=2250,z=5250;return [x,Math.max(groundAt(x,z),0)+45,z,headingTo(x,z,1950,4300)]},
+ range(){return lay('h1',()=>{const C=findLand(-1050,-250,500);return around(C,[[0,0],[45,30],[-40,40],[60,-35],[-55,-30],[5,-60]])})},
+ map(){return [{t:'path',pts:RIVER_N,c:'#6fd3ff'},...mk('truck',this.range(),'RANGE')]},
+ setup(){gatesAlong(RIVER_N,900,30,26);for(const q of this.range())site('truck',q.x,q.z,{name:'Target truck'});
+   radio('Range Control','Reaper 1, gates are up along the river. Stay low and follow them north.','cmd')},
+ status(){return `River gates  ${G.rings.filter(r=>r.passed).length} / ${G.rings.length}\nTarget trucks  ${6-leftOf(['truck'])} / 6`},
+ check(){return G.rings.every(r=>r.passed)&&leftOf(['truck'])===0?'win':null}},
+{code:'Low and Slow',kind:'Convoy hunt',loc:'Millbrook Road',clock:'16:10',sky:'day',reward:1500,load:'rocket',
+ text:'An enemy supply convoy is driving north from Millbrook. Take the Apache down low, hunt the trucks along the road and knock out the gun sites guarding it.',
  obj:['Destroy at least 5 of the 6 trucks','Destroy both gun sites','Do not let 2 trucks reach Northgate'],
- intel:'The Hornet hovers. Push the stick forward to speed up and dip the nose, pull back to slow down and hover. Roll left or right to turn. Afterburner climbs, air brake descends, and the rudder keys slide sideways. Rockets are best for trucks: aim with the small cross. Stay low behind hills to dodge the guns.',
+ intel:'Gun sites and SAMs cannot track you below 40 meters, so stay low and pop up to shoot. Hellfires are best on the gun sites; rockets and the 30 mm gun are great on trucks.',
  path(){return TH.roadPaths[2].concat(TH.roadPaths[3])},
  get start(){const P=this.path(),a=P[60];const x=a.x-500,z=a.z+300;return [x,Math.max(groundAt(x,z),0)+140,z,headingTo(x,z,P[110].x,P[110].z)]},
  map(){const P=this.path(),out=[{t:'path',pts:P.map(p=>[p.x,p.z]),c:'#ff5149'},{t:'truck',x:P[100].x,z:P[100].z,label:'CONVOY'}];const g=this.guns();for(const q of g)out.push({t:'aaa',x:q.x,z:q.z});const E=P[P.length-1];out.push({t:'zone',x:E.x,z:E.z,r:350,label:'NORTHGATE'});return out},
@@ -1961,19 +2126,199 @@ const P_MISSIONS=[
  setup(){const path=this.path();
    for(let i=0;i<6;i++){const pi=118-i*4,p=path[pi],n=path[pi+1];G.grounds.push(new Ground('truck',p.x,p.z,{path,pi:pi+1,speed:14,heading:Math.atan2(n.x-p.x,-(n.z-p.z)),name:'Truck '+(i+1)}))}
    for(const q of this.guns())G.grounds.push(new Ground('aaa',q.x,q.z));
-   G.ms={};radio('Overlord','Hornet, the convoy is on the Millbrook road heading north. Stay low and go get them.','cmd');
-   setTimeout(()=>{if(G.state==='play'&&G.player&&G.player.heli)radio('Hornet crew chief','Stick forward to go, back to hover. Burner climbs, air brake drops.','ally')},3500)},
+   radio('Overlord','Reaper 1, the convoy is on the Millbrook road heading north. Stay low and go get them.','cmd')},
  trucks(){return G.grounds.filter(g=>g.kind==='truck')},
  status(){const t=this.trucks();return `Trucks destroyed  ${t.filter(g=>!g.alive&&!g.escaped).length} / 6\nTrucks escaped  ${t.filter(g=>g.escaped).length}\nGun sites left  ${liveCount('aaa')} / 2`},
- check(){const t=this.trucks();if(t.filter(g=>g.escaped).length>=2)return 'lose:Two trucks got through to Northgate.';return t.filter(g=>!g.alive&&!g.escaped).length>=5&&liveCount('aaa')===0?'win':null}}
+ check(){const t=this.trucks();if(t.filter(g=>g.escaped).length>=2)return 'lose:Two trucks got through to Northgate.';return t.filter(g=>!g.alive&&!g.escaped).length>=5&&liveCount('aaa')===0?'win':null}},
+{code:'Pop-Up',kind:'Air defense hunt',loc:'Ridgeback Range',clock:'11:20',sky:'day',reward:1600,load:'rocket',
+ text:'The Ridgeback missile site is keeping our jets away. Sneak in under its radar, knock out the SAM launchers and both radar stations, and open the sky for everyone else.',
+ obj:['Destroy all 3 SAM launchers','Destroy both radar stations'],
+ intel:'Below 40 meters the radars and guns cannot see you. Hide behind a ridge, climb just enough to lock a Hellfire (range 4.5 km), fire, and drop back down. Two fighters will come looking for you once the shooting starts: Viper 2 will handle them, and you carry 4 Stingers.',
+ get start(){const x=400,z=-500;return [x,Math.max(groundAt(x,z),0)+30,z,headingTo(x,z,2200,-2900)]},
+ map(){const L=k4Layout();return [...L.sam.map(p=>({t:'sam',x:p.x,z:p.z})),...L.radar.map(p=>({t:'radar',x:p.x,z:p.z})),...L.aaa.map(p=>({t:'aaa',x:p.x,z:p.z})),{t:'zone',x:2200,z:-2900,r:3600,label:'SAM RANGE',dash:true}]},
+ setup(){const L=k4Layout();for(const k of['sam','radar','aaa'])for(const q of L[k])site(k,q.x,q.z);G.ms={scr:false};
+   radio('Overlord','Reaper 1, the missile site is north-east of you. Keep it low.','cmd')},
+ update(){const s=G.ms;if(!s.scr&&(G.t>80||shotsFired())){s.scr=true;scr(2);radio('Overlord','Two fighters are out looking for you, Reaper 1. Viper 2, go get them.','cmd')}},
+ status(){return `SAM launchers left  ${liveCount('sam')} / 3\nRadar stations left  ${liveCount('radar')} / 2\nHeight  ${valid(G.player)?Math.round(agl(G.player)):0} m ${valid(G.player)&&agl(G.player)<40?'(hidden)':'(visible)'}`},
+ check(){return liveCount('sam')+liveCount('radar')===0?'win':null}},
+{code:'Night Stalker',kind:'Night attack',loc:'Coast Road',theater:'saffron',clock:'01:10',sky:'night',reward:1900,load:'rocket',
+ text:'A supply convoy is sneaking north up the coast road in the dark. Find it with night vision and stop it before it reaches Tamar. Gun sites near Dunmore cover the road.',
+ obj:['Destroy at least 5 of the 6 trucks','Do not let 2 trucks reach Tamar'],
+ intel:'Press N (or the NVG button) for night vision. Fly low along the road behind the convoy and use rockets and the gun. Stay under 40 meters near Dunmore and the guns cannot track you.',
+ get start(){const T=TH.townPos[1],x=T.x+350,z=T.z+400;return [x,Math.max(groundAt(x,z),0)+60,z,0]},
+ map(){const out=[];if(TH.roadPaths){const pts=TH.roadPaths[1].concat(TH.roadPaths[2]).map(p=>[p.x,p.z]);out.push({t:'path',pts,c:'#ff5149'});out.push({t:'truck',x:pts[8][0],z:pts[8][1],label:'CONVOY'})}
+   const T=TH.townPos;if(T)out.push({t:'zone',x:T[3].x,z:T[3].z,r:400,label:'TAMAR'},{t:'aaa',x:T[2].x+250,z:T[2].z},{t:'aaa',x:T[2].x-200,z:T[2].z+300},{t:'aaa',x:T[2].x,z:T[2].z-350});return out},
+ setup(){const path=TH.roadPaths[1].concat(TH.roadPaths[2]);
+   for(let i=0;i<6;i++){const pi=17-i*3,p=path[pi],n=path[pi+1];G.grounds.push(new Ground('truck',p.x,p.z,{path,pi:pi+1,speed:16,heading:Math.atan2(n.x-p.x,-(n.z-p.z)),name:'Truck '+(i+1)}))}
+   const T=TH.townPos[2];for(const o of[[250,0],[-200,300],[0,-350]]){const q=findLand(T.x+o[0],T.z+o[1]);site('aaa',q.x,q.z)}
+   radio('Overlord','Reaper 1, the convoy is moving north from Qasra. Night vision on.','cmd')},
+ trucks(){return G.grounds.filter(g=>g.kind==='truck')},
+ status(){const t=this.trucks();return `Trucks destroyed  ${t.filter(g=>!g.alive&&!g.escaped).length} / 6\nTrucks escaped  ${t.filter(g=>g.escaped).length}`},
+ check(){const t=this.trucks();if(t.filter(g=>g.escaped).length>=2)return 'lose:Two trucks got through to Tamar.';return t.filter(g=>!g.alive&&!g.escaped).length>=5?'win':null}},
+{code:'Breakwater',kind:'Ship hunt',loc:'Dunmore Shore',theater:'saffron',clock:'17:40',sky:'dusk',reward:2400,load:'rocket',
+ text:'Three enemy supply ships and a frigate are closing on the beach at Dunmore to land troops. Skim the waves and sink them all before they get there.',
+ obj:['Sink the 3 supply ships','Sink the frigate'],
+ intel:'Supply ships take two Hellfires and have no guns. The frigate needs three and has a flak gun and SAMs, but they cannot see you below 40 meters over the water. Fighters led by the ace Cobra will show up once the shooting starts.',
+ get start(){const x=2100,z=-1700;return [x,Math.max(groundAt(x,z),0)+50,z,headingTo(x,z,3700,-3000)]},
+ ships:[['tanker',3700,-3000,-Math.PI/2,0,3],['tanker',4050,-2450,-Math.PI/2,0,3],['tanker',4150,-3550,-Math.PI/2,0,3],['frigate',3350,-2800,-1.2,.01,5]],
+ map(){return [...this.ships.map(s=>({t:'ship',x:s[1],z:s[2],label:s[0]==='frigate'?'FRIGATE':''})),{t:'zone',x:3800,z:-3000,r:1100,label:'LANDING FORCE',dash:true}]},
+ setup(){for(const s of this.ships)G.grounds.push(new Ground(s[0],s[1],s[2],{heading:s[3],turn:s[4],speed:s[5]}));G.ms={w:0};
+   radio('Overlord','Reaper 1, the landing force is east of you. Weapons free.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&(G.t>50||shotsFired())){s.w=1;scr(2);radio('Overlord','Two fighters inbound. Viper 2 is on them.','cmd')}
+   if(s.w===1&&G.t>130){s.w=2;scr(2,{ace:'Cobra'})}},
+ status(){return `Supply ships sunk  ${3-liveCount('tanker')} / 3\nFrigate sunk  ${1-liveCount('frigate')} / 1`},
+ check(){return liveCount('tanker')+liveCount('frigate')===0?'win':null}}
+];
+
+/* ---------- B-1B Lancer ---------- */
+const L_MISSIONS=[
+{code:'Hammer Down',kind:'Strike',loc:'Ridgeback Range',clock:'10:20',sky:'day',reward:1500,load:'strike',
+ text:'Take the B-1B north to the Ridgeback missile site and flatten it. The Lancer has no guns, so Viper 2 flies escort against the fighters.',
+ obj:['Destroy all 3 SAM launchers','Destroy both radar stations'],
+ intel:'Cruise missiles (CRUISE) lock from 9.5 km away: lock a SAM from outside its 3.5 km reach and let the missile do the work. Bombs drop where the bomb circle sits; each flattens everything within about 60 meters. Drop chaff when a SAM fires and flares against fighter missiles.',
+ start:[0,1700,5600,0],
+ map(){const L=k4Layout();return [...L.sam.map(p=>({t:'sam',x:p.x,z:p.z})),...L.radar.map(p=>({t:'radar',x:p.x,z:p.z})),...L.aaa.map(p=>({t:'aaa',x:p.x,z:p.z})),{t:'path',pts:[[0,5600],[2200,-2900]],c:'#6fd3ff'}]},
+ setup(){const L=k4Layout();for(const k of['sam','radar','aaa'])for(const q of L[k])site(k,q.x,q.z);
+   G.ms={wave:0};radio('Overlord','Bone 1, you are cleared north to the Ridgeback missile site. Viper 2 has your back.','cmd')},
+ update(){const s=G.ms;if(!valid(G.player))return;
+   if(s.wave===0&&G.t>25){s.wave=1;scr(2);radio('Overlord','Two bandits climbing to intercept, Bone 1.','cmd')}
+   if(s.wave===1&&G.t>85){s.wave=2;scr(2);radio('Overlord','Two more fighters inbound.','cmd')}},
+ status(){return `SAM launchers left  ${liveCount('sam')} / 3\nRadar stations left  ${liveCount('radar')} / 2`},
+ check(){return liveCount('sam')===0&&liveCount('radar')===0?'win':null}},
+{code:'Grounded',kind:'Airfield strike',loc:'Tamar Air Base',theater:'saffron',clock:'09:40',sky:'day',reward:1900,load:'strike',
+ text:'The enemy fighters that guard the coast all fly from Tamar Air Base. Catch them on the ground: wreck the parked jets and the hangars before they can take off.',
+ obj:['Destroy the 6 parked MiG-29s','Destroy the 4 hangars','Optional: the 2 fuel tanks'],
+ intel:'Fly down the line of parked jets and hold fire for a stick of bombs. Hangars take one or two direct hits. The base has three flak guns and a SAM. Once the bombs start falling, fighters scramble, and the ace Diablo follows.',
+ start:[900,1500,2400,0],
+ map(){const L=tamarAF();return [...afMap(L),...mk('jet',L.parked,'PARKED JETS'),...mk('bldg',L.hangars,'HANGARS'),...mk('fuel',L.fuel),...mk('aaa',L.aaa),...mk('sam',L.sam.slice(0,1)),{t:'zone',x:L.c.x,z:L.c.z,r:900,label:'TAMAR AIR BASE',dash:true}]},
+ setup(){const L=tamarAF();buildAirfield(L);
+   for(const q of L.parked)site('parked',q.x,q.z,{face:-Math.PI/2});for(const q of L.hangars)site('hangar',q.x,q.z,{face:-Math.PI/2});
+   for(const q of L.fuel)site('fuel',q.x,q.z);for(const q of L.aaa)site('aaa',q.x,q.z);site('sam',L.sam[0].x,L.sam[0].z);
+   G.ms={w:0};radio('Overlord','Bone 1, Tamar Air Base is straight ahead. Their jets are still on the ground.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&(G.t>55||shotsFired())){s.w=1;scr(2);radio('Overlord','Two fighters got airborne! Viper 2, cover the bomber.','cmd')}
+   if(s.w===1&&G.t>120){s.w=2;scr(2,{ace:'Diablo'})}},
+ status(){return `Parked jets  ${6-liveCount('parked')} / 6\nHangars  ${4-liveCount('hangar')} / 4\nFuel tanks  ${2-liveCount('fuel')} / 2`},
+ check(){return liveCount('parked')+liveCount('hangar')===0?'win':null}},
+{code:'Under the Radar',kind:'Low-level strike',loc:'Kestrel River',clock:'19:30',sky:'dusk',reward:2000,load:'strike',
+ text:'The enemy is fueling its tanks at a depot near Ridgeway. Two radar stations watch the valley. Race up the river at treetop height, below their coverage, and blow up the fuel farm and the radars.',
+ obj:['Stay below 300 m until both radars are gone','Destroy the 6 fuel tanks','Destroy both radar stations'],
+ intel:'Above 300 meters over the ground the radars start tracking you. At 100% the mission fails. Follow the gates up the river at full speed. Cruise missiles can take out the radars from far away; the bombs are for the fuel farm.',
+ get start(){const x=2250,z=5600;return [x,Math.max(groundAt(x,z),0)+120,z,headingTo(x,z,1950,4300)]},
+ L(){return lay('l3',()=>{const C=findLand(1000,-2100,600);return {fuel:around(C,[[-45,-30],[0,-30],[45,-30],[-45,30],[0,30],[45,30]]),radar:[findLand(-300,-2900,700),findLand(2000,-1300,700)],aaa:around(C,[[260,40],[-240,120],[20,-280]])}})},
+ map(){const L=this.L();return [{t:'path',pts:RIVER_N,c:'#ffb547'},...mk('fuel',L.fuel,'FUEL FARM'),...mk('radar',L.radar),...mk('aaa',L.aaa)]},
+ setup(){const L=this.L();gatesAlong(RIVER_N,1100,110,70);for(const q of L.fuel)site('fuel',q.x,q.z);for(const q of L.radar)site('radar',q.x,q.z);for(const q of L.aaa)site('aaa',q.x,q.z);
+   G.ms={detect:0,warned:false,w:0};radio('Overlord','Bone 1, go low and fast up the river. Keep under their radar.','cmd')},
+ update(dt){const s=G.ms,P=G.player;if(!valid(P))return;
+   if(liveCount('radar')>0){if(agl(P)>300){s.detect+=dt*.2/P.stealth;if(!s.warned&&s.detect>.35){s.warned=true;radio('Overlord','They are painting you! Get back down!','cmd')}}else s.detect=Math.max(0,s.detect-dt*.08);G.maxDetect=Math.max(G.maxDetect,s.detect)}
+   if(s.w===0&&shotsFired()){s.w=1;scr(2);radio('Overlord','Fighters scrambling from Northgate.','cmd')}},
+ status(){return `Radar detection  ${Math.round(Math.min(1,G.ms.detect)*100)}%\nFuel tanks  ${6-liveCount('fuel')} / 6\nRadars left  ${liveCount('radar')} / 2`},
+ check(){if(G.ms.detect>=1&&liveCount('radar')>0)return 'lose:The radars spotted you and the depot was warned.';return liveCount('fuel')+liveCount('radar')===0?'win':null}},
+{code:'Gulf Hammer',kind:'Naval strike',loc:'Saffron Gulf',theater:'saffron',clock:'10:10',sky:'day',reward:2200,load:'strike',
+ text:'An enemy task force is steaming into the gulf: two frigates, a destroyer and two supply ships. Sink the warships from long range before their missiles can reach you.',
+ obj:['Sink both frigates','Sink the destroyer','Optional: sink the 2 supply ships'],
+ intel:'The ships fire SAMs out to 3.5 km. Your 8 JASSM cruise missiles hit from 9.5 km and do heavy damage: two sink a frigate, two more the destroyer. Fighters, and later the ace Cobra, come after you once the first missile hits.',
+ start:[3200,1600,3200,0],
+ ships:[['frigate',4300,-1500,2,.012,7],['frigate',5400,-3000,-1,-.01,7],['destroyer',5900,-1700,.5,.008,6],['tanker',4900,-4300,1.4,.006,5],['tanker',6300,-3900,-1.8,-.006,5]],
+ map(){return [...this.ships.map(s=>({t:'ship',x:s[1],z:s[2],label:s[0]==='destroyer'?'DESTROYER':''})),{t:'zone',x:5200,z:-2800,r:2200,label:'TASK FORCE',dash:true}]},
+ setup(){for(const s of this.ships)G.grounds.push(new Ground(s[0],s[1],s[2],{heading:s[3],turn:s[4],speed:s[5]}));G.ms={w:0};
+   radio('Overlord','Bone 1, the task force is north-east of you. Launch when ready.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&(G.t>45||shotsFired())){s.w=1;scr(2)}if(s.w===1&&G.t>110){s.w=2;scr(2,{ace:'Cobra'})}},
+ status(){return `Frigates sunk  ${2-liveCount('frigate')} / 2\nDestroyer sunk  ${1-liveCount('destroyer')} / 1\nSupply ships  ${2-liveCount('tanker')} / 2`},
+ check(){return liveCount('frigate')+liveCount('destroyer')===0?'win':null}},
+{code:'Iron Fist',kind:'Final strike',loc:'Northgate',clock:'22:40',sky:'night',reward:3500,load:'strike',
+ text:'Enemy headquarters sits on the hill above Northgate, wrapped in SAMs and flak. Tonight the B-1B ends it: destroy the command bunkers and the hangars around them.',
+ obj:['Destroy both command bunkers','Destroy the 3 hangars'],
+ intel:'Bunkers are tough: two or three bombs each, or two cruise missiles. Use cruise missiles on the SAMs first if they get in your way. Fighters come in two waves; the second is led by the ace Tempest. Night vision is on N.',
+ start:[0,1800,5400,0],
+ L(){return lay('l5',()=>{const C=findLand(400,-4400,600);return {c:C,bunker:around(C,[[0,0],[150,60]]),hangar:around(C,[[-160,-120],[-160,80],[-160,280]]),radar:around(C,[[300,-300]]),
+   sam:[findLand(-300,-3700,700),findLand(1200,-4600,700),findLand(100,-5300,700)],aaa:around(C,[[250,250],[-350,-300],[400,-50],[-50,450]])}})},
+ map(){const L=this.L();return [...mk('bldg',L.bunker,'HQ'),...mk('bldg',L.hangar),...mk('radar',L.radar),...mk('sam',L.sam),...mk('aaa',L.aaa),{t:'zone',x:L.c.x,z:L.c.z,r:1300,label:'NORTHGATE HQ',dash:true}]},
+ setup(){const L=this.L();for(const q of L.bunker)site('bunker',q.x,q.z,{face:Math.PI});for(const q of L.hangar)site('hangar',q.x,q.z,{face:Math.PI/2});
+   for(const k of['radar','sam','aaa'])for(const q of L[k])site(k,q.x,q.z);G.ms={w:0};
+   radio('Overlord','Bone 1, this is it. Northgate HQ, dead ahead.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&G.t>30){s.w=1;scr(3)}if(s.w===1&&G.t>100){s.w=2;scr(3,{ace:'Tempest'})}},
+ status(){return `Bunkers left  ${liveCount('bunker')} / 2\nHangars left  ${liveCount('hangar')} / 3`},
+ check(){return liveCount('bunker')+liveCount('hangar')===0?'win':null}}
+];
+
+/* ---------- B-52H Stratofortress ---------- */
+const B_MISSIONS=[
+{code:'Long Reach',kind:'Standoff strike',loc:'Kestrel Valley',clock:'10:00',sky:'day',reward:1500,load:'strike',
+ text:'Meet the B-52. Knock out four radar stations around the valley with cruise missiles from far outside their reach, then carpet-bomb the supply dump outside Millbrook.',
+ obj:['Destroy the 4 radar stations','Destroy the supply dump: 6 fuel tanks and 2 hangars'],
+ intel:'Select CRUISE with the weapon key. Cruise missiles lock from 9.5 km and fly themselves to the target, so you can launch and turn for the next one. For the dump, fly straight over it and hold fire: the B-52 drops a long line of bombs.',
+ start:[0,2100,6200,0],
+ L(){return lay('b1',()=>{const k=k4Layout(),D=findLand(-2600,700,500);return {radar:[k.radar[0],k.radar[1],findLand(-2200,-1600,700),findLand(-500,-3900,700)],
+   fuel:around(D,[[-45,-30],[0,-30],[45,-30],[-45,30],[0,30],[45,30]]),hangar:around(D,[[140,-60],[140,60]])}})},
+ map(){const L=this.L();return [...mk('radar',L.radar,'RADAR'),...mk('fuel',L.fuel,'SUPPLY DUMP'),...mk('bldg',L.hangar)]},
+ setup(){const L=this.L();for(const q of L.radar)site('radar',q.x,q.z);for(const q of L.fuel)site('fuel',q.x,q.z);for(const q of L.hangar)site('hangar',q.x,q.z,{face:Math.PI/2});
+   G.ms={w:0};radio('Overlord','Titan 1, four radars to knock out, then the dump at Millbrook. Take your time.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&G.t>120){s.w=1;scr(2);radio('Overlord','Two fighters coming for the big bomber. Viper 2, intercept.','cmd')}},
+ status(){return `Radars left  ${liveCount('radar')} / 4\nSupply dump  ${8-leftOf(['fuel','hangar'])} / 8`},
+ check(){return leftOf(['radar','fuel','hangar'])===0?'win':null}},
+{code:'Carpet',kind:'Area bombing',loc:'Dune Sea camp',theater:'saffron',clock:'13:30',sky:'day',reward:1800,load:'strike',
+ text:'An enemy army is gathering in a desert camp west of Qasra: trucks, fuel and hangars full of supplies. One B-52 can cover the whole camp. Wreck at least 12 of its 16 targets.',
+ obj:['Destroy 12 of the 16 camp targets','Survive the fighter attacks'],
+ intel:'Line up along the long side of the camp and hold fire to walk a stick of bombs across it. Each bomb hits everything within about 60 meters. Two waves of fighters will come; Viper 2 flies escort and you have plenty of flares.',
+ get start(){return [1500,2000,4200,headingTo(1500,4200,-600,-1300)]},
+ L(){return lay('b2',()=>{const C=findLand(-600,-1300,400);return {c:C,truck:around(C,[[-60,-25],[-30,-25],[0,-25],[30,-25],[60,-25],[-60,25],[-30,25],[0,25],[30,25],[60,25]]),
+   fuel:around(C,[[130,-60],[130,-20],[130,20],[130,60]]),hangar:around(C,[[-170,-70],[-170,70]]),aaa:around(C,[[450,0],[-450,200],[0,-480]])}})},
+ map(){const L=this.L();return [...mk('truck',L.truck,'ARMY CAMP'),...mk('fuel',L.fuel),...mk('bldg',L.hangar),...mk('aaa',L.aaa)]},
+ setup(){const L=this.L();for(const q of L.truck)site('truck',q.x,q.z,{face:0,name:'Parked truck'});for(const q of L.fuel)site('fuel',q.x,q.z);for(const q of L.hangar)site('hangar',q.x,q.z,{face:Math.PI/2});
+   for(const q of L.aaa)site('aaa',q.x,q.z);G.ms={w:0};radio('Overlord','Titan 1, the camp is north-west. One good run should do it.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&G.t>50){s.w=1;scr(2)}if(s.w===1&&G.t>130){s.w=2;scr(3)}},
+ done(){return 16-leftOf(['truck','fuel','hangar'])},
+ status(){return `Camp targets destroyed  ${this.done()} / 12 (of 16)`},
+ check(){return this.done()>=12?'win':null}},
+{code:'Gauntlet',kind:'Penetration',loc:'Kestrel to Northgate',clock:'18:40',sky:'dusk',reward:2200,load:'strike',
+ text:'Northgate\'s radars and command bunkers sit behind a belt of SAM sites running the length of the valley. Fly the gauntlet, survive the missiles and hit the targets at the far end.',
+ obj:['Destroy both radar stations at Northgate','Destroy both command bunkers','Optional: knock out the 5 SAM sites'],
+ intel:'Each SAM fires radar missiles out to 3.5 km: drop chaff and turn hard when one comes. You can thin the belt out with cruise missiles on the way. Bunkers take two or three bombs each.',
+ start:[-600,2100,6200,0],
+ L(){return lay('b3',()=>{const C=findLand(400,-4300,700);return {sam:[findLand(-1400,1500,700),findLand(1300,1000,700),findLand(-1200,-1000,700),findLand(1700,-1400,700),findLand(-600,-2900,700)],
+   radar:[findLand(-300,-4700,700),findLand(1100,-4200,700)],bunker:around(C,[[0,0],[130,90]])}})},
+ map(){const L=this.L();return [...mk('sam',L.sam,'SAM BELT'),...mk('radar',L.radar),...mk('bldg',L.bunker,'BUNKERS'),{t:'path',pts:[[-600,6200],[400,-4300]],c:'#6fd3ff'}]},
+ setup(){const L=this.L();for(const q of L.sam)site('sam',q.x,q.z);for(const q of L.radar)site('radar',q.x,q.z);for(const q of L.bunker)site('bunker',q.x,q.z,{face:Math.PI});
+   G.ms={w:0};radio('Overlord','Titan 1, the SAM belt is active. Chaff ready.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&G.t>70){s.w=1;scr(2)}},
+ status(){return `Radars left  ${liveCount('radar')} / 2\nBunkers left  ${liveCount('bunker')} / 2\nSAM sites left  ${liveCount('sam')} / 5`},
+ check(){return leftOf(['radar','bunker'])===0?'win':null}},
+{code:'Fleet Breaker',kind:'Naval strike',loc:'Saffron Gulf',theater:'saffron',clock:'08:50',sky:'day',reward:2400,load:'strike',
+ text:'The enemy\'s main battle group, two destroyers and two frigates, is heading for our carrier. The B-52 carries twelve cruise missiles. Use them.',
+ obj:['Sink both destroyers','Sink both frigates','Optional: sink the 2 supply ships'],
+ intel:'Stay outside 3.5 km and the ships\' SAMs cannot reach you. Two cruise missiles sink a destroyer, one or two a frigate. Fighters and the ace Barracuda will try to stop you; Viper 2 is with you.',
+ start:[3000,2200,3800,0],
+ ships:[['destroyer',5600,-2000,.5,.008,6],['destroyer',4700,-3600,-1,-.006,6],['frigate',4300,-1500,2,.012,7],['frigate',5600,-3300,-1,-.01,7],['tanker',5000,-4500,1.4,.006,5],['tanker',6300,-4000,-1.8,-.006,5]],
+ map(){return [...this.ships.map(s=>({t:'ship',x:s[1],z:s[2],label:s[0]==='destroyer'?'DESTROYER':''})),{t:'zone',x:5200,z:-3000,r:2300,label:'BATTLE GROUP',dash:true}]},
+ setup(){for(const s of this.ships)G.grounds.push(new Ground(s[0],s[1],s[2],{heading:s[3],turn:s[4],speed:s[5]}));G.ms={w:0};
+   radio('Overlord','Titan 1, the battle group is north-east. Launch from range.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&(G.t>40||shotsFired())){s.w=1;scr(2)}if(s.w===1&&G.t>110){s.w=2;scr(3,{ace:'Barracuda'})}},
+ status(){return `Destroyers sunk  ${2-liveCount('destroyer')} / 2\nFrigates sunk  ${2-liveCount('frigate')} / 2\nSupply ships  ${2-liveCount('tanker')} / 2`},
+ check(){return leftOf(['destroyer','frigate'])===0?'win':null}},
+{code:'Leviathan\'s Cradle',kind:'Final strike',loc:'Tamar Air Base',theater:'saffron',clock:'18:10',sky:'dusk',reward:4000,load:'strike',
+ text:'A second Leviathan is sitting on the runway at Tamar Air Base, being fueled for its first flight. Destroy it before it takes off in 5 minutes. Four SAM sites and a swarm of fighters protect it.',
+ obj:['Destroy the Leviathan on the ground','Do it before it takes off (5:00)'],
+ intel:'On the ground the fortress has no shield, only its flak guns. Cruise missiles hit from 9.5 km, and a full stick of bombs across it does huge damage. Drop chaff for the SAMs. The ace Mirage leads the last wave of fighters.',
+ start:[900,2200,2800,0],
+ map(){const L=tamarAF();return [...afMap(L),{t:'boss',x:L.run[0].x+(L.run[1].x-L.run[0].x)/2,z:L.c.z,label:'LEVIATHAN'},...mk('sam',L.sam),...mk('aaa',L.aaa),...mk('jet',L.parked.slice(0,4))]},
+ setup(){const L=tamarAF();buildAirfield(L);
+   G.ms={lev:site('grounded',L.c.x-130,L.c.z,{face:0,name:'Leviathan'}),w:0,said:0};
+   for(const q of L.parked.slice(0,4))site('parked',q.x,q.z,{face:-Math.PI/2});for(const q of L.sam)site('sam',q.x,q.z);for(const q of L.aaa)site('aaa',q.x,q.z);
+   radio('Overlord','Titan 1, the Leviathan is fueling on the runway. You have five minutes.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&G.t>20){s.w=1;scr(2)}if(s.w===1&&G.t>90){s.w=2;scr(3)}if(s.w===2&&G.t>160){s.w=3;scr(2,{ace:'Mirage'})}
+   if(s.said===0&&G.t>240){s.said=1;radio('Overlord','One minute! Its engines are starting!','cmd')}},
+ status(){return `Leviathan  ${pct(G.ms.lev)}%\nTakes off in  ${fmtTime(Math.max(0,300-G.t))}`},
+ check(){if(G.ms.lev&&!G.ms.lev.alive)return 'win';return G.t>300?'lose:The Leviathan took off.':null}}
 ];
 const CAMPAIGNS=[
   {id:'kestrel',name:'Kestrel Valley',theater:'kestrel',missions:K_MISSIONS,blurb:'Green valleys, a river gorge and the ace Crimson 1. Flown from Kestrel Air Base.'},
   {id:'saffron',name:'Saffron Coast',theater:'saffron',missions:S_MISSIONS,blurb:'Desert canyons, open sea and a flying fortress. Flown from the carrier RESOLUTE.',lockNote:'Finish Knife Fight (Kestrel mission 3) to unlock.'},
-  {id:'pilots',name:'Other Aircraft',theater:'kestrel',missions:P_MISSIONS,blurb:'Trade the fighter for something different: fly the B-7 Thunderhead heavy bomber or the AH-9 Hornet attack helicopter.'}
+  {id:'heli',name:'AH-64 Apache',theater:'kestrel',pilot:'heli',medal:'rotor',missions:H_MISSIONS,blurb:'Attack helicopter. Fly low and slow with Hellfires, rockets and a 30 mm gun: convoys, missile sites and ships.'},
+  {id:'lancer',name:'B-1B Lancer',theater:'kestrel',pilot:'lancer',medal:'bone',missions:L_MISSIONS,blurb:'Supersonic bomber. Airfield raids, a low-level dash under the radar and the strike on enemy headquarters.'},
+  {id:'strato',name:'B-52 Stratofortress',theater:'kestrel',pilot:'b52',medal:'titan',missions:B_MISSIONS,blurb:'Heavy bomber. Cruise missiles from 9 km away, carpet bombing, and the race to stop a second Leviathan.'}
 ];
 const CAMP=Object.fromEntries(CAMPAIGNS.map(c=>[c.id,c]));
-for(const c of CAMPAIGNS)c.missions.forEach((m,i)=>{m.theater=c.theater;m.cid=c.id;m.idx=i});
+for(const c of CAMPAIGNS)c.missions.forEach((m,i)=>{m.theater=m.theater||c.theater;if(c.pilot)m.pilot=m.pilot||c.pilot;m.cid=c.id;m.idx=i});
 
 /* ---------- Instant action ---------- */
 const INSTANT={code:'Instant Action',kind:'Endless',loc:'Kestrel Valley',sky:'day',theater:'kestrel',instant:true,load:'air',start:[0,1500,3000,0],
@@ -2023,7 +2368,7 @@ function actionFor(code){for(const a in settings.keys){const c=settings.keys[a];
 function startPlayer(m){
   const pk=m.pilot&&PILOTS[m.pilot]?m.pilot:null,PS=pk?PILOTS[pk]:null;
   const S=G.pstats=pk?pilotStats(pk):playerStats(),lo=G.loadout||m.load||'air',L=pk?pilotLoadout(pk):loadoutFor(progress.jet,lo);
-  const p=new Plane('player','blue',{stats:S,model:pk?PS.model:progress.jet,paint:pk?null:PAINTS[progress.paint],num:'01',name:'Viper 1',msl:0,flares:L.flares,chaff:L.chaff,radius:pk?PS.radius:9,role:'player',accel:S.accel,stealth:S.stealth,heli:!!(PS&&PS.heli),turret:!!(PS&&PS.turret)});
+  const p=new Plane('player','blue',{stats:S,model:pk?PS.model:progress.jet,paint:pk?null:PAINTS[progress.paint],num:'01',name:CS(),msl:0,flares:L.flares,chaff:L.chaff,radius:pk?PS.radius:9,role:'player',accel:S.accel,stealth:S.stealth,heli:!!(PS&&PS.heli),turret:!!(PS&&PS.turret)});
   p.load=L;p.slots=pk?PS.slots.slice():['ir',SECOND[lo]];p.pilot=pk;p.sel=0;p.lockT=0;p.lockFrac=0;p.fireWas=false;p.bombT=0;p.rktT=0;p.prevSpd=0;p.loName=lo;
   G.player=p;G.planes.push(p);
   if(m.startCarrier)placeOnCatapult(p);
@@ -2076,7 +2421,7 @@ function playerUpdate(P,dt){
   /* targeting */
   if(!valid(P.target)){P.target=bestTarget(P);P.lockT=0}
   const t=P.target;let locking=false,locked=false;
-  if(t&&(sel==='ir'||sel==='rad')){
+  if(t&&isMsl(sel)&&(!WEAP[sel].ground||t.isGround)){
     const W=WEAP[sel],d=P.pos.distanceTo(t.pos),off=offAngle(P,t.pos),lt=W.lock*G.pstats.lockMul;
     if(d<W.range&&off<W.cone){P.lockT+=dt;locking=true}else P.lockT=Math.max(0,P.lockT-dt*2);
     locked=P.lockT>=lt;if(locked)locking=false;P.lockFrac=clamp(P.lockT/lt,0,1);
@@ -2104,9 +2449,10 @@ function playerUpdate(P,dt){
   }
   P.prevSpd=P.speed;
 }
+const isMsl=k=>!!(WEAP[k]&&WEAP[k].lock);
 function bestTarget(P){
-  const sel=P.slots[P.sel],gp=sel==='bomb'||sel==='rkt';let best=null,bs=1e18;
-  for(const u of hostiles()){if(u.armored&&u.armored())continue;const d=P.pos.distanceTo(u.pos),off=offAngle(P,u.pos),s=d*(1+off*1.6)*(u.isGround?(gp?.5:1.3):(gp?1.6:1));if(s<bs){bs=s;best=u}}
+  const sel=P.slots[P.sel],gp=sel==='bomb'||sel==='rkt'||!!(WEAP[sel]&&WEAP[sel].ground),only=WEAP[sel]&&WEAP[sel].ground;let best=null,bs=1e18;
+  for(const u of hostiles()){if(u.armored&&u.armored())continue;if(only&&!u.isGround)continue;const d=P.pos.distanceTo(u.pos),off=offAngle(P,u.pos),s=d*(1+off*1.6)*(u.isGround?(gp?.5:1.3):(gp?1.6:1));if(s<bs){bs=s;best=u}}
   return best;
 }
 function cycleTarget(){
@@ -2116,13 +2462,13 @@ function cycleTarget(){
   const i=list.indexOf(P.target);P.target=list[(i+1)%list.length];P.lockT=0;Sfx.tone(600,.05,.04,'sine');
 }
 function fireMissile(){
-  const P=G.player;if(!valid(P)||G.phase!=='fly')return;const k=P.slots[P.sel];if(k!=='ir'&&k!=='rad')return;
-  if(P.load[k]<=0){flashMsg(`NO ${WEAP[k].short} MISSILES LEFT`,1);return}
+  const P=G.player;if(!valid(P)||G.phase!=='fly')return;const k=P.slots[P.sel];if(!isMsl(k))return;
+  if(P.load[k]<=0){flashMsg(WEAP[k].ground?`NO ${WEAP[k].name.toUpperCase()}S LEFT`:`NO ${WEAP[k].short} MISSILES LEFT`,1);return}
   P.load[k]--;P.right(_b);P.up(_c);
   _d.copy(P.pos).addScaledVector(_b,(P.mslSide=-(P.mslSide||1))*3).addScaledVector(_c,-1.2);
   G.missiles.push(new Missile(P,P.locked&&valid(P.target)?P.target:null,_d,P.f,P.speed+25,k));Sfx.launch();
 }
-function cycleWeapon(){const P=G.player;if(!valid(P))return;P.sel=(P.sel+1)%P.slots.length;P.lockT=0;Sfx.tone(700,.05,.04,'sine');flashMsg(WEAP[P.slots[P.sel]].name.toUpperCase(),.9)}
+function cycleWeapon(){const P=G.player;if(!valid(P))return;P.sel=(P.sel+1)%P.slots.length;P.lockT=0;P.target=bestTarget(P)||P.target;Sfx.tone(700,.05,.04,'sine');flashMsg(WEAP[P.slots[P.sel]].name.toUpperCase(),.9)}
 function playerCM(type){const P=G.player;if(valid(P)&&G.phase==='fly'){if(!dropCM(P,type)&&P[type==='chaff'?'chaff':'flares']<=0)flashMsg(type==='chaff'?'NO CHAFF LEFT':'NO FLARES LEFT',1)}}
 function toggleCam(){G.camMode=(G.camMode+1)%2;G.camToggles++}
 function toggleNVG(){G.nvg=!G.nvg;Sfx.tone(G.nvg?900:600,.06,.04,'sine');flashMsg(G.nvg?'NIGHT VISION ON':'NIGHT VISION OFF',1);const b=$('#nvgbtn');if(b)b.classList.toggle('on',G.nvg)}
@@ -2133,7 +2479,7 @@ const ORDER_TXT={attack:['Viper 2, attack my target.','Copy, engaging your targe
 function setWingOrder(o){
   if(!valid(G.wing)){flashMsg(G.wingPending?'VIPER 2 JOINS ONCE YOU ARE AIRBORNE':G.mission&&(G.mission.tutorial||G.mission.instant)?'NO WINGMAN ON THIS MISSION':'VIPER 2 IS DOWN',1.2);return}
   G.wingOrder=o;G.wing.retargetT=0;const t=ORDER_TXT[o];flashMsg('WINGMAN: '+t[2],1.2);
-  radio('Viper 1',t[0],'ally');setTimeout(()=>{if(valid(G.wing))radio('Viper 2',t[1],'ally')},900);
+  radio(CS(),t[0],'ally');setTimeout(()=>{if(valid(G.wing))radio('Viper 2',t[1],'ally')},900);
 }
 
 /* ---------- carrier ---------- */
@@ -2371,7 +2717,7 @@ function drawHUD(rdt){
     line(-w,y,-g,y);line(g,y,w,y);
     if(a!==0){const tk=a>0?8:-8;line(-w,y,-w,y+tk);line(w,y,w,y+tk);txt(String(Math.abs(a)),-w-8,y,'right',HD,`12px ${MONO}`);txt(String(Math.abs(a)),w+8,y,'left',HD,`12px ${MONO}`)}}
   hc.restore();hc.setLineDash([]);hc.strokeStyle=HC;
-  if(sel==='ir'||sel==='rad'){const seekR=Math.tan(WEAP[sel].cone)/Math.tan(camera.fov*DEG/2)*H/2;hc.strokeStyle=HD;if(sel==='rad')hc.setLineDash([10,6]);hc.beginPath();hc.arc(bx,by,seekR,0,7);hc.stroke();hc.setLineDash([]);hc.strokeStyle=HC}
+  if(isMsl(sel)){const seekR=Math.tan(WEAP[sel].cone)/Math.tan(camera.fov*DEG/2)*H/2;hc.strokeStyle=HD;if(sel==='rad')hc.setLineDash([10,6]);hc.beginPath();hc.arc(bx,by,seekR,0,7);hc.stroke();hc.setLineDash([]);hc.strokeStyle=HC}
   line(bx-22,by,bx-9,by);line(bx-9,by,bx-4,by+6);line(bx-4,by+6,bx,by);line(bx,by,bx+4,by+6);line(bx+4,by+6,bx+9,by);line(bx+9,by,bx+22,by);
   /* bomb & rocket sights */
   if(sel==='bomb'&&P.load.bomb>0){
@@ -2448,7 +2794,7 @@ function drawHUD(rdt){
 }
 function drawStores(P,compact,y0,t){
   const sel=P.slots[P.sel],arm=Math.max(0,P.hp/P.maxHp),lowArm=arm<.35;
-  const rows=[['GUN',P.load.gun,false],...P.slots.map((k,i)=>[WEAP[k].short,P.load[k],i===P.sel]),['FLR',P.flares,false],['CHF',P.chaff,false]];
+  const rows=[...(P.st.ammo?[['GUN',P.load.gun,false]]:[]),...P.slots.map((k,i)=>[WEAP[k].short,P.load[k],i===P.sel]),['FLR',P.flares,false],['CHF',P.chaff,false]];
   if(compact){
     let y=y0;const x1=W-14-env.r;
     txt(`ARMOR ${Math.round(arm*100)}%`,x1,y,'right',lowArm?RED:HC,`13px ${MONO}`);y+=17;
@@ -2559,7 +2905,7 @@ function clearWorld(){
   for(const p of G.planes){scene.remove(p.mesh);disposeTree(p.mesh)}
   for(const g of G.grounds){if(g.mesh){scene.remove(g.mesh);disposeTree(g.mesh)}}
   for(const m of G.missiles)scene.remove(m.mesh);for(const b of G.bombs)scene.remove(b.mesh);for(const r of G.rockets)scene.remove(r.mesh);
-  clearRings();
+  clearRings();for(const e of G.extras){scene.remove(e);disposeTree(e)}G.extras=[];
   G.planes=[];G.grounds=[];G.missiles=[];G.decoys=[];G.bombs=[];G.rockets=[];G.player=null;G.wing=null;G.demo=null;G.killcam=null;G.timeScale=1;
   for(const b of BUL)b.a=false;bGeo.setDrawRange(0,0);FIRE.clear();SMOKE.clear();
 }
@@ -2579,7 +2925,7 @@ function swapDemoJet(){const d=G.demo;if(!d)return;scene.remove(d.mesh);disposeT
 function startMission(m){
   Sfx.init();Voice.stop();
   ensureWorld(m.theater);clearWorld();
-  G.mission=m;G.cid=m.cid||null;G.midx=m.idx!=null?m.idx:-1;
+  G.mission=m;G.cid=m.cid||null;G.callsign=m.pilot&&PILOTS[m.pilot]?PILOTS[m.pilot].call:'Viper 1';G.midx=m.idx!=null?m.idx:-1;
   G.loadout=progress.loadout[missionKey(m)]||m.load||'air';
   Object.assign(G,{t:0,kills:0,airKills:0,aceKills:0,shipKills:0,score:0,shots:0,hits:0,dmg:0,hurt:0,shake:0,splash:0,hitT:0,banner:3.5,ending:null,ms:{},outT:0,toneT:0,
     phase:'fly',timeScale:1,killcam:null,gB:0,gR:0,wingOrder:'engage',wingPending:false,autoland:null,alHint:0,nvg:false,msg:'',msgT:0,maxDetect:0,landings:0,camToggles:0,firePulse:false});
@@ -2596,8 +2942,8 @@ function startMission(m){
 }
 function endMission(win,reason){
   if(G.ending)return;G.ending={win,reason,t:0};
-  if(G.mission.instant){radio('Overlord',`Viper 1 is down. You cleared ${Math.max(0,G.ms.wave-1)} waves.`,'cmd');return}
-  if(win)radio('Overlord',G.mission.tutorial?'Flight School complete. Welcome to the squadron, Viper 1.':'Mission accomplished. Good work, Viper 1.','cmd');
+  if(G.mission.instant){radio('Overlord',`${CS()} is down. You cleared ${Math.max(0,G.ms.wave-1)} waves.`,'cmd');return}
+  if(win)radio('Overlord',G.mission.tutorial?'Flight School complete. Welcome to the squadron, Viper 1.':`Mission accomplished. Good work, ${CS()}.`,'cmd');
 }
 function finishMission(){
   const m=G.mission,e=G.ending,P=G.player,win=e.win;
@@ -2637,6 +2983,7 @@ function finishMission(){
       if(m.cid==='kestrel'&&m.idx===5){award('crimson');award('valley')}
       if(m.cid==='saffron'&&m.idx===1&&G.maxDetect<.5)award('ghost');
       if(m.cid==='saffron'&&m.idx===5){award('dragon');award('coast')}
+      if(C.medal&&m.idx===C.missions.length-1)award(C.medal);
       st.missions++;
     }else{R.credits+=Math.round(G.score*.5);R.xp+=Math.round(G.score*.5)}
     eye.textContent=`${C.name} · Mission ${m.idx+1} · ${m.kind}`;
@@ -2664,7 +3011,7 @@ function setBtns(list){const box=$('#d-btns');box.innerHTML='';list.forEach(([t,
 function refreshTitle(){
   const ri=rankOf(progress.xp);
   $('#t-rank').textContent=RANKS[ri][2];$('#t-pilot').textContent=`${RANKS[ri][1]} ${settings.callsign||'Viper'}`;$('#t-cred').textContent=`${fmt(progress.credits)} cr`;
-  const done=Object.keys(progress.grades).length;$('#t-prog').textContent=`${done} / 12`;
+  const done=Object.keys(progress.grades).length;$('#t-prog').textContent=`${done} / ${CAMPAIGNS.reduce((n,c)=>n+c.missions.length,0)}`;
   $('#t-jet').textContent=JETS[progress.jet].name;$('#t-diff').textContent=D().n;
   $('#t-best').textContent=progress.best?`Best ${fmt(progress.best)}`:'Endless waves';
   $('#t-school').textContent=progress.medals.school?'Completed':'12 steps';
@@ -2748,11 +3095,15 @@ function drawMap(m){
     else if(k.t==='radar'){c.fillStyle=RED;c.beginPath();c.moveTo(x,y-9);c.lineTo(x+9,y);c.lineTo(x,y+9);c.lineTo(x-9,y);c.fill()}
     else if(k.t==='ship'){c.fillStyle=RED;c.beginPath();c.ellipse(x,y,12,5,0,0,7);c.fill()}
     else if(k.t==='truck'){c.fillStyle=RED;c.fillRect(x-6,y-4,12,8)}
+    else if(k.t==='bldg'){c.fillStyle=RED;c.fillRect(x-8,y-5,16,10);c.fillStyle='rgba(5,10,14,.8)';c.fillRect(x-4,y-1,8,6)}
+    else if(k.t==='fuel'){c.fillStyle=RED;c.beginPath();c.arc(x,y,5,0,7);c.fill()}
+    else if(k.t==='jet'){c.fillStyle=RED;c.beginPath();c.moveTo(x,y-6);c.lineTo(x+5,y+5);c.lineTo(x-5,y+5);c.closePath();c.fill()}
+    else if(k.t==='strip'){c.strokeStyle='rgba(240,236,226,.75)';c.lineWidth=4;c.beginPath();c.moveTo(x,y);c.lineTo(X(k.x2),Z(k.z2));c.stroke()}
     else if(k.t==='ally'){c.fillStyle=ALLY;c.beginPath();c.arc(x,y,7,0,7);c.fill()}
     if(k.label)lab(k.label,x+12,y,k.t==='ally'?ALLY:RED);
   }
   if(m.startCarrier){lab('VIPER 1 (ON DECK)',X(H0.x)+12,Z(H0.z)+18,ALLY)}
-  else{const s=m.start,sx=X(s[0]),sy=Z(s[2]);c.save();c.translate(sx,sy);c.rotate(s[3]);c.fillStyle=ALLY;c.beginPath();c.moveTo(0,-12);c.lineTo(8,8);c.lineTo(0,3);c.lineTo(-8,8);c.closePath();c.fill();c.restore();lab('VIPER 1',sx+14,sy+4,ALLY)}
+  else{const s=m.start,sx=X(s[0]),sy=Z(s[2]);c.save();c.translate(sx,sy);c.rotate(s[3]);c.fillStyle=ALLY;c.beginPath();c.moveTo(0,-12);c.lineTo(8,8);c.lineTo(0,3);c.lineTo(-8,8);c.closePath();c.fill();c.restore();lab((m.pilot&&PILOTS[m.pilot]?PILOTS[m.pilot].call:'Viper 1').toUpperCase(),sx+14,sy+4,ALLY)}
   c.strokeStyle='rgba(220,235,245,.7)';c.lineWidth=1.5;c.beginPath();c.moveTo(S2-28,40);c.lineTo(S2-28,18);c.stroke();lab('N',S2-28,52,'#e3eaf0','center');
   c.fillStyle='#e3eaf0';c.fillRect(18,S2-22,2000*sc,3);lab('2 KM',18,S2-36,'#e3eaf0');
 }
