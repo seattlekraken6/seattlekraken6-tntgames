@@ -158,10 +158,10 @@ window.TNT_GAMES = [
     category: "Action",
     genre: "fighter jet",
     tags: ["planes", "jets", "dogfight", "air combat", "flight", "shooter", "aircraft carrier", "helicopter", "bomber", "b-52", "f-16"],
-    tagline: "Fly real jets, the Apache, the B-1B and the B-52",
+    tagline: "Fly real jets, attack helicopters and bombers",
     description:
-      "Fly real aircraft through 27 missions in five campaigns. Take the F-16, F-15, A-10, F-35 or F-22 into dogfights, bomber intercepts, a canyon run under enemy radar and the fight against the Leviathan, a giant flying fortress. Launch from an aircraft carrier and land back on its deck: hold the air brake behind the ship and the autopilot lands you.\n\nThree more campaigns put you in other cockpits: hunt convoys and ships at treetop height in the AH-64 Apache, raid an airfield and dash under the radar in the B-1B Lancer, and carpet-bomb and launch cruise missiles from the B-52 Stratofortress. Missions earn credits for jets, upgrades and paint jobs, and medals carry you up the ranks. New to flying? Flight School teaches the basics, and Instant Action throws endless waves of fighters at you.",
-    seoDescription: "Free 3D air combat game: fly the F-16, F-22, AH-64 Apache, B-1B and B-52 through 27 missions. Play in your browser.",
+      "Fly real aircraft through 27 missions in five campaigns. Take the F-16, F-15, A-10, F-35 or F-22 into dogfights, bomber intercepts, a canyon run under enemy radar and the fight against the Leviathan, a giant flying fortress. Launch from an aircraft carrier and land back on its deck: hold the air brake behind the ship and the autopilot lands you.\n\nThree more campaigns put you in other cockpits: hunt convoys and ships at treetop height in the AH-64D, raid an airfield and dash under the radar in the B-1B, and carpet-bomb and launch cruise missiles from the B-52H. Missions earn credits for jets, upgrades and paint jobs, and medals carry you up the ranks. New to flying? Flight School teaches the basics, and Instant Action throws endless waves of fighters at you.",
+    seoDescription: "Free 3D air combat game: fly the F-16, F-22, AH-64D, B-1B and B-52 through 27 missions. Play in your browser.",
     local: true,
     devices: "Keyboard and mouse, game controller, or a phone or tablet",
     controls: [
@@ -179,8 +179,8 @@ window.TNT_GAMES = [
     guide: [
       ["Pick how to play",
         "The fighter campaign has two theaters. Kestrel Valley is six missions over green valleys and mountains, ending in a duel with the ace Crimson 1. Win three missions there to open the Saffron Coast: desert canyons, open sea, a night attack and the Leviathan. Every mission has your wingman Viper 2 flying with you. Flight School walks you through flying and fighting step by step, and Instant Action is endless waves for a high score."],
-      ["Apache, B-1B and B-52",
-        "Three campaigns of five missions each, all open from the start. The AH-64 Apache hovers: stick forward to speed up, back to hover, Shift to climb and Z to descend. Below 40 meters enemy radars and guns cannot see it, so hide low and pop up to fire Hellfires (AGM). The B-1B Lancer and B-52 Stratofortress carry bombs and cruise missiles (CRUISE) that lock from 9.5 km and fly themselves to the target. Bombers have no guns, so Viper 2 deals with the fighters."],
+      ["Helicopter and bomber campaigns",
+        "Three campaigns of five missions each, all open from the start. The AH-64D hovers: stick forward to speed up, back to hover, Shift to climb and Z to descend. Below 40 meters enemy radars and guns cannot see it, so hide low and pop up to fire guided missiles (AGM). The B-1B and B-52H carry bombs and cruise missiles (CRUISE) that lock from 9.5 km and fly themselves to the target. Bombers have no guns, so Viper 2 deals with the fighters."],
       ["Locking on and firing",
         "Keep a target inside the big circle until its box turns solid red, then press F to fire a missile. Heat-seeking IR missiles lock fast at short range; radar missiles reach 7 km. For guns, put the small lead circle on the enemy and hold Space. Bombs drop where the amber bomb circle sits, and rockets fly to the small cross."],
       ["Staying alive",
