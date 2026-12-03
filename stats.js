@@ -30,10 +30,10 @@
     var body = JSON.stringify({ anonId: anonId, events: [].concat(events) });
     try {
       if (useBeacon && navigator.sendBeacon) {
-        navigator.sendBeacon("/api/track", new Blob([body], { type: "text/plain" }));
+        navigator.sendBeacon("/api/playtime", new Blob([body], { type: "text/plain" }));
         return;
       }
-      fetch("/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: body, keepalive: true }).catch(function () {});
+      fetch("/api/playtime", { method: "POST", headers: { "Content-Type": "application/json" }, body: body, keepalive: true }).catch(function () {});
     } catch (e) { /* stats are best-effort */ }
   }
 

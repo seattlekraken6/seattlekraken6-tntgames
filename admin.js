@@ -166,13 +166,29 @@
       "</tbody></table></div>";
   }
 
+  // Is the site recording? Shown above the numbers so a silent problem is obvious.
+  function healthHTML(h) {
+    var cfg = window.TNT_CONFIG || {};
+    if (!cfg.stats) {
+      return '<p class="health bad"><b>The site isn\'t recording visits or play time.</b> The database settings weren\'t there when this version of the site was built. In Vercel open Deployments, click the ⋯ next to the newest one and choose Redeploy.</p>';
+    }
+    if (!h) return "";
+    var lp = h.last_play, lv = h.last_view;
+    var parts = [];
+    parts.push(lv ? "Last page view " + when(lv.created_at) + "." : "No page views recorded yet.");
+    parts.push(lp ? "Last play " + when(lp.last_seen_at) + " (" + esc(gameNames[lp.game] || lp.game) + ")." : "No plays recorded yet.");
+    parts.push(num(h.plays_24h) + " plays started in the last 24 hours" + (h.short_plays_24h ? ", " + num(h.short_plays_24h) + " of them under 10 seconds (left out of the totals)" : "") + ".");
+    var stale = !lv || Date.now() - new Date(lv.created_at).getTime() > 3 * 24 * 3600 * 1000;
+    return '<p class="health' + (stale ? " warn" : "") + '">' + parts.join(" ") + "</p>";
+  }
+
   function render(d) {
     lastData = d;
     var t = d.totals || {};
     var daily = d.daily || [];
     updated.textContent = "Last " + d.days + " days. Updated " + when(d.generated_at) + ".";
 
-    var html =
+    var html = healthHTML(d.health) +
       '<section class="kpis">' +
       kpi("Visitors", num(t.visitors), num(t.page_views) + " page views") +
       kpi("Players", num(t.players), num(t.plays) + " plays") +

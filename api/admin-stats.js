@@ -23,6 +23,20 @@ module.exports = async function handler(req, res) {
   const days = Math.max(1, Math.min(365, parseInt((req.query && req.query.days) || "30", 10) || 30));
   try {
     const stats = await db(e, "/rest/v1/rpc/admin_stats", { method: "POST", body: { days } });
+    // Health check for the dashboard: when did anything last arrive, and how many plays
+    // came in today, including short ones the totals leave out (under 10 seconds).
+    const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    const [lastPlay, lastView, today] = await Promise.all([
+      db(e, "/rest/v1/play_sessions?select=last_seen_at,game,seconds&order=last_seen_at.desc&limit=1"),
+      db(e, "/rest/v1/page_views?select=created_at,path&order=created_at.desc&limit=1"),
+      db(e, "/rest/v1/play_sessions?select=seconds&started_at=gte." + encodeURIComponent(since) + "&limit=5000")
+    ]).catch(() => [[], [], []]);
+    stats.health = {
+      last_play: (lastPlay && lastPlay[0]) || null,
+      last_view: (lastView && lastView[0]) || null,
+      plays_24h: (today || []).length,
+      short_plays_24h: (today || []).filter((r) => r.seconds < 10).length
+    };
     return send(res, 200, stats);
   } catch (err) {
     console.error("admin-stats:", err.message);

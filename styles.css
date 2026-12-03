@@ -920,3 +920,8 @@ table.data th:last-child, table.data td:last-child { padding-right: 0; }
 .guide h3 { margin: 20px 0 6px; font-size: 16px; font-weight: 600; letter-spacing: -0.005em; }
 .guide h3:first-of-type { margin-top: 10px; }
 .guide p { max-width: 72ch; color: #d4d7e0; margin: 0 0 8px; }
+
+/* Dashboard: is the site recording? */
+.health { margin: 0 0 16px; padding: 10px 14px; border-radius: 10px; font-size: 14px; color: #c9cdd8; background: rgba(51, 140, 237, 0.1); border: 1px solid rgba(51, 140, 237, 0.3); }
+.health.warn { background: rgba(240, 180, 60, 0.1); border-color: rgba(240, 180, 60, 0.4); }
+.health.bad { background: rgba(232, 50, 43, 0.12); border-color: rgba(232, 50, 43, 0.5); color: #f4f5f8; }
