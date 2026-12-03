@@ -49,7 +49,7 @@ window.TNT_GAMES = [
     tags: ["f1", "grand prix", "cars", "driving"],
     tagline: "Race a 24-race world championship",
     description:
-      "Take on a 2026-style grid of 11 teams and 22 drivers across a 24-race calendar. Jump into a quick race, chase hot laps in time trial, run a whole championship, or build your own team in career mode. Manage your tyres, pit stops and Overtake Mode to get to the front.",
+      "Take on a 2026-style grid of 11 teams and 22 drivers across a 24-race calendar. Jump into a quick race, chase hot laps in time trial, run a whole championship, or build your own team in career mode. Manage your tyres, pit stops and Overtake Mode to get to the front, and watch your pit crew jack the car up and swap all four tyres while your engineers look on from the pit wall.",
     url: "https://seattlekraken6-drive-to-survive-2ld.vercel.app/",
     devices: "Keyboard, game controller, or a phone turned sideways",
     controls: [
@@ -69,7 +69,7 @@ window.TNT_GAMES = [
       ["Energy and Overtake Mode",
         "Your car stores electrical energy. Press Q to switch between Harvest (saves energy), Balanced and Attack (spends it for more speed). Hold Space for a boost. Get within one second of the car ahead at the detection point and Overtake Mode switches on for the next lap, giving you extra speed down the straights to make the pass."],
       ["Tyres and pit stops",
-        "Every Grand Prix needs one pit stop onto a different tyre compound. Softer tyres are faster but wear out sooner, so plan when to stop. Press T to choose the tyres you'll get, then P to come in. When the Safety Car comes out, your team will tell you it's a good time to pit."],
+        "Every Grand Prix needs one pit stop onto a different tyre compound. Softer tyres are faster but wear out sooner, so plan when to stop. Press T to choose the tyres you'll get, then P to come in: the limiter takes over in the pit lane, and your crew of mechanics is waiting at your box to change all four tyres in a couple of seconds. When the Safety Car comes out, your team will tell you it's a good time to pit."],
       ["My Team and leaderboards",
         "In My Team Career, race results earn research points (RP) to spend on car upgrades, and your upgrades and driver ratings carry into the next season. Quick Race also posts to online leaderboards for each circuit: fastest lap, most overtakes and biggest comeback."]
     ],
@@ -84,7 +84,7 @@ window.TNT_GAMES = [
     tags: ["hockey", "ice hockey", "arcade", "franchise"],
     tagline: "Arcade hockey, 32 cities",
     description:
-      "Fast arcade hockey shown through a TV-style broadcast camera. Pick one of 32 city teams, each with a full roster of skaters and goalies, and play a quick game or take a team through a full franchise: trades, the draft, free agents and a run at the championship.",
+      "Fast arcade hockey shown through a TV-style broadcast camera. Pick one of 32 city teams, each with a full roster of skaters and goalies, and play a quick game or take a team through a full franchise: trades, the draft, free agents and a run at the championship. Coach from the bench too: change lines on the fly, call a timeout to rest your top players and pull your goalie for an extra attacker late in the game.",
     url: "https://retro-rink.vercel.app/",
     devices: "Keyboard (on a phone you can run a franchise and sim games)",
     controls: [
@@ -96,6 +96,9 @@ window.TNT_GAMES = [
       ["Hustle", "Shift"],
       ["Skill skating", "E or B"],
       ["Drop the gloves", "F or V"],
+      ["Change lines", "R or G"],
+      ["Timeout", "T or Y"],
+      ["Pull / return the goalie", "N or M"],
       ["Pause", "Esc or P"]
     ],
     guide: [
@@ -103,6 +106,8 @@ window.TNT_GAMES = [
         "A quick game is one game between any two teams, at Rookie, Pro or All-Star difficulty. In a franchise you pick a team and run it for as many seasons as you like: play each game on the ice or sim it, then make the moves that turn a team into a champion. You can change every key in Controls."],
       ["Scoring goals",
         "Hold Shift to hustle up the ice, then deke (L) to get past a defender. Shoot when you have a clear lane to the net. The game marks good one-timer chances with a green 1T tag: pass to that player and shoot as soon as the puck arrives. On defense, use poke checks and body checks to win the puck back, but checks from behind can draw a penalty."],
+      ["Coaching from the bench",
+        "Skaters tire as they play, so send out a fresh line with R (or from the pause menu, which also lets you pick a line). A player carrying the puck stays on until he gives it up. Each team has one timeout a game (T): it rests everyone and puts your top line out for the next faceoff. Trailing late? Press N to pull your goalie for an extra skater, but an empty net is easy to score into. The computer coaches the other bench the same way."],
       ["Coaching credits",
         "Wins earn coaching credits (CC), and wins you play on the ice pay double. Spend them on free agents, re-signing your stars, and three facilities: Training (players earn XP faster), Arena (more fans and more CC per win) and Scouting (better draft prospects)."],
       ["Players and X-Factors",
@@ -153,10 +158,10 @@ window.TNT_GAMES = [
     category: "Action",
     genre: "fighter jet",
     tags: ["planes", "jets", "dogfight", "air combat", "flight", "shooter", "aircraft carrier"],
-    tagline: "3D jet combat across two campaigns",
+    tagline: "3D jet combat: fighters, bombers and helicopters",
     description:
-      "Fly a fighter jet through 12 missions across two campaigns. Intercept bomber raids, dogfight enemy aces, sink warships with bombs, sneak up a canyon under enemy radar and bring down the Leviathan, a giant flying fortress. Launch from an aircraft carrier and land back on its deck to repair and rearm.\n\nEvery mission earns credits to buy new jets, engine and armor upgrades and paint jobs, and medals carry you up the ranks from Second Lieutenant to Colonel. New to flying? Flight School teaches the basics in 12 quick steps, and Instant Action throws endless waves of fighters at you for a high score.",
-    seoDescription: "Free 3D fighter jet game: dogfights, bombing runs, carrier landings and a flying-fortress boss across 12 missions. Play in your browser.",
+      "Fly a fighter jet through 12 missions across two campaigns, then take the controls of a heavy bomber and an attack helicopter. Intercept bomber raids, dogfight enemy aces, sink warships with bombs, sneak up a canyon under enemy radar and bring down the Leviathan, a giant flying fortress. Launch from an aircraft carrier and land back on its deck to repair and rearm: hold the air brake behind the ship and the autopilot lands you.\n\nEvery mission earns credits to buy new jets, engine and armor upgrades and paint jobs, and medals carry you up the ranks from Second Lieutenant to Colonel. New to flying? Flight School teaches the basics in 12 quick steps, and Instant Action throws endless waves of fighters at you for a high score.",
+    seoDescription: "Free 3D fighter jet game: dogfights, bombing runs, carrier landings, a bomber, a helicopter and a flying-fortress boss. Play in your browser.",
     local: true,
     devices: "Keyboard and mouse, game controller, or a phone or tablet",
     controls: [
@@ -173,13 +178,13 @@ window.TNT_GAMES = [
     ],
     guide: [
       ["Pick how to play",
-        "The campaign has two theaters. Kestrel Valley is six missions over green valleys and mountains, ending in a duel with the ace Crimson 1. Win three missions there to open the Saffron Coast: desert canyons, open sea, a night attack and the Leviathan. Flight School walks you through flying and fighting step by step, and Instant Action is endless waves for a high score."],
+        "The campaign has two theaters. Kestrel Valley is six missions over green valleys and mountains, ending in a duel with the ace Crimson 1. Win three missions there to open the Saffron Coast: desert canyons, open sea, a night attack and the Leviathan. Other Aircraft puts you in a B-7 bomber (its gunners shoot at fighters for you) and an AH-9 helicopter, which hovers and flies low: stick forward to speed up, Shift to climb, Z to descend. Flight School walks you through flying and fighting step by step, and Instant Action is endless waves for a high score. Every mission except those two has a wingman flying with you."],
       ["Locking on and firing",
         "Keep a target inside the big circle until its box turns solid red, then press F to fire a missile. Heat-seeking IR missiles lock fast at short range; radar missiles reach 7 km. For guns, put the small lead circle on the enemy and hold Space. Bombs drop where the amber bomb circle sits, and rockets fly to the small cross."],
       ["Staying alive",
         "When MISSILE flashes, the HUD tells you what is coming. Drop flares (X) against heat-seekers and chaff (V) against radar missiles and SAMs, then turn hard across the missile's path. Hard turns pull G-forces: hold one too long and your vision grays out, so ease off before it goes black."],
       ["The carrier",
-        "Saffron Coast missions fly from the carrier RESOLUTE. Hold the afterburner to launch. To land, come in from behind the ship, follow the glide-path hints, slow below 300 knots with the air brake and touch down on the back half of the deck with your wings level. Landing mid-mission repairs and rearms your jet."],
+        "Saffron Coast missions fly from the carrier RESOLUTE. Hold the afterburner to launch. Landing is easy: fly toward the back of the ship and hold the air brake (Z), and the autopilot takes over and lands you. It also brings you in automatically when a mission sends you home. Hit the afterburner to wave off. If you land by hand, the deck catches you as long as you're roughly level. Landing mid-mission repairs and rearms your jet."],
       ["Credits, jets and medals",
         "Missions pay credits, with a bonus for a better grade. Spend them in the Hangar on the stealthy Wraith or the top-tier Valkyrie, on engine, armor, seeker and magazine upgrades, and on paint jobs. Your Pilot Record shows your rank, 14 medals to earn and your best Instant Action scores."]
     ],
