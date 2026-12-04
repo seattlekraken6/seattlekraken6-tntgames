@@ -84,7 +84,7 @@ window.TNT_GAMES = [
     tags: ["hockey", "ice hockey", "arcade", "franchise"],
     tagline: "Arcade hockey, 32 cities",
     description:
-      "Fast arcade hockey shown through a TV-style broadcast camera. Pick one of 32 city teams, each with a full roster of skaters and goalies, and play a quick game or take a team through a full franchise: trades, the draft, free agents and a run at the championship. Coach from the bench too: change lines on the fly, call a timeout to rest your top players and pull your goalie for an extra attacker late in the game.",
+      "Fast arcade hockey shown through a TV-style broadcast camera. Pick one of 32 city teams, each with a full roster of skaters and goalies, and play a quick game or take a team through a full franchise: trades, a 7-round draft, an AHL farm team, prospects, free agents and a run at the championship. Coach from the bench too: change lines on the fly, call a timeout to rest your top players and pull your goalie for an extra attacker late in the game.",
     url: "https://retro-rink.vercel.app/",
     devices: "Keyboard (on a phone you can run a franchise and sim games)",
     controls: [
@@ -95,6 +95,7 @@ window.TNT_GAMES = [
       ["Switch player", "Q or C"],
       ["Hustle", "Shift"],
       ["Skill skating", "E or B"],
+      ["Big hit", "U or O"],
       ["Drop the gloves", "F or V"],
       ["Change lines", "R or G"],
       ["Timeout", "T or Y"],
@@ -112,8 +113,10 @@ window.TNT_GAMES = [
         "Wins earn coaching credits (CC), and wins you play on the ice pay double. Spend them on free agents, re-signing your stars, and three facilities: Training (players earn XP faster), Arena (more fans and more CC per win) and Scouting (better draft prospects)."],
       ["Players and X-Factors",
         "Players gain XP in games and level up, which raises their ratings. Every season they also grow or decline a little in the offseason. Some players have X-Factors: special abilities like Wheels for speed or Rocket for a booming shot. A player earns a new one the first time his overall reaches 85, 90 and 95."],
+      ["AHL, prospects and trades",
+        "Every team has an AHL affiliate and a prospect pool. Call AHL players up when they're ready and send struggling NHL players down; AHL players don't count toward the cap and keep developing. The draft runs 7 rounds, and drafted players join your prospect pool, where they grow fast for three seasons until you sign them. Trades can include any number of players from the NHL roster, the AHL and the prospect pool, and you can rename and renumber your own players."],
       ["Seasons and the playoffs",
-        "The top eight teams in each conference make the playoffs. Then comes the offseason: re-sign players whose contracts are ending, draft prospects and sign free agents. Stay under the salary cap, or switch the cap off when you start a franchise."]
+        "The top eight teams in each conference make the playoffs. Then comes the offseason: re-sign players whose contracts are ending, draft prospects and sign free agents. Stay under the salary cap, or switch the cap off when you start a franchise. The Stats tab has full league stats, from +/- and power-play goals to faceoff percentage and time on ice."]
     ],
     art: "hockey"
   },
