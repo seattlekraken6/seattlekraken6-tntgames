@@ -65,7 +65,8 @@ module.exports = async function handler(req, res) {
     }
   } catch (err) {
     console.error("track: write failed", err.message);
-    return send(res, 202, { ok: true, stored: false });
+    // The reason (from the database, never the key) helps the owner fix a setup problem.
+    return send(res, 202, { ok: true, stored: false, why: String(err.message || "").replace(/^Supabase /, "").slice(0, 200) });
   }
   return send(res, 202, { ok: true, stored: true });
 };
