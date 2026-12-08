@@ -54,6 +54,11 @@ alter table public.feedback enable row level security;
 
 -- No policies on these tables: with row level security on, browsers get nothing.
 
+-- Newer Supabase projects don't give the server key access to new tables on their own,
+-- so grant it here. Without this every visit and play is silently dropped.
+grant select, insert, update, delete on public.play_sessions, public.page_views, public.feedback to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
 -- ---------------------------------------------------------------------------
 -- Stats for the owner dashboard (www.tntgames.fun/admin)
 
