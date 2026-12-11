@@ -228,5 +228,42 @@ window.TNT_GAMES = [
         "Stand next to your roller coaster and open the workshop. Add hills, loops, corkscrews, tunnels, splashes and giant drops, and watch the Fun and Scary meters. Too scary and guests get sick. Press Test ride to try it first."]
     ],
     art: "themepark"
+  },
+  {
+    slug: "full-court",
+    title: "Full Court",
+    category: "Sports",
+    genre: "basketball",
+    tags: ["basketball", "nba", "2k", "hoops", "dunk", "sports", "franchise", "5 on 5", "3d"],
+    tagline: "5-on-5 basketball with a shot meter and five cameras",
+    description:
+      "Run the floor in 3D 5-on-5 basketball. Hold shoot and let go at the top of the shot meter for a perfect release, cross defenders up, call for screens, throw alley-oops and throw down dunks. Thirty teams with their own colors, courts and stars, and players who tire, foul out and come off the bench.\n\nSwitch between five cameras: Broadcast, Court side, Behind the play, Overhead and Close follow. Play a quick game, or take over a team in Franchise mode: set your lineup, edit names and numbers, make trades with as many players as you like on each side, sign free agents under the salary cap, chase the playoffs and draft rookies over two rounds.",
+    seoDescription: "Free 3D basketball game: 5-on-5 with a shot meter, dunks, five camera angles and a franchise mode with trades and the draft. Play in your browser.",
+    local: true,
+    devices: "Keyboard, game controller, or a phone or tablet",
+    controls: [
+      ["Move / sprint", "W A S D or arrow keys / Shift"],
+      ["Shoot", "Hold J or Space, let go at the top of the meter"],
+      ["Layup or dunk", "J while driving to the rim"],
+      ["Pass / steal", "K"],
+      ["Crossover", "L"],
+      ["Call a screen / alley-oop", "E / I"],
+      ["Block or rebound", "J on defense"],
+      ["Switch player", "Q"],
+      ["Camera / timeout / pause", "C / T / Esc"]
+    ],
+    guide: [
+      ["Shooting",
+        "Hold shoot and your player rises into his jump shot while the meter fills. Let go when it reaches the green band near the top. A perfect release almost always goes in, a slightly early or late one sometimes does, and a very early or late one usually misses. A quick tap shoots with a normal release. Good shooters, open looks and fresh legs all help, and a hand in your face hurts. Drive at the rim and press shoot for a layup, or a dunk if your player can get up."],
+      ["Running the offense",
+        "Pass with K toward the teammate you aim at. Press E and your big man comes up to set a screen on your defender; L crosses over and can leave a defender stumbling. When a teammate cuts to the rim, I throws him an alley-oop. The shot clock is 24 seconds."],
+      ["Defense",
+        "Stay between your man and the basket. Press J to jump for a block or a rebound, and K to reach for a steal, but reaching from behind is a foul. Q switches you to the defender closest to the ball. Five team fouls in a quarter puts the other team in the bonus, and six personal fouls sends a player to the bench for good."],
+      ["Cameras and subs",
+        "Press C to cycle through five cameras. Tired players slow down and shoot worse, so subs come in at dead balls. Turn auto subs off and make your own changes from the pause menu, where you also find the box score."],
+      ["Franchise",
+        "Pick a team, a season length and a playoff format. Play or sim each game, check the standings and league leaders, and set your rotation on the roster screen. Trade with any team, sign free agents under the salary cap and edit any player's name and number. The top eight in each conference make the playoffs, then the draft has two rounds and players age, improve and retire before the next season."]
+    ],
+    art: "basketball"
   }
 ];

@@ -102,6 +102,17 @@
       '<line x1="0" y1="-70" x2="0" y2="-92" stroke="#14151B" stroke-width="3"/><path d="M0 -92 L20 -86 L0 -80 Z" fill="#FFC53D"/></g>' +
       "</svg>",
 
+    basketball:
+      '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+      '<rect width="400" height="300" fill="#C98D55"/>' +
+      '<g fill="#B87D48"><rect y="20" width="400" height="10"/><rect y="60" width="400" height="10"/><rect y="100" width="400" height="10"/><rect y="140" width="400" height="10"/><rect y="180" width="400" height="10"/><rect y="220" width="400" height="10"/><rect y="260" width="400" height="10"/></g>' +
+      '<rect x="0" y="95" width="120" height="110" fill="#E8322B"/>' +
+      '<g fill="none" stroke="#FFFFFF" stroke-width="5"><path d="M0 30 L60 30 A150 150 0 0 1 60 270 L0 270"/><rect x="0" y="95" width="120" height="110"/><path d="M120 115 A35 35 0 0 1 120 185"/><line x1="300" y1="0" x2="300" y2="300"/><circle cx="300" cy="150" r="40"/></g>' +
+      '<g transform="translate(250 120)"><circle r="54" fill="#F07A1E" stroke="#14151B" stroke-width="5"/>' +
+      '<g fill="none" stroke="#14151B" stroke-width="5"><line x1="-54" y1="0" x2="54" y2="0"/><line x1="0" y1="-54" x2="0" y2="54"/><path d="M-38 -38 Q-12 0 -38 38"/><path d="M38 -38 Q12 0 38 38"/></g></g>' +
+      '<g stroke="#FFFFFF" stroke-opacity=".8" stroke-width="5" stroke-linecap="round"><line x1="170" y1="190" x2="130" y2="230"/><line x1="195" y1="200" x2="165" y2="250"/></g>' +
+      "</svg>",
+
     jets:
       '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
       '<rect width="400" height="300" fill="#2D6BD8"/>' +
