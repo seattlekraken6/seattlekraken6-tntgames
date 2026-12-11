@@ -238,10 +238,10 @@ window.TNT_GAMES = [
     title: "Full Court",
     category: "Sports",
     genre: "basketball",
-    tags: ["basketball", "nba", "2k", "hoops", "dunk", "sports", "franchise", "5 on 5", "3d"],
+    tags: ["basketball", "nba", "2k", "hoops", "nba teams", "jerseys", "dunk", "sports", "franchise", "5 on 5", "3d"],
     tagline: "5-on-5 basketball with a shot meter and five cameras",
     description:
-      "Run the floor in 3D 5-on-5 basketball. Hold shoot and let go at the top of the shot meter for a perfect release, cross defenders up, call for screens, throw alley-oops and throw down dunks. Thirty city teams with their own colors, courts and stars, each with a big rival, and players who tire, foul out and come off the bench.\n\nSwitch between five cameras: Broadcast, Court side, Behind the play, Overhead and Close follow. Play a quick game, or take over a team in Franchise mode: set your lineup, edit names and numbers, make trades with as many players as you like on each side, sign free agents under the salary cap, chase the playoffs and draft rookies over two rounds.",
+      "Run the floor in 3D 5-on-5 basketball. Hold shoot and let go at the top of the shot meter for a perfect release, cross defenders up, call for screens, throw alley-oops and throw down dunks. All 30 NBA cities with this season's rosters under sound-alike names, four jerseys per team (Home, Away, Statement and City), and players who tire, foul out and come off the bench. Every team has a big rival.\n\nSwitch between five cameras: Broadcast, Court side, Behind the play, Overhead and Close follow. Play a quick game, or take over a team in Franchise mode: set your lineup, edit names and numbers, make trades with as many players as you like on each side, sign free agents under the salary cap, chase the playoffs and draft rookies over two rounds.",
     seoDescription: "Free 3D basketball game: 5-on-5 with a shot meter, dunks, five camera angles and a franchise mode with trades and the draft. Play in your browser.",
     local: true,
     devices: "Keyboard, game controller, or a phone or tablet",
@@ -262,13 +262,13 @@ window.TNT_GAMES = [
       ["Running the offense",
         "Pass with K toward the teammate you aim at. Press E and your big man comes up to set a screen on your defender; L crosses over and can leave a defender stumbling. When a teammate cuts to the rim, I throws him an alley-oop. The shot clock is 24 seconds."],
       ["Defense",
-        "Stay between your man and the basket. Press J to jump for a block or a rebound, and K to reach for a steal, but reaching from behind is a foul. Q switches you to the defender closest to the ball. Five team fouls in a quarter puts the other team in the bonus, and six personal fouls sends a player to the bench for good."],
+        "Let go of the stick and Defense Assist keeps your player in front of his man; steer whenever you want to jump a passing lane. Stay between your man and the basket. Press J to jump for a block or a rebound, and K to reach for a steal, but reaching from behind is a foul. Q switches you to the defender closest to the ball. Five team fouls in a quarter puts the other team in the bonus, and six personal fouls sends a player to the bench for good."],
       ["Cameras and subs",
         "Press C to cycle through five cameras. Tired players slow down and shoot worse, so subs come in at dead balls. Turn auto subs off and make your own changes from the pause menu, where you also find the box score."],
       ["Franchise",
         "Pick a team, a season length and a playoff format. Play or sim each game, check the standings and league leaders, and set your rotation on the roster screen. Trade with any team, sign free agents under the salary cap and edit any player's name and number. The top eight in each conference make the playoffs, then the draft has two rounds and players age, improve and retire before the next season."],
       ["Rivalry games",
-        "Every team has one big rival, like Seattle and Portland, Dallas and Houston, or New York and Brooklyn. When they meet, the two best players on each side get a rivalry X-Factor for that game, marked by an orange ring: Deadeye, Posterizer, Glove, The Wall, Dimer or Glass Cleaner, depending on what they do best."]
+        "Every team has one big rival, like Boston and Los Angeles L, New York and Brooklyn, Dallas and Houston, or Golden State and Sacramento. When they meet, the two best players on each side get a rivalry X-Factor for that game, marked by an orange ring: Deadeye, Posterizer, Glove, The Wall, Dimer or Glass Cleaner, depending on what they do best."]
     ],
     art: "basketball"
   }

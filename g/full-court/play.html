@@ -366,22 +366,77 @@ const htStr=h=>`${Math.floor(h/12)}'${h%12}"`;
 
 // ================= TEAMS & PLAYERS =================
 // 30 made-up teams in real cities. Colors: primary, secondary.
-const TEAMS0=[
- ['Seattle','Sasquatch','SEA','#00653a','#ffc72c','W'],['Portland','Lumberjacks','POR','#c8102e','#1b1b1b','W'],['San Francisco','Fog','SF','#6c7a89','#f2a900','W'],
- ['Los Angeles','Stars','LA','#4b2c85','#f5b700','W'],['Oakland','Oaks','OAK','#0f4d2c','#d6b25e','W'],['Las Vegas','Jackpot','LV','#111111','#d4af37','W'],
- ['Phoenix','Firebirds','PHX','#e25822','#3a1d5c','W'],['Denver','Peaks','DEN','#0e2240','#8fb8de','W'],['Salt Lake','Summit','SLC','#1f3f77','#e7e2d0','W'],
- ['Dallas','Outlaws','DAL','#0053a0','#b0b7bc','W'],['Houston','Orbit','HOU','#c41e3a','#a2aaad','W'],['San Antonio','Missions','SA','#3b3b3b','#c4ced4','W'],
- ['Oklahoma City','Storm','OKC','#007ac1','#ef6c35','W'],['Kansas City','Smoke','KC','#5a2a82','#f9a01b','W'],['Minneapolis','Frost','MIN','#1d3557','#7ac143','W'],
- ['Chicago','Wind','CHI','#b31b1b','#0b0b0b','E'],['Detroit','Motors','DET','#1d42ba','#c8102e','E'],['Cleveland','Foundry','CLE','#6f263d','#ffb81c','E'],
- ['Milwaukee','Muskies','MIL','#2a4b3c','#e8dcc0','E'],['Indianapolis','Racers','IND','#0c2340','#ffc633','E'],['Nashville','Sound','NSH','#041e42','#ffb81c','E'],
- ['Atlanta','Peaches','ATL','#ff8f6b','#2b2b2b','E'],['Miami','Tide','MIA','#00a3ad','#f2609e','E'],['Orlando','Comets','ORL','#0a77c8','#c4ced4','E'],
- ['Charlotte','Monarchs','CHA','#00788c','#1d1160','E'],['Washington','Senators','WAS','#002b5c','#e31837','E'],['Philadelphia','Liberty','PHI','#006bb6','#ed174c','E'],
- ['New York','Empire','NY','#f58426','#006bb6','E'],['Brooklyn','Bridges','BKN','#1b1b1b','#e5e5e5','E'],['Toronto','Huskies','TOR','#753bbd','#c8c8c8','E']];
+// The 30 NBA teams by city, with opening-night 2026-27 rosters. Real names are turned into
+// sound-alike names when the league is built (like Retro Rink and City Gridiron).
+// Team line: ABBR|city|name|primary|secondary|conference. Player: name|pos|ovr|age|tags
+// (tags: 3 shooter, M mid-range, P playmaker, D perimeter defender, B shot blocker, R rebounder, S slasher).
+const NBA_TXT=`ATL|Atlanta|Atlanta|#E03A3E|#C1D32F|E
+Dyson Daniels|PG|80|23|DP;CJ McCollum|SG|77|35|3M;Nickeil Alexander-Walker|SF|78|28|3D;Jalen Johnson|PF|85|24|SPR;Onyeka Okongwu|C|80|25|BR;Kingston Flemings|PG|72|19|SP;Aaron Wiggins|SG|74|27|3S;Luguentz Dort|SF|76|27|D3;Dorian Finney-Smith|PF|73|33|3D;Corey Kispert|SF|73|27|3;Asa Newell|PF|70|21|S;Mouhamed Gueye|PF|70|23|BR;Jock Landale|C|72|30|R;Zuby Ejiofor|PF|68|22|R;Henri Veesaar|C|67|22|B
+BOS|Boston|Boston|#007A33|#BA9653|E
+Payton Pritchard|PG|80|28|3P;Derrick White|SG|83|32|3D;Jayson Tatum|SF|90|28|3SM;Paul George|PF|80|36|3D;Neemias Queta|C|77|27|BR;Mike Conley|PG|72|39|3P;Mitchell Robinson|C|77|28|BR;Sam Hauser|SF|75|28|3;Baylor Scheierman|SG|70|26|3;Jordan Walsh|SF|70|22|D;Hugo Gonzalez|SF|70|20|D;Ron Harper Jr.|SF|69|26|3;Chris Cenac Jr.|PF|69|19|R;Luka Garza|C|69|28|R
+BKN|Brooklyn|Brooklyn|#000000|#FFFFFF|E
+Egor Demin|PG|74|20|P3;Mikel Brown Jr.|SG|72|19|P;Michael Porter Jr.|SF|81|28|3M;Julius Randle|PF|81|31|MSP;Day'Ron Sharpe|C|74|25|R;Keon Ellis|SG|73|26|D3;Noah Clowney|PF|73|22|3B;Terance Mann|SG|72|30|D;Josh Minott|SF|71|24|S;Danny Wolf|C|71|22|P;Moritz Wagner|C|71|29|R;Nolan Traore|PG|70|20|P;Ben Saraf|SG|70|20|P;Drake Powell|SF|70|21|D;Joshua Jefferson|SF|68|22|
+CHA|Charlotte|Charlotte|#1D1160|#00788C|E
+Coby White|PG|79|26|3S;Kon Knueppel|SG|80|21|3;Brandon Miller|SF|83|24|3S;Naz Reid|PF|79|27|3R;Moussa Diabate|C|75|25|RB;Dennis Schroder|PG|74|33|P;Grayson Allen|SG|74|31|3;Royce O'Neale|SF|72|33|3D;Grant Williams|PF|71|28|3D;Ryan Kalkbrenner|C|71|24|B;Christian Anderson|PG|70|20|P3;Sion James|SG|70|23|D;Liam McNeeley|SF|70|20|3;Tidjane Salaun|PF|69|21|S;Hannes Steinbach|C|69|20|R
+CHI|Chicago|Chicago|#CE1141|#000000|E
+Josh Giddey|PG|80|24|PR;Norman Powell|SG|80|33|3M;Matas Buzelis|SF|79|22|3S;Caleb Wilson|PF|74|20|SR;Nic Claxton|C|77|27|BR;Tre Jones|PG|74|26|P;Buddy Hield|SG|73|34|3;Isaac Okoro|SF|73|25|D;Patrick Williams|PF|73|25|D;Jalen Smith|C|73|26|R;Zach Collins|C|72|29|R;Dailyn Swain|SF|69|21|S;Noa Essengue|PF|69|20|S;Leonard Miller|PF|69|23|
+CLE|Cleveland|Cleveland|#860038|#FDBB30|E
+James Harden|PG|84|37|P3;Donovan Mitchell|SG|89|30|3SM;Peyton Watson|SF|77|24|DB;Evan Mobley|PF|87|25|BRD;Jarrett Allen|C|83|28|BR;Jaylon Tyson|SF|73|23|S;Sam Merrill|SG|72|30|3;Mario Hezonja|SF|72|31|3;Craig Porter Jr.|PG|71|26|P;Thomas Bryant|C|71|29|R;Tyrese Proctor|PG|70|22|3;Meleek Thomas|SG|69|20|3;Nae'Qwan Tomlin|PF|69|25|;Khalifa Diop|C|67|24|B
+DAL|Dallas|Dallas|#00538C|#B8C4CA|W
+Kyrie Irving|PG|87|34|PM3;Max Christie|SG|76|23|3D;Cooper Flagg|SF|85|19|SDR;P.J. Washington|PF|78|28|3D;Daniel Gafford|C|78|28|BR;Dereck Lively II|C|77|22|BR;Zaccharie Risacher|SF|75|21|3;Naji Marshall|SF|75|28|S;Santi Aldama|PF|75|25|3R;Caleb Martin|SF|71|31|D;Marcus Sasser|PG|69|26|3;Sergio De Larrea|PG|69|20|P;Morez Johnson Jr.|PF|69|20|R;Tarik Biberovic|SF|68|25|3;Moussa Cisse|C|67|23|B
+DEN|Denver|Denver|#0E2240|#FEC524|W
+Jamal Murray|PG|86|29|3PM;Christian Braun|SG|79|25|D;Cameron Johnson|SF|78|30|3;Aaron Gordon|PF|80|31|SD;Nikola Jokic|C|97|31|PRM3;DeMar DeRozan|SF|78|37|M;Tyus Jones|PG|72|30|P;Julian Strawther|SG|71|24|3;Marvin Bagley III|C|71|27|R;Zeke Nnaji|PF|69|25|B;DaRon Holmes II|C|69|24|R;Alpha Diallo|SF|68|29|D;Spencer Jones|SF|68|25|D;Trevon Brazile|PF|67|25|S
+DET|Detroit|Detroit|#C8102E|#1D42BA|E
+Cade Cunningham|PG|91|25|PSM;Duncan Robinson|SG|74|32|3;Ausar Thompson|SF|81|23|DS;John Collins|PF|78|29|SR;Jalen Duren|C|83|23|RB;Isaiah Joe|SG|75|27|3;Kevin Huerter|SG|73|28|3;Ron Holland II|SF|73|21|D;Taurean Prince|PF|71|32|3;Paul Reed|C|71|27|RB;Daniss Jenkins|PG|70|25|P;Ebuka Okorie|PG|69|20|S;Javonte Green|SF|69|33|D;Chaz Lanier|SG|68|24|3;Tolu Smith III|C|66|25|R
+GSW|Golden State|Golden State|#1D428A|#FFC72C|W
+Stephen Curry|PG|91|38|3P;Brandin Podziemski|SG|78|23|PR;Yaxel Lendeborg|SF|72|23|R;Draymond Green|PF|78|36|DP;Al Horford|C|74|40|3B;Jimmy Butler|SF|84|37|SDM;Kristaps Porzingis|C|82|31|3B;Moses Moody|SF|75|24|3D;De'Anthony Melton|SG|74|28|D;Gary Payton II|SG|71|33|D;Georges Niang|PF|71|33|3;Brandon Williams|PG|69|27|;Will Richard|SG|69|23|D;Charles Bassey|C|68|27|B
+HOU|Houston|Houston|#CE1141|#C4CED4|W
+Fred VanVleet|PG|79|32|3PD;Amen Thompson|SG|84|23|DS;Kevin Durant|SF|90|38|M3;Jabari Smith Jr.|PF|79|23|3B;Alperen Sengun|C|88|24|PR;Tari Eason|PF|77|25|DS;Reed Sheppard|PG|74|22|3;Steven Adams|C|74|33|R;Marcus Smart|SG|73|32|D;Bogdan Bogdanovic|SG|73|34|3;Clint Capela|C|73|32|RB;Jae'Sean Tate|SF|69|31|D;Bruce Thornton|PG|67|23|;Isaiah Crawford|SF|66|23|
+IND|Indiana|Indiana|#002D62|#FDBB30|E
+Tyrese Haliburton|PG|88|26|P3;Andrew Nembhard|SG|78|26|PD;Aaron Nesmith|SF|76|27|3D;Pascal Siakam|PF|87|32|MS;Ivica Zubac|C|83|29|RB;T.J. McConnell|PG|74|34|P;Kelly Oubre Jr.|SF|74|31|S;Obi Toppin|PF|73|28|S;Jarace Walker|PF|73|23|D;Jay Huff|C|72|28|B3;Ben Sheppard|SG|71|25|3;Johnny Furphy|SF|70|22|3;Larry Nance Jr.|PF|70|33|R;Quenton Jackson|SG|68|28|
+LAC|Los Angeles|Los Angeles C|#C8102E|#1D428A|W
+Darius Garland|PG|83|26|P3;Keaton Wagler|SG|72|20|3;Derrick Jones Jr.|SF|75|29|DS;Rui Hachimura|PF|77|28|M3;Brook Lopez|C|75|38|3B;Bradley Beal|SG|76|33|M;Max Strus|SF|74|30|3;Gradey Dick|SG|72|23|3;Isaiah Jackson|C|71|26|B;Kobe Sanders|SG|69|23|;Jordan Miller|SF|68|26|;Baba Miller|PF|68|22|;Yanic Konan-Niederhauser|C|68|22|B
+LAL|Los Angeles|Los Angeles L|#552583|#FDB927|W
+Luka Doncic|PG|95|27|P3M;Austin Reaves|SG|84|28|3P;Quentin Grimes|SF|77|26|3D;Jake LaRavia|PF|74|25|3;Walker Kessler|C|80|25|BR;Collin Sexton|PG|76|27|S;Matisse Thybulle|SF|71|29|D;Jarred Vanderbilt|PF|71|27|DR;Ziaire Williams|SF|71|25|D;Jaden Hardy|SG|70|24|3;Kevon Looney|C|70|30|R;Cameron Carr|SG|69|22|3;Adou Thiero|SF|68|22|S;Bronny James|PG|64|22|D
+MEM|Memphis|Memphis|#5D76A9|#12173F|W
+Ty Jerome|PG|76|29|3P;Jaylen Wells|SG|75|23|3D;Cedric Coward|SF|74|23|3;Cameron Boozer|PF|78|19|RM;Zach Edey|C|79|24|RB;Jerami Grant|PF|76|32|3;Isaiah Stewart|C|75|25|RB;Scotty Pippen Jr.|PG|72|26|S;Cam Spencer|SG|70|26|3;Taylor Hendricks|PF|70|23|3;GG Jackson|PF|70|22|S;Quinten Post|C|70|26|3;Karim Lopez|SF|69|19|;Micah Peavy|SG|67|25|D;Olivier-Maxence Prosper|SF|67|24|D
+MIA|Miami|Miami|#98002E|#F9A01B|E
+Davion Mitchell|PG|76|28|D;Klay Thompson|SG|76|36|3;Andrew Wiggins|SF|77|31|D;Giannis Antetokounmpo|PF|95|32|SRP;Bam Adebayo|C|84|29|DRB;Bobby Portis|PF|75|31|3R;Nikola Jovic|PF|74|23|3P;Tim Hardaway Jr.|SG|72|34|3;Simone Fontecchio|SF|71|30|3;Nick Richards|C|70|29|R;Ryan Conwell|SG|68|22|3;Dru Smith|PG|67|28|D;Myron Gardner|SF|67|24|
+MIL|Milwaukee|Milwaukee|#00471B|#EEE1C6|E
+Ryan Rollins|PG|75|24|;Tyler Herro|SG|82|26|3M;Jaime Jaquez Jr.|SF|76|25|S;Kyle Kuzma|PF|75|31|M;Myles Turner|C|80|30|3B;Kel'el Ware|C|77|22|BR;Gary Trent Jr.|SG|72|27|3;Caris LeVert|SG|72|32|M;AJ Green|SG|71|26|3;Nate Ament|SF|71|20|3;Brayden Burries|SG|70|20|;Kasparas Jakucionis|PG|70|20|P;Ousmane Dieng|SF|68|23|;Jericho Sims|C|68|27|R;Pete Nance|PF|66|26|
+MIN|Minnesota|Minnesota|#0C2340|#78BE20|W
+LaMelo Ball|PG|85|25|P3;Anthony Edwards|SG|92|25|S3M;Jaden McDaniels|SF|79|26|D;Jonathan Kuminga|PF|78|24|S;Rudy Gobert|C|82|34|BR;Ayo Dosunmu|SG|74|26|D;Donte DiVincenzo|SG|74|29|3;Terrence Shannon Jr.|SG|70|26|S;Bones Hyland|PG|70|26|3;Jaylen Clark|SG|69|25|D;Isaiah Evans|SG|69|20|3;Trey Lyles|PF|69|31|3;Joan Beringer|C|69|20|B;Cody Williams|SF|68|22|
+NOP|New Orleans|New Orleans|#0C2340|#C8102E|W
+Dejounte Murray|PG|79|30|PD;Trey Murphy III|SG|82|26|3;Herbert Jones|SF|78|28|D;Zion Williamson|PF|85|26|SR;Yves Missi|C|74|22|B;Bennedict Mathurin|SG|76|24|S;Jordan Poole|SG|73|27|3;Jeremiah Fears|PG|73|20|S;Saddiq Bey|SF|72|27|3;Trendon Watford|PF|68|26|;Karlo Matkovic|C|68|25|;Bryce McGowens|SG|67|26|;AJ Johnson|SG|66|21|;DeAndre Jordan|C|66|38|R
+NYK|New York|New York|#006BB6|#F58426|E
+Jalen Brunson|PG|90|30|PM3;Josh Hart|SG|79|31|RD;Mikal Bridges|SF|81|30|D3;OG Anunoby|PF|82|29|D3;Karl-Anthony Towns|C|88|31|3R;Miles McBride|PG|74|26|3D;Jordan Clarkson|SG|73|34|M;Jose Alvarado|PG|72|28|D;Andre Drummond|C|72|33|R;Landry Shamet|SG|70|29|3;Tyler Kolek|PG|69|25|P;Pacome Dadiet|SF|68|21|;Mohamed Diawara|PF|67|21|;James Wiseman|C|67|25|B
+OKC|Oklahoma City|Oklahoma City|#007AC1|#EF3B24|W
+Shai Gilgeous-Alexander|PG|97|28|MSP;Cason Wallace|SG|78|23|D;Jalen Williams|SF|86|25|SM;Chet Holmgren|PF|85|24|B3;Isaiah Hartenstein|C|80|28|RP;Ajay Mitchell|SG|76|24|M;Jared McCain|SG|75|22|3;Alex Caruso|SG|75|32|D;Jaylin Williams|PF|71|24|3R;Nikola Topic|PG|70|21|P;Bennett Stirtz|PG|70|23|3;Kenrich Williams|SF|69|31|;Aday Mara|C|69|21|B;Thomas Sorber|C|69|20|R
+ORL|Orlando|Orlando|#0077C0|#C4CED4|E
+Jalen Suggs|PG|79|25|D3;Desmond Bane|SG|83|28|3M;Franz Wagner|SF|86|25|SP;Paolo Banchero|PF|88|23|SM;Wendell Carter Jr.|C|77|27|R;Nikola Vucevic|C|76|36|R3;Anthony Black|PG|73|22|D;Tristan da Silva|SF|72|25|3;Jonathan Isaac|PF|72|29|DB;Goga Bitadze|C|72|27|B;Jevon Carter|PG|70|31|D;Jase Richardson|SG|70|21|3;Noah Penda|SF|69|21|D;Jamal Cain|SF|67|27|
+PHI|Philadelphia|Philadelphia|#006BB6|#ED174C|E
+Tyrese Maxey|PG|88|26|S3;V.J. Edgecombe|SG|78|21|S;Jaylen Brown|SF|87|30|SM;LeBron James|PF|86|41|PS;Joel Embiid|C|86|32|MR;Anfernee Simons|SG|76|27|3;Kentavious Caldwell-Pope|SG|72|33|3D;Dean Wade|PF|71|30|3D;Adem Bona|C|70|23|B;Labaron Philon Jr.|PG|69|21|P;Justin Edwards|SF|69|22|;Jabari Walker|PF|69|24|R;Dominick Barlow|PF|68|23|;Ariel Hukporti|C|66|24|B
+PHX|Phoenix|Phoenix|#1D1160|#E56020|W
+Jalen Green|PG|80|24|S3;Devin Booker|SG|89|30|M3P;Dillon Brooks|SF|77|30|D;Miles Bridges|PF|78|28|S;Oso Ighodaro|C|73|24|;Collin Gillespie|PG|72|27|3;Luke Kennard|SG|72|30|3;Ryan Dunn|SF|72|23|D;Koa Peat|PF|71|20|S;Khaman Maluach|C|71|20|B;Jordan Goodwin|SG|70|28|D;Haywood Highsmith|SF|70|30|D;Rasheer Fleming|PF|68|22|;Jamaree Bouyea|PG|67|27|
+POR|Portland|Portland|#E03A3E|#000000|W
+Ja Morant|PG|86|27|SP;Damian Lillard|SG|83|36|3P;Deni Avdija|SF|83|26|SP;Toumani Camara|PF|77|26|D;Donovan Clingan|C|79|22|BR;Shaedon Sharpe|SG|78|23|S;Jrue Holiday|PG|76|36|D;Scoot Henderson|PG|74|22|S;Robert Williams III|C|72|29|B;Vit Krejci|SG|69|26|3;Sidy Cissoko|SF|69|22|D;Yang Hansen|C|69|21|P;Micah Potter|C|68|28|3;Branden Carlson|C|66|27|
+SAC|Sacramento|Sacramento|#5A2D81|#63727A|W
+Darius Acuff Jr.|PG|73|20|S;Zach LaVine|SG|83|31|3S;De'Andre Hunter|SF|76|29|3;Keegan Murray|PF|79|26|3D;Domantas Sabonis|C|85|30|RP;Malik Monk|SG|76|28|3;Nique Clifford|SF|71|24|;Precious Achiuwa|PF|70|27|R;Maxime Raynaud|C|70|23|R;Alex Karaban|PF|69|23|3;Ben Simmons|PG|68|30|PD;Emanuel Sharp|SG|68|22|3;Daeqwon Plowden|SF|66|28|;Dylan Cardwell|C|66|25|B
+SAS|San Antonio|San Antonio|#000000|#C4CED4|W
+De'Aaron Fox|PG|85|28|SP;Stephon Castle|SG|83|22|SD;Devin Vassell|SF|78|26|3D;Julian Champagnie|PF|74|25|3;Victor Wembanyama|C|95|22|B3R;Keldon Johnson|SF|75|27|S;Tobias Harris|PF|74|34|M;Harrison Barnes|SF|72|34|3;Luke Kornet|C|72|31|B;Carter Bryant|SF|70|21|D;Jayden Quaintance|C|69|19|B;Tarris Reed Jr.|C|68|23|R;Jordan McLaughlin|PG|67|30|P
+TOR|Toronto|Toronto|#CE1141|#000000|E
+Immanuel Quickley|PG|79|27|3P;RJ Barrett|SG|80|26|S;Kawhi Leonard|SF|88|35|MD;Scottie Barnes|PF|86|25|PDR;Jakob Poeltl|C|80|31|RB;Collin Murray-Boyles|PF|74|21|D;Jamal Shead|PG|72|24|D;Ja'Kobe Walter|SG|72|22|3;Trayce Jackson-Davis|C|71|26|R;Kyle Anderson|SF|70|33|P;Jamison Battle|SF|68|26|3;Alijah Martin|SG|67|25|;Jaden Bradley|PG|67|23|;Allen Graves|PF|67|21|
+UTA|Utah|Utah|#4B2683|#000000|W
+Keyonte George|PG|78|23|3S;Darryn Peterson|SG|78|19|SM;Lauri Markkanen|SF|84|29|3;Jaren Jackson Jr.|PF|85|27|B3;Jusuf Nurkic|C|73|32|R;Ace Bailey|SF|76|20|S;Kyle Filipowski|C|73|23|R;Brice Sensabaugh|SF|72|23|3;Isaiah Collier|PG|71|22|P;Josh Green|SG|71|26|D;Svi Mykhailiuk|SF|70|29|3;Jaxson Hayes|C|70|26|B;Josh Okogie|SG|69|28|D;Mohamed Bamba|C|67|28|B
+WAS|Washington|Washington|#002B5C|#E31837|E
+Trae Young|PG|86|28|P3;Kyshawn George|SG|73|22|3;AJ Dybantsa|SF|80|19|SM;Anthony Davis|PF|88|33|BRM;Alex Sarr|C|77|21|B;Deandre Ayton|C|76|28|R;Bilal Coulibaly|SF|74|22|D;Tre Johnson|SG|73|20|3;Khris Middleton|SF|72|35|M;Bub Carrington|PG|71|21|P;Tre Mann|PG|70|25|S;Will Riley|SF|70|20|;Justin Champagnie|SF|69|25|R;Tristan Vukcevic|C|67|23|3`;
+const NBA=(()=>{ const L=NBA_TXT.trim().split('\n'), out=[]; for(let i=0;i<L.length;i+=2){ const [abbr,city,name,c1,c2,conf]=L[i].split('|'); out.push({abbr,city,name,c1,c2,conf,ros:L[i+1].split(';').map(x=>x.split('|'))}); } return out; })();
+const TEAMS0=NBA.map(t=>[t.city,t.name,t.abbr,t.c1,t.c2,t.conf]);
 // Rivalry games: each team's biggest rival. The two best players on each side get a rivalry X-Factor for that game.
-const RIVAL_PAIRS=[['SEA','POR'],['SF','OAK'],['LA','LV'],['PHX','SLC'],['DEN','KC'],['DAL','HOU'],['SA','OKC'],['MIN','MIL'],['CHI','DET'],['CLE','IND'],['NSH','ATL'],['MIA','ORL'],['CHA','WAS'],['NY','BKN'],['PHI','TOR']];
+const RIVAL_PAIRS=[['BOS','LAL'],['NYK','BKN'],['CHI','DET'],['MIA','ORL'],['ATL','CHA'],['IND','CLE'],['MIL','TOR'],['PHI','WAS'],['GSW','SAC'],['LAC','PHX'],['DAL','HOU'],['MEM','NOP'],['MIN','DEN'],['POR','UTA'],['OKC','SAS']];
 const rivalAb=ab=>{ for(const [a,b] of RIVAL_PAIRS){ if(a===ab) return b; if(b===ab) return a; } return null; };
 const isRival=(A,B)=>!!(A&&B&&rivalAb(A.abbr)===B.abbr);
-const rivalName=t=>{ const r=TEAMS0.find(x=>x[2]===rivalAb(t.abbr)); return r?r[0]:''; };
+const rivalName=t=>{ const r=TEAMS0.find(x=>x[2]===rivalAb(t.abbr)); return r?r[1]:''; };
 const RXF={deadeye:{n:'Deadeye',k:'tp',d:'A hand in his face barely bothers his jump shot.'},poster:{n:'Posterizer',k:'dnk',d:'Dunks from farther out and almost never misses one.'},
   glove:{n:'Glove',k:'stl',d:'Steals land far more often, with fewer reach-in fouls.'},wall:{n:'The Wall',k:'blk',d:'Blocks shots far more often.'},
   dimer:{n:'Dimer',k:'pas',d:'Teammates shoot better right after his pass.'},glass:{n:'Glass Cleaner',k:'reb',d:'Grabs rebounds from farther away and wins them more often.'}};
@@ -411,13 +466,36 @@ function makePlayer(R,pos,q,age){ const t=TPL[pos], r={}; for(const k of RK) r[k
 function pname(p){ return p.first[0]+'. '+p.last; }
 function fname(p){ return p.first+' '+p.last; }
 function assignNums(t,R){ const used=new Set(t.players.filter(p=>p.num).map(p=>p.num)); for(const p of t.players){ if(p.num) continue; let n; let tries=0; do{ n=[0,1,2,3,4,5,7,8,9,10,11,12,13,14,15,17,20,21,22,23,24,25,30,32,33,34,35,41,42,44,50,55,77][(R()*33)|0]; tries++; }while(used.has(n)&&tries<60); if(used.has(n)) n=60+tries; used.add(n); p.num=n; } }
-function genLeague(seed){ const R=rng(seed||20261126); PID=1; const teams=TEAMS0.map((a,i)=>({id:i,city:a[0],name:a[0],abbr:a[2],c1:a[3],c2:a[4],conf:a[5],players:[]}));
-  // team strength spread: a few contenders, a few rebuilding teams
-  const tiers=shuffle(teams.map((_,i)=>i),R);
-  teams.forEach(t=>{ const rank=tiers.indexOf(t.id), base=82-rank*0.33+gauss(R)*1.2;
-    const slots=['PG','SG','SF','PF','C','PG','SG','SF','PF','C','SG','SF','PF'];
-    slots.forEach((pos,i)=>{ const q=base-(i<5?0:i<8?6:i<10?9:12)+gauss(R)*2.5+(i===((R()*5)|0)&&R()<0.6?6+R()*5:0); t.players.push(makePlayer(R,pos,q)); });
+// ---- sound-alike names: a new first name with the same first letter, a reworked last name ----
+const FN_POOL={A:['Andre','Amari','Alonzo','Ashton','Austin'],B:['Brandon','Bryce','Byron','Blake','Bennett'],C:['Calvin','Cedric','Corey','Collin','Chase'],D:['Darnell','Dante','Devonte','Dorian','Derek'],E:['Elijah','Emmett','Ezra','Eric','Elton'],F:['Felix','Floyd','Frankie','Fabian','Forrest'],G:['Grant','Gavin','Gerald','Garrett','Gus'],H:['Harlan','Hakeem','Hunter','Hollis','Heath'],I:['Isaac','Ivan','Ignacio','Irving','Ike'],J:['Jamal','Jordan','Jerome','Julius','Jace'],K:['Kendrick','Kareem','Kobe','Keith','Kyle'],L:['Lamar','Lance','Leon','Logan','Luther'],M:['Marcus','Malcolm','Maurice','Miles','Mason'],N:['Nolan','Nathan','Niles','Norris','Nico'],O:['Omar','Oscar','Otis','Orlando','Odell'],P:['Percy','Preston','Pierce','Paxton','Porter'],R:['Reggie','Rashad','Ronnie','Rodney','Roman'],S:['Sterling','Shawn','Spencer','Solomon','Stanley'],T:['Terrell','Travis','Tyrone','Trent','Tobias'],U:['Ulysses','Uriah','Usher','Upton','Ulric'],V:['Vernon','Victor','Vance','Virgil','Vince'],W:['Wesley','Warren','Wendell','Walker','Wade'],X:['Xavier','Xander','Xavion','Xeno','Xavi'],Y:['Yusuf','Yancy','Yohan','Yuri','Yates'],Z:['Zane','Zeke','Zion','Zander','Zach']};
+const VSHIFT={a:'o',o:'u',u:'a',e:'a',i:'e',A:'O',O:'U',U:'A',E:'A',I:'E'};
+const ENDS=[['sson','sen'],['son','sen'],['sen','sson'],['ovic','evic'],['ich','ech'],['ov','ev'],['ski','sky'],['man','mund'],['ton','tan'],['ley','ly'],['er','ar'],['in','yn'],['ard','ord'],['ell','elle'],['ett','ette'],['ie','ey'],['y','ie'],['ck','k'],['s','z']];
+function hashN(n){ n=(n^61)^(n>>>16); n=n+(n<<3); n=n^(n>>>4); n=Math.imul(n,0x27d4eb2d); n=n^(n>>>15); return (n>>>0)/4294967296; }
+function fakeLast(w,seed){ if(!w||w.length<2) return w; let pre='', rest=w; const m=w.match(/^(Mc|Mac|O'|De|Di|Da|Van|La|Le)(?=[A-Z])/); if(m&&w.length>m[0].length+2){ pre=m[0]; rest=w.slice(m[0].length); }
+  let vi=0, out=''; for(const ch of rest){ if('aeiouAEIOU'.includes(ch)){ out+=(vi===0||vi===2)?VSHIFT[ch]:ch; vi++; } else out+=ch; }
+  const low=out.toLowerCase(); for(const [e,r] of ENDS){ if(low.endsWith(e)&&out.length>e.length+2){ out=out.slice(0,out.length-e.length)+r; break; } }
+  if(pre+out===w) out=out+(seed>0.5?'e':'o'); return pre+out; }
+function fakeName(full,id){ const plain=full.normalize('NFD').replace(/[\u0300-\u036f]/g,''); const parts=plain.split(' '); let suf=''; if(/^(Jr\.?|Sr\.?|II|III|IV)$/.test(parts[parts.length-1])&&parts.length>2) suf=' '+parts.pop();
+  const first=parts[0], lastP=parts.slice(1).join(' '); const L0=(first.replace(/[^A-Za-z]/g,'')[0]||'A').toUpperCase(); const pool=FN_POOL[L0]||FN_POOL.A;
+  let f=pool[Math.floor(hashN(id*31+7)*pool.length)]; if(f.toLowerCase()===first.toLowerCase()) f=pool[(pool.indexOf(f)+1)%pool.length];
+  if(/^[A-Z]\.?[A-Z]\.?$/.test(first)) f=first[0]+String.fromCharCode(65+Math.floor(hashN(id*13)*26)); // initials like OG, AJ, CJ
+  const last=lastP.split('-').map(x=>x.split(' ').map((w,i)=>fakeLast(w,hashN(id*17+i))).join(' ')).join('-');
+  return [f,last+suf]; }
+const TAGB={'3':{tp:9,mid:4},M:{mid:9,ins:2},P:{pas:9,hnd:7},D:{per:9,stl:6},B:{blk:10,idf:7},R:{reb:9,idf:3},S:{dnk:9,ins:6,ath:5}};
+function realPlayer(R,row){ const [name,pos,ovS,ageS,tags]=row, target=+ovS, r={}; const T=TPL[pos];
+  for(const k of RK) r[k]=T[k]+(target-75)*0.95+gauss(R)*3; for(const c of (tags||'')) for(const k in (TAGB[c]||{})) r[k]+=TAGB[c][k];
+  const p={id:PID++, real:name, pos, age:+ageS, ht:Math.round(lerp(HT[pos][0],HT[pos][1],R())+((tags||'').includes('B')?1:0)), r, num:0, skin:(R()*6)|0, hair:(R()*5)|0, band:R()<0.15, sleeve:R()<0.25, shoe:(R()*4)|0};
+  for(let it=0;it<6;it++){ for(const k of RK) r[k]=clamp(r[k],25,99); const o=ovrOf(p); if(o===target) break; const d=(target-o)/1.12; for(const k of RK) r[k]+=d; }
+  for(const k of RK) r[k]=clamp(Math.round(r[k]),25,99); p.ovr=ovrOf(p);
+  const [f,l]=fakeName(name,p.id); p.first=f; p.last=l;
+  p.pot=clamp(Math.round(p.ovr+Math.max(0,25-p.age)*1.8),p.ovr,97); p.sal=salaryFor(p.ovr,p.age); p.yrs=1+((R()*4)|0); return p; }
+function genLeague(seed){ const R=rng(seed||20261126); PID=1; const teams=NBA.map((a,i)=>({id:i,city:a.city,name:a.name,abbr:a.abbr,c1:a.c1,c2:a.c2,conf:a.conf,players:[]}));
+  teams.forEach((t,i)=>{ for(const row of NBA[i].ros) t.players.push(realPlayer(R,row));
+    // the real starting five first, then the bench from best to worst
+    t.order=[...t.players.slice(0,5),...t.players.slice(5).sort((a,b)=>b.ovr-a.ovr)].map(p=>p.id); t.handSet=true;
     assignNums(t,R); t.players.forEach(p=>p.team=t.id); });
+  // no two players share a made-up name
+  const seen=new Set(); for(const t of teams) for(const p of t.players){ let k=0; while(seen.has(p.first+' '+p.last)&&k<5){ const pool=FN_POOL[p.first[0]]||FN_POOL.A; p.first=pool[(pool.indexOf(p.first)+1+pool.length)%pool.length]; k++; } seen.add(p.first+' '+p.last); }
   return teams; }
 function teamOvr(t){ const ps=[...t.players].sort((a,b)=>b.ovr-a.ovr).slice(0,9); if(!ps.length) return 40; const w=[1.4,1.3,1.2,1.1,1,0.7,0.6,0.5,0.4]; let s=0,ws=0; ps.forEach((p,i)=>{ s+=p.ovr*w[i]; ws+=w[i]; }); return Math.round(s/ws); }
 function payroll(t){ return t.players.reduce((s,p)=>s+p.sal,0); }
@@ -487,7 +565,7 @@ function courtTex(home){ const S=12, W=(94+AP*2)*S, H=(50+AP*2)*S; const c=docum
     g.beginPath(); if(s>0) g.arc(X(rx),Z(0),4*S,Math.PI/2,Math.PI*1.5); else g.arc(X(rx),Z(0),4*S,-Math.PI/2,Math.PI/2); g.stroke();
     for(const d of [7,8,11,14]) for(const z of [-8,8]) ln(s*(CX-d),z,s*(CX-d),z+Math.sign(z)*0.7);
     // team name along each baseline
-    g.save(); g.translate(X(s*(CX+AP*0.5)),Z(0)); g.rotate(s>0?Math.PI/2:-Math.PI/2); g.fillStyle=fgc(hc); g.globalAlpha=0.9; g.font=`italic 800 ${4.2*S}px "Barlow Condensed", "Arial Narrow", sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText((home?home.name:'FULL COURT').toUpperCase(),0,0); g.restore(); }
+    g.save(); g.translate(X(s*(CX+AP*0.5)),Z(0)); g.rotate(s>0?Math.PI/2:-Math.PI/2); g.fillStyle=fgc(hc); g.globalAlpha=0.9; g.font=`italic 800 ${4.2*S}px "Barlow Condensed", "Arial Narrow", sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText((home?home.city:'FULL COURT').toUpperCase(),0,0); g.restore(); }
   g.save(); g.fillStyle=fgc(hc); g.globalAlpha=0.85; g.font=`italic 800 ${3.4*S}px "Barlow Condensed", "Arial Narrow", sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText((home?home.city:'').toUpperCase(),X(0),Z(CZ+AP*0.5)); g.fillText('FULL COURT',X(0),Z(-CZ-AP*0.5)); g.restore();
   return c; }
 function crowdTex(home,away){ const c=document.createElement('canvas'); c.width=512; c.height=256; const g=c.getContext('2d'); const R=rng(11);
@@ -508,12 +586,25 @@ function jerseyTex(p,kit,abbr){ const c=document.createElement('canvas'); c.widt
   g.fillStyle=kit.body; g.fillRect(0,0,256,128); g.fillStyle=kit.trim; g.fillRect(0,0,256,7); g.fillRect(0,121,256,7);
   g.fillStyle=kit.trim; g.fillRect(44,0,40,12); g.fillStyle=kit.body; g.beginPath(); g.ellipse(64,0,22,16,0,0,Math.PI); g.fill(); // neckline
   g.fillStyle=kit.num; g.textAlign='center'; g.textBaseline='middle'; g.strokeStyle=kit.trim; g.lineWidth=3;
-  g.font='italic 800 22px "Barlow Condensed", "Arial Narrow", sans-serif'; g.fillText(abbr,64,34);
+  g.font=`italic 800 ${kit.front&&kit.front.length>5?17:22}px "Barlow Condensed", "Arial Narrow", sans-serif`; g.fillText(kit.front||abbr,64,34);
   g.font='800 54px "Barlow Condensed", "Arial Narrow", sans-serif'; g.strokeText(String(p.num),64,78); g.fillText(String(p.num),64,78);
   g.font='700 17px "Barlow Condensed", "Arial Narrow", sans-serif'; g.fillText(p.last.toUpperCase().slice(0,14),192,30);
   g.font='800 60px "Barlow Condensed", "Arial Narrow", sans-serif'; g.strokeText(String(p.num),192,80); g.fillText(String(p.num),192,80);
   return c; }
-function kitFor(t,away){ if(!away) return {body:'#f4f4f4',trim:t.c1,num:t.c1,shorts:'#f4f4f4',key:'h'}; return {body:t.c1,trim:t.c2,num:lum(t.c1)>0.6?'#111':t.c2===t.c1?'#fff':(lum(t.c2)<0.15&&lum(t.c1)<0.2?'#fff':t.c2),shorts:t.c1,key:'a'}; }
+// Four uniforms per team, like Retro Rink and City Gridiron: Home (white), Away (team color), Statement and City.
+const KIT_ORDER=['h','a','s','c'];
+function mixHex(a,b,t){ const A=hexc(a),B=hexc(b),h=x=>Math.round(clamp(x,0,1)*255).toString(16).padStart(2,'0'); return '#'+h(A[0]+(B[0]-A[0])*t)+h(A[1]+(B[1]-A[1])*t)+h(A[2]+(B[2]-A[2])*t); }
+function kitsFor(t){ const c1=t.c1,c2=t.c2, light=x=>lum(x)>0.72, num=(body,pref)=>Math.abs(lum(body)-lum(pref))>0.28?pref:(lum(body)>0.5?'#111111':'#ffffff');
+  const s2=lum(c2)<0.86&&Math.abs(lum(c2)-lum(c1))>0.06?c2:lum(c1)<0.12?'#6b6f78':light(c1)?'#3a3f4a':mixHex(c1,'#000000',0.4);
+  const cb=mixHex(c1,'#0b0d12',0.55), short=t.city.length<=9?t.city.toUpperCase():t.abbr;
+  return {h:{key:'h',name:'Home',body:'#f4f4f4',trim:light(c1)?c2:c1,num:light(c1)?c2:c1,shorts:'#f4f4f4'},
+    a:{key:'a',name:'Away',body:c1,trim:c2,num:num(c1,c2),shorts:c1},
+    s:{key:'s',name:'Statement',body:s2,trim:lum(s2)>0.5?c1:(light(c1)?'#111111':c1),num:num(s2,lum(s2)>0.5?c1:'#ffffff'),shorts:s2},
+    c:{key:'c',name:'City',body:cb,trim:c2,num:num(cb,c2),shorts:cb,front:short}}; }
+function kitClash(a,b){ const A=hexc(a.body),B=hexc(b.body); return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])<0.42; }
+// home team picks first; if the away kit looks too similar, the away team switches
+function pickKits(home,away,hk,ak){ const H=kitsFor(home), A=kitsFor(away); const h=H[hk||'h']; let a=A[ak||'a'], changed=false; if(kitClash(h,a)){ for(const k of ['a','h','s','c']){ if(!kitClash(h,A[k])){ a=A[k]; changed=true; break; } } } return {kits:[h,a],changed}; }
+function kitFor(t,away){ return kitsFor(t)[away?'a':'h']; }
 
 const Arena={ built:false,
   build(home,away){ const G=GL;
@@ -580,7 +671,7 @@ const MM=(...m)=>m.reduce((a,b)=>M4.mul(a,b));
 let BX_LO=false;
 function bx(B,x,y,z,sx,sy,sz,c,m){ m=m||GL.soft; if(BX_LO&&m.k) m=GL.lo[m.k]; GL.draw(m,M4.mul(B,M4.mul(M4.T(x,y,z),M4.S(sx,sy,sz))),c,GL.white,1); }
 const JT={c:new Map(),m:null};
-function jersey(p,kit,abbr){ const key=p.id+'|'+p.num+'|'+p.last+'|'+kit.body+kit.key; let t=JT.c.get(key); if(!t){ if(JT.c.size>80){ for(const v of JT.c.values()) GL.gl.deleteTexture(v); JT.c.clear(); } t=GL.tex(jerseyTex(p,kit,abbr),false); JT.c.set(key,t); } return t; }
+function jersey(p,kit,abbr){ const key=p.id+'|'+p.num+'|'+p.last+'|'+kit.body+kit.key+(kit.front||''); let t=JT.c.get(key); if(!t){ if(JT.c.size>80){ for(const v of JT.c.values()) GL.gl.deleteTexture(v); JT.c.clear(); } t=GL.tex(jerseyTex(p,kit,abbr),false); JT.c.set(key,t); } return t; }
 function jerseyMesh(){ if(JT.m) return JT.m; const P=0.02,T=0.08; // corner sample for plain cloth
   const q=CUBE_Q.map((f,i)=>{ let uv; if(i===0) uv=[[0.5,1],[0.5,T],[0,T],[0,1]]; else if(i===1) uv=[[0.5,1],[1,1],[1,T],[0.5,T]]; else uv=[[P,T],[P,T],[P,T],[P,T]]; return [...f.slice(0,4),uv,f[4]]; });
   const m=new MB(); const sm=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }; m.rounded(q,0.38,[1,1,1,1],false,y=>0.84+0.26*sm(-0.5,0.2,y)-0.2*sm(0.32,0.5,y)); JT.m=GL.mesh(m); return JT.m; }
@@ -637,7 +728,7 @@ function lookFor(e,st){ const T=st.T[e.team], key=e.p.id+'|'+e.kit.key; let L=Lo
   const p=e.p, h=p.id*2654435761>>>0, bit=n=>(h>>>n)&1, shoes=[[0.95,0.95,0.96,1],[0.08,0.08,0.09,1],hexc(T.c1),hexc(T.c2)], sk=SKINS[p.skin%6];
   const hair=p.skin>=2?HAIRS[[0,0,4,1,0][p.hair%5]]:HAIRS[p.hair%5];
   L={v:p.num+p.last,skin:sk,skinD:shade(sk,0.9),lips:shade(sk,0.72),brow:shade(hair,0.8),hair,shorts:hexc(e.kit.shorts),trim:hexc(e.kit.trim),sock:p.id%3?WHITE4:DARK,shoe:shoes[p.shoe%4],shoe2:p.shoe%4===0?hexc(T.c1):p.shoe%4===1?WHITE4:DARK,sole:p.shoe%2?WHITE4:[0.2,0.2,0.22,1],
-    sleeve:p.sleeve,sleeveC:hexc(e.kit.key==='h'?T.c1:'#f4f4f4'),band:p.band?hexc(e.kit.key==='h'?T.c1:'#f4f4f4'):null,band2:bit(3)&&bit(5)?DARK:null,knee:bit(7)&&bit(9)?DARK:null,
+    sleeve:p.sleeve,sleeveC:hexc(e.kit.trim),band:p.band?hexc(e.kit.trim):null,band2:bit(3)&&bit(5)?DARK:null,knee:bit(7)&&bit(9)?DARK:null,
     style:(h>>>11)%6, beard:(h>>>14)%3, jersey:hexc(e.kit.body), abbr:T.abbr,
     bw:p.pos==='C'?1.1:p.pos==='PF'?1.06:p.pos==='SF'?1.02:0.97};
   Look.set(key,L); return L; }
@@ -679,7 +770,7 @@ function drawSeated(x,z,p,kit,T,t,cheer){ const L=lookFor({p,kit,team:T===Game.s
 
 // ================= SETTINGS & SOUND =================
 const Settings={ k:'full-court-settings', v:null,
-  get(){ if(!this.v){ this.v={cam:'broadcast',qlen:3,diff:'pro',sound:true,autoSub:true,fouls:true,help:true,meter:true}; try{ Object.assign(this.v,JSON.parse(localStorage.getItem(this.k)||'{}')); }catch(e){} } return this.v; },
+  get(){ if(!this.v){ this.v={cam:'broadcast',qlen:3,diff:'pro',sound:true,autoSub:true,fouls:true,help:true,meter:true,assist:true}; try{ Object.assign(this.v,JSON.parse(localStorage.getItem(this.k)||'{}')); }catch(e){} } return this.v; },
   set(p){ Object.assign(this.get(),p); try{ localStorage.setItem(this.k,JSON.stringify(this.v)); }catch(e){} } };
 const DIFF={rookie:{cpu:0.82,win:0.11,stl:0.7,lab:'Rookie'},pro:{cpu:0.95,win:0.08,stl:1,lab:'Pro'},allstar:{cpu:1.04,win:0.062,stl:1.2,lab:'All-Star'},hof:{cpu:1.12,win:0.048,stl:1.4,lab:'Hall of Fame'}};
 const CAMS=[['broadcast','Broadcast'],['2k','Court side'],['baseline','Behind the play'],['high','Overhead'],['player','Close follow']];
@@ -723,8 +814,8 @@ const dist2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const rx=(st,e,k)=>!!(st&&e&&st.rivXF&&st.rivXF[e.p.id]===k);
 const Game={ st:null, paused:false,
   start(o){ const st={ T:[o.home,o.away], user:o.user??0, demo:!!o.demo, fr:o.fr||null, q:1, qlen:(o.qlen||Settings.get().qlen)*60, score:[0,0], tf:[0,0], to:[4,4], dir:[1,-1], poss:0,
-      state:'tip', stT:0, time:0, shot:24, box:[{},{}], en:{}, ents:[], on:[[],[]], kits:[kitFor(o.home,false),kitFor(o.away,true)], msg:null, fb:null, log:[], tipWin:-1, pending:null, ft:null, inb:null, last:null, diff:DIFF[o.diff||Settings.get().diff]||DIFF.pro };
-    st.clock=st.qlen;
+      state:'tip', stT:0, time:0, shot:24, box:[{},{}], en:{}, ents:[], on:[[],[]], kits:null, msg:null, fb:null, log:[], tipWin:-1, pending:null, ft:null, inb:null, last:null, diff:DIFF[o.diff||Settings.get().diff]||DIFF.pro };
+    st.clock=st.qlen; { const K=pickKits(o.home,o.away,o.hk,o.ak); st.kits=K.kits; st.kitChanged=K.changed; }
     for(const t of [0,1]){ const l=lineup(st.T[t]).filter(p=>!p.inj); st.roster=st.roster||[]; st.roster[t]=l.slice(0,13); for(const p of st.roster[t]){ st.en[p.id]=1; st.box[t][p.id]=blankLine(); st.box[t][p.id].sec=0; }
       for(let i=0;i<5;i++){ const e=this.mkEnt(st,t,l[i],i); st.on[t].push(e); st.ents.push(e); } }
     st.ball={x:0,y:4,z:0,vx:0,vy:0,vz:0,holder:null,mode:'dead',side:1,dph:0,spin:0,shot:null,pass:null,lastTouch:null,rot:M4.id()};
@@ -754,7 +845,7 @@ const Game={ st:null, paused:false,
   // ---------- shots ----------
   zone(st,e,t){ const hx=this.hoop(st,t), d=Math.hypot(e.x-hx,e.z), base=Math.abs(e.x-st.dir[t]*CX); const three=(Math.abs(e.z)>=CORNER_Z&&base<14.2)?Math.abs(e.z)>CORNER_Z:d>THREE_R; return {d,three,hx}; },
   contest(st,e){ const t=e.team, hx=this.hoop(st,t); let c=0, who=null; for(const o of st.on[1-t]){ const d=dist2(o,e); if(d>6.5) continue; const toR=Math.hypot(hx-e.x,-e.z), dot=((o.x-e.x)*(hx-e.x)+(o.z-e.z)*(-e.z))/(d*toR+1e-6);
-      let v=clamp((6.2-d)/5,0,1)*(dot>-0.2?1:0.45)*(o.handsUp||o.act==='block'?1.15:0.9)*(0.8+((o.p.r.per+o.p.r.idf)/2-70)*0.01)*(0.85+(o.p.ht-e.p.ht)*0.02); if(v>c){ c=v; who=o; } } return {c:clamp(c,0,1),who}; },
+      let v=(o===st.userE&&!st.demo?1.25:1)*clamp((6.2-d)/5,0,1)*(dot>-0.2?1:0.45)*(o.handsUp||o.act==='block'?1.15:0.9)*(0.8+((o.p.r.per+o.p.r.idf)/2-70)*0.01)*(0.85+(o.p.ht-e.p.ht)*0.02); if(v>c){ c=v; who=o; } } return {c:clamp(c,0,1),who}; },
   chance(st,e,kind,z,con){ const r=e.p.r; let p;
     if(kind==='dunk') p=0.9+(r.dnk-75)*0.004-con*0.25;
     else if(kind==='layup') p=0.6+(r.ins-75)*0.007-con*0.35;
@@ -942,11 +1033,11 @@ const Game={ st:null, paused:false,
     if(lane&&(r.ins+r.dnk)/2>65&&Math.random()<0.6){ const side=(def.z-e.z)>0?-1:1; e.dtx=hx-D*2; e.dtz=side*2.5; e.dsp=true; }
     else { const ang=Math.random()*Math.PI-Math.PI/2; const rad=r.tp>74?24.5:19; e.dtx=hx-D*Math.cos(ang)*rad; e.dtz=Math.sin(ang)*rad*0.9; e.dsp=false; if(Math.random()<0.3&&dist2(def,e)<4) this.crossover(st,e); }
     this.steer(e,e.dtx,e.dtz,e.dsp); if(b.mode==='hold') b.mode='dribble'; },
-  aiDefense(st,e,dt){ const b=st.ball, t=e.team, o=1-t, D=st.dir[o], rim=D*HOOP_X; const m=st.on[o][e.slot]; const h=b.holder;
+  aiDefense(st,e,dt,assist){ const b=st.ball, t=e.team, o=1-t, D=st.dir[o], rim=D*HOOP_X; const m=st.on[o][e.slot]; const h=b.holder;
     if(e.blockIn!=null){ e.blockIn-=dt; if(e.blockIn<=0){ e.blockIn=null; if(!e.act&&e.y===0){ e.act='block'; e.actT=0; e.vy=12+e.p.r.ath*0.03; } } }
     let tx,tz; const gapK=st.user===o?1:0.9;
     if(h===m){ const d=Math.hypot(m.x-rim,m.z); const gap=d>30?7:d>24?3.6:2.8; const ux=(rim-m.x)/(d||1), uz=(-m.z)/(d||1); tx=m.x+ux*gap*gapK; tz=m.z+uz*gap*gapK; e.handsUp=d<26;
-      if(dist2(e,m)<3.6&&e.cool<=0&&Math.random()<dt*0.28*(st.user===t?1:st.diff.stl)){ e.cool=1.2; this.stealTry(st,e); } }
+      if(!assist&&dist2(e,m)<3.6&&e.cool<=0&&Math.random()<dt*0.28*(st.user===t?1:st.diff.stl)){ e.cool=1.2; this.stealTry(st,e); } }
     else { const d=Math.hypot(m.x-rim,m.z), bd=h?dist2(m,h):10; const gap=Math.min(9,3+bd*0.2); const ux=(rim-m.x)/(d||1), uz=(-m.z)/(d||1); tx=m.x+ux*gap; tz=m.z+uz*gap;
       if(h){ tx=lerp(tx,h.x,0.16); tz=lerp(tz,h.z,0.16); }
       // rim protection on drives
@@ -954,9 +1045,9 @@ const Game={ st:null, paused:false,
     if(h&&h.x*D<-4&&h!==m){ tx=(tx+rim*0.6)/1.6; } // sag back in transition
     this.steer(e,tx,tz,dist2(e,{x:tx,z:tz})>6,1.5); },
   stealTry(st,e){ const b=st.ball, h=b.holder; e.act='steal'; e.actT=0; if(!h||dist2(e,h)>4.2) return false;
-    const gl=rx(st,e,'glove'); const pr=(0.09+(e.p.r.stl-h.p.r.hnd)*0.005)*(gl?1.9:1)*(st.user===e.team&&!st.demo?1:st.diff.stl)*(b.mode==='hold'?0.6:1);
+    const gl=rx(st,e,'glove'), you=st.userE===e&&!st.demo; const pr=(0.09+(e.p.r.stl-h.p.r.hnd)*0.005)*(gl?1.9:1)*(you?1.7:1)*(st.user===e.team&&!st.demo?1:st.diff.stl)*(b.mode==='hold'?0.6:1);
     // from behind or a reach across the body draws fouls
-    const fx=Math.cos(h.ang), fz=-Math.sin(h.ang), behind=((e.x-h.x)*fx+(e.z-h.z)*fz)<-0.5; const fp=(behind?0.24:0.05)*(st.user===e.team&&!st.demo?1:0.6)*(gl?0.35:1);
+    const fx=Math.cos(h.ang), fz=-Math.sin(h.ang), behind=((e.x-h.x)*fx+(e.z-h.z)*fz)<-0.5; const fp=(behind?0.24:0.05)*(st.user===e.team&&!st.demo?1:0.6)*(gl?0.35:1)*(you?0.5:1);
     if(Settings.get().fouls&&Math.random()<fp){ this.callFoul(st,e,h,0,false); return false; }
     if(Math.random()<pr){ st.box[e.team][e.p.id].stl++; st.box[h.team][h.p.id].to++; b.holder=null; b.mode='air'; b.vx=(e.x-h.x)*2+rnd(-3,3); b.vz=(e.z-h.z)*2+rnd(-3,3); b.vy=4; b.pass=null; b.shot=null; b.lastTouch=e; this.feedback(st,e,gl?'🔥 GLOVE':'STEAL',gl?'#ff9a3d':'#3fcf7f'); SFX.cheer(0.6); return true; }
     return false; },
@@ -973,6 +1064,8 @@ const Game={ st:null, paused:false,
     if(b.holder&&b.holder.team===st.user) u=st.userE=b.holder;
     else if(st.poss!==st.user&&Input.hit('switch')){ let best=null,bd=1e9; for(const e of st.on[st.user]){ if(e===u) continue; const d=Math.hypot(e.x-b.x,e.z-b.z); if(d<bd){ bd=d; best=e; } } if(best) u=st.userE=best; }
     if(!u) return; const w=this.stickWorld(); u.want.x=w.x; u.want.z=w.z; u.want.sp=Input.held('sprint'); u.handsUp=u.def;
+    // Defense assist: with no stick input, your defender stays in front of his man on his own
+    if(st.state==='live'&&st.poss!==st.user&&Math.hypot(w.x,w.z)<0.15&&Settings.get().assist!==false&&!(b.mode==='air'&&!b.pass)){ this.aiDefense(st,u,1/60,true); u.want.sp=u.want.sp||Input.held('sprint'); u.handsUp=true; }
     if(st.state==='ft'||st.state==='tip') { u.want.x=u.want.z=0; if(st.state==='ft'&&u.act==='ft'){ if(u.shotHold&&!Input.held('shoot')&&u.relT==null){ this.releaseUser(st,u); } } return; }
     if(st.state==='inbound') { if(st.inb&&st.inb.e===u) { u.want.x=u.want.z=0; } return; }
     if(b.holder===u){
@@ -1002,7 +1095,7 @@ const Game={ st:null, paused:false,
   // ---------- movement & physics ----------
   move(st,dt){ const b=st.ball;
     for(const e of st.ents){ e.actT+=dt; if(e.stumble>0){ e.stumble-=dt; e.want.x*=0.15; e.want.z*=0.15; } if(e.burst>0) e.burst-=dt;
-      const en=st.en[e.p.id]??1, ath=e.p.r.ath; let max=(e.want.sp?14.5+ath*0.065:10.5+ath*0.035)*(0.82+0.18*en); if(b.holder===e) max*=0.92; if(e.burst>0) max*=1.25; if(e.def&&!e.want.sp) max*=0.95;
+      const en=st.en[e.p.id]??1, ath=e.p.r.ath; let max=(e.want.sp?14.5+ath*0.065:10.5+ath*0.035)*(0.82+0.18*en); if(b.holder===e) max*=0.92; if(e.burst>0) max*=1.25; if(e.def&&!e.want.sp) max*=0.95; if(e.def&&e===st.userE&&!st.demo) max*=1.07;
       const locked=e.act==='shoot'||e.act==='ft'||e.act==='hang'||(st.state==='inbound'&&st.inb&&st.inb.e===e&&b.holder===e)||st.state==='tip';
       let tvx=e.want.x*max, tvz=e.want.z*max;
       if(locked){ tvx=0; tvz=0; }
@@ -1050,12 +1143,12 @@ const Game={ st:null, paused:false,
     if(b.mode==='dead') return;
     // block attempts on a rising shot
     if(b.shot&&!b.shot.rim&&!b.shot.blocked&&st.time-b.shot.t0<0.45&&b.vy>-2){ for(const o of st.on[1-b.shot.team]){ if(o.act!=='block'||o.y<0.4) continue; const sc=o.p.ht/78, hy=o.y+8.7*sc; const d=Math.hypot(b.x-o.x,b.z-o.z,b.y-hy);
-        if(d<2.3&&b.y<hy+0.8){ const pr=(0.32+(o.p.r.blk-65)*0.014+(o.p.ht-b.shot.e.p.ht)*0.02+(b.shot.kind==='layup'?0.12:0))*(rx(st,o,'wall')?1.8:1); if(b.shot.tried!==o&&Math.random()<pr*(st.user===o.team&&!st.demo?1.1:st.diff.cpu)){ b.shot.blocked=true; st.box[o.team][o.p.id].blk++; const fx=Math.cos(o.ang),fz=-Math.sin(o.ang); b.vx=fx*rnd(10,16); b.vz=fz*rnd(10,16)+rnd(-4,4); b.vy=rnd(-4,5); b.shot.rim=true; b.lastTouch=o; this.feedback(st,o,rx(st,o,'wall')?'🔥 THE WALL':'BLOCKED',rx(st,o,'wall')?'#ff9a3d':'#ef4b4b'); this.say(st,'REJECTED!',pname(o.p),1.3); SFX.board(); SFX.cheer(0.8); } b.shot.tried=o; } } }
+        if(d<2.3&&b.y<hy+0.8){ const pr=(0.32+(o.p.r.blk-65)*0.014+(o.p.ht-b.shot.e.p.ht)*0.02+(b.shot.kind==='layup'?0.12:0))*(rx(st,o,'wall')?1.8:1)*(o===st.userE&&!st.demo?1.35:1); if(b.shot.tried!==o&&Math.random()<pr*(st.user===o.team&&!st.demo?1.1:st.diff.cpu)){ b.shot.blocked=true; st.box[o.team][o.p.id].blk++; const fx=Math.cos(o.ang),fz=-Math.sin(o.ang); b.vx=fx*rnd(10,16); b.vz=fz*rnd(10,16)+rnd(-4,4); b.vy=rnd(-4,5); b.shot.rim=true; b.lastTouch=o; this.feedback(st,o,rx(st,o,'wall')?'🔥 THE WALL':'BLOCKED',rx(st,o,'wall')?'#ff9a3d':'#ef4b4b'); this.say(st,'REJECTED!',pname(o.p),1.3); SFX.board(); SFX.cheer(0.8); } b.shot.tried=o; } } }
     // passes: catch or intercept
     if(b.pass){ const P=b.pass, r=P.to; const age=st.time-P.t0;
       for(const o of st.ents){ if(P.from&&o.team===P.from.team&&o!==r) continue; const sc=o.p.ht/78, cy=o.y+4.0*sc; const reach=o===r?(P.lob?2.6:2.3):1.6; const d=Math.hypot(b.x-o.x,b.z-o.z), dy=b.y-cy;
         if(d<reach&&dy>-3&&dy<(o===r?(P.lob?6:4.5):4.2)){ if(o===r){ this.give(st,o,'hold'); if(P.lob&&o.y>0.5&&Math.hypot(o.x-this.hoop(st,o.team),o.z)<10){ o.act='dunk'; o.actT=0.6; o.shotKind='dunk'; o.relT=null; o.dash=null; this.release(st,o,null); } return; }
-          if(P.from&&!P.tried.has(o)){ P.tried.add(o); const pr=P.lob?0.03:0.08+(o.p.r.stl-60)*0.006; if(Math.random()<pr*(st.user===o.team&&!st.demo?1:st.diff.stl)&&age>0.1){ st.box[o.team][o.p.id].stl++; st.box[P.from.team][P.from.p.id].to++; this.give(st,o,'hold'); this.feedback(st,o,'PICKED OFF','#3fcf7f'); SFX.cheer(0.6); return; } } } }
+          if(P.from&&!P.tried.has(o)){ P.tried.add(o); const pr=P.lob?0.03:0.08+(o.p.r.stl-60)*0.006; if(Math.random()<pr*(st.user===o.team&&!st.demo?(o===st.userE?1.6:1.1):st.diff.stl)&&age>0.1){ st.box[o.team][o.p.id].stl++; st.box[P.from.team][P.from.p.id].to++; this.give(st,o,'hold'); this.feedback(st,o,'PICKED OFF','#3fcf7f'); SFX.cheer(0.6); return; } } } }
       if(age>P.T+0.6) b.pass=null; }
     // loose balls and rebounds
     const grabbable=!b.pass&&(!b.shot||b.shot.rim||st.time-b.shot.t0>0.3&&b.y<RIM_Y-0.5||b.shot.blocked);
@@ -1150,7 +1243,7 @@ const HUD={ last:{},
     const fb=$('#fb'); if(st.fb&&st.fb.e){ const e=st.fb.e, p=Cam.proj(e.x,e.y+8.8*e.p.ht/78,e.z); if(p){ fb.style.display=''; fb.style.left=p[0]+'px'; fb.style.top=(p[1]-20-(1.3-st.fb.t)*18)+'px'; fb.style.color=st.fb.col; fb.style.opacity=Math.min(1,st.fb.t*2); fb.textContent=st.fb.txt; } else fb.style.display='none'; } else fb.style.display='none';
     this.set('#msg',st.msg&&st.msg.a?`<div class="ban"><span>${esc(st.msg.a)}</span></div>${st.msg.b?`<small>${esc(st.msg.b)}</small>`:''}`:'');
     const k=$('#keys'); const touch=document.body.classList.contains('touch'); k.hidden=!Settings.get().help||touch; if(!k.hidden){ const off=st.poss===st.user&&st.state!=='ft';
-      this.set('#keys',st.state==='ft'?'<b>J</b> hold, release at the top of the meter':off?'<b>WASD</b> move · <b>Shift</b> sprint · <b>J</b> shoot (hold/release) · <b>K</b> pass · <b>L</b> crossover · <b>E</b> call screen · <b>I</b> alley-oop · <b>C</b> camera · <b>T</b> timeout · <b>H</b> hide':'<b>WASD</b> move · <b>Shift</b> sprint · <b>J</b> block / jump · <b>K</b> steal · <b>Q</b> switch player · <b>C</b> camera · <b>Esc</b> pause · <b>H</b> hide'); }
+      this.set('#keys',st.state==='ft'?'<b>J</b> hold, release at the top of the meter':off?'<b>WASD</b> move · <b>Shift</b> sprint · <b>J</b> shoot (hold/release) · <b>K</b> pass · <b>L</b> crossover · <b>E</b> call screen · <b>I</b> alley-oop · <b>C</b> camera · <b>T</b> timeout · <b>H</b> hide':'<b>WASD</b> move (let go: auto-guard) · <b>Shift</b> sprint · <b>J</b> block / jump · <b>K</b> steal · <b>Q</b> switch player · <b>C</b> camera · <b>Esc</b> pause · <b>H</b> hide'); }
     const ct=$('#camtag'); const cam=Settings.get().cam; if(this.cam!==cam){ this.cam=cam; this.camT=performance.now(); } ct.hidden=performance.now()-(this.camT||0)>1800; ct.textContent='Camera: '+(CAMS.find(c=>c[0]===cam)||['',''])[1]; } };
 
 // ================= TOUCH =================
@@ -1165,8 +1258,8 @@ const Touch={ on:false,
       const rel=()=>{ Input.touch.btn.delete(a); b.classList.remove('dn'); }; b.addEventListener('pointerup',rel); b.addEventListener('pointercancel',rel); }); } };
 
 // ================= FRANCHISE =================
-const League={ k:'full-court-franchise', d:null,
-  load(){ if(this.d) return this.d; try{ const s=localStorage.getItem(this.k); if(s){ this.d=JSON.parse(s); PID=this.d.pid||PID; for(const t of this.d.teams) t.name=t.city; } }catch(e){ this.d=null; } return this.d; },
+const League={ k:'full-court-franchise-nba', // the real NBA teams arrived with a new save slot d:null,
+  load(){ if(this.d) return this.d; try{ const s=localStorage.getItem(this.k); if(s){ this.d=JSON.parse(s); PID=this.d.pid||PID; } }catch(e){ this.d=null; } return this.d; },
   save(){ if(!this.d) return; this.d.pid=PID; try{ localStorage.setItem(this.k,JSON.stringify(this.d)); }catch(e){ toast('Could not save your franchise (storage full?)'); } },
   wipe(){ this.d=null; try{ localStorage.removeItem(this.k); }catch(e){} },
   T(id){ return this.d.teams[id]; }, me(){ return this.d.teams[this.d.user]; },
@@ -1247,6 +1340,7 @@ const League={ k:'full-court-franchise', d:null,
 const QUICK=genLeague(20261126);
 const tchip=(t,extra)=>`<span class="tchip" style="background:${t.c1};color:${fgc(t.c1)};box-shadow:inset 0 -4px 0 ${t.c2}${extra||''}">${esc(t.abbr)}</span>`;
 const seg=(key,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" class="btn ${String(v)===String(cur)?'on':''}" data-set="${key}" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join('')}</div>`;
+const sw=k=>`<span style="display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:6px;background:${k.body};box-shadow:inset 0 0 0 2px ${k.trim}"></span>${k.name}`;
 const pct=(m,a)=>a?(m/a*100).toFixed(1):'–';
 const per=(v,g)=>g?(v/g).toFixed(1):'–';
 function boxTable(st,t){ const T=st.T[t], B=st.box[t]; const rows=st.roster[t].filter(p=>B[p.id]&&(B[p.id].sec>0||B[p.id].pts||B[p.id].fga)).map(p=>({p,L:B[p.id]})); const tot=blankLine();
@@ -1274,7 +1368,7 @@ const UI={ q:{home:0,away:3,side:0}, tab:'home', sort:'ppg', mine:false, trade:{
   teamCard(t,side){ const top=[...t.players].sort((a,b)=>b.ovr-a.ovr).slice(0,3); const fg=fgc(t.c1);
     return `<div class="side" style="background:linear-gradient(135deg,${t.c1} 0%,${t.c1} 55%,${t.c2} 160%);color:${fg}"><span class="wm" aria-hidden="true">${esc(t.abbr)}</span>
       <div class="row" style="justify-content:space-between"><span class="lab">${side}</span><div class="nav"><button class="btn sm" data-a="tprev" data-s="${side}" aria-label="Previous ${side.toLowerCase()} team">‹</button><button class="btn sm" data-a="tnext" data-s="${side}" aria-label="Next ${side.toLowerCase()} team">›</button></div></div>
-      <div><div class="city">${esc(t.city)}</div><div class="tn">${t.conf==='W'?'Western':'Eastern'} Conference${rivalAb(t.abbr)?' · Rival: '+esc(rivalName(t)):''}</div></div>
+      <div><div class="city">${esc(t.name)}</div><div class="tn">${t.conf==='W'?'Western':'Eastern'} Conference${rivalAb(t.abbr)?' · Rival: '+esc(rivalName(t)):''}</div></div>
       <div class="ovrbig">${teamOvr(t)}<small>TEAM OVR</small></div>
       <div class="stars">${top.map(p=>`<div class="st"><span class="pos">${p.pos}</span><span style="overflow:hidden;text-overflow:ellipsis">${esc(fname(p))}</span><span class="meter"><i style="width:${clamp((p.ovr-60)/39*100,5,100)}%"></i></span><b style="text-align:right">${p.ovr}</b></div>`).join('')}</div>
       <select data-pick="${side}" aria-label="${side} team">${QUICK.map(x=>`<option value="${x.id}" ${x===t?'selected':''}>${esc(x.name)} (${teamOvr(x)})</option>`).join('')}</select></div>`; },
@@ -1283,19 +1377,22 @@ const UI={ q:{home:0,away:3,side:0}, tab:'home', sort:'ppg', mine:false, trade:{
     <div class="panel" style="margin-top:16px"><div class="opts"><b>You play as</b><div>${seg('side',[[1,esc(QUICK[q.away].abbr)+' (away)'],[0,esc(QUICK[q.home].abbr)+' (home)'],[-1,'Watch CPU vs CPU']],q.side)}</div>
       <b>Quarter length</b><div>${seg('qlen',[[2,'2 min'],[3,'3 min'],[5,'5 min'],[8,'8 min'],[12,'12 min']],S.qlen)}</div>
       <b>Difficulty</b><div>${seg('diff',Object.entries(DIFF).map(([k,v])=>[k,v.lab]),S.diff)}</div>
-      <b>Camera</b><div>${seg('cam',CAMS,S.cam)}</div></div>
+      <b>Camera</b><div>${seg('cam',CAMS,S.cam)}</div>
+      <b>${esc(QUICK[q.away].abbr)} jersey</b><div>${seg('ak',KIT_ORDER.map(k=>[k,sw(kitsFor(QUICK[q.away])[k])]),q.ak||'a')}</div>
+      <b>${esc(QUICK[q.home].abbr)} jersey</b><div>${seg('hk',KIT_ORDER.map(k=>[k,sw(kitsFor(QUICK[q.home])[k])]),q.hk||'h')}</div></div>
+      ${pickKits(QUICK[q.home],QUICK[q.away],q.hk,q.ak).changed?'<p class="muted" style="margin:10px 0 0">Those jerseys look too alike, so the away team will switch to a different one.</p>':''}
       <div class="cta"><span class="muted">Press C during the game to switch cameras.</span><button class="btn pri big" data-a="tipoff">Tip off ›</button></div></div></div>`,'solid'); },
   settingsHTML(){ const S=Settings.get(), o=(l,h)=>`<b>${l}</b><div>${h}</div>`; return `<div class="opts">
       ${o('Camera',seg('cam',CAMS,S.cam))}${o('Quarter length',seg('qlen',[[2,'2 min'],[3,'3 min'],[5,'5 min'],[8,'8 min'],[12,'12 min']],S.qlen))}${o('Difficulty',seg('diff',Object.entries(DIFF).map(([k,v])=>[k,v.lab]),S.diff))}
-      ${o('Shot meter',seg('meter',[[1,'On'],[0,'Off']],S.meter?1:0))}${o('Auto substitutions',seg('autoSub',[[1,'On'],[0,'Off']],S.autoSub?1:0))}${o('Fouls',seg('fouls',[[1,'On'],[0,'Off']],S.fouls?1:0))}
+      ${o('Shot meter',seg('meter',[[1,'On'],[0,'Off']],S.meter?1:0))}${o('Auto substitutions',seg('autoSub',[[1,'On'],[0,'Off']],S.autoSub?1:0))}${o('Defense assist',seg('assist',[[1,'On'],[0,'Off']],S.assist!==false?1:0))}${o('Fouls',seg('fouls',[[1,'On'],[0,'Off']],S.fouls?1:0))}
       ${o('Controls help',seg('help',[[1,'Show'],[0,'Hide']],S.help?1:0))}${o('Sound',seg('sound',[[1,'On'],[0,'Off']],S.sound?1:0))}</div>`; },
   settings(){ this.show(`<div class="wrap"><div class="head"><button class="btn sm" data-a="title" aria-label="Back">‹ Back</button><h2>Settings</h2></div><div class="panel">${this.settingsHTML()}</div></div>`,'solid'); },
   controlsHTML(){ const r=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`; return `<div class="grid2"><div class="panel col"><h3>Offense</h3><div class="tbl"><table><tbody>${r('Move','W A S D or arrow keys')+r('Sprint','Shift')+r('Shoot','Hold J or Space, release at the top of the meter')+r('Layup / dunk','Press J while driving to the rim')+r('Pass','K (aim with the stick)')+r('Crossover','L')+r('Call a screen','E')+r('Alley-oop','I')+r('Timeout','T')}</tbody></table></div></div>
-      <div class="panel col"><h3>Defense</h3><div class="tbl"><table><tbody>${r('Move','W A S D or arrow keys')+r('Block / jump for a rebound','J or Space')+r('Steal','K (reaching from behind is a foul)')+r('Switch player','Q')+r('Camera','C')+r('Pause','Esc or P')+r('Hide this help','H')}</tbody></table></div>
+      <div class="panel col"><h3>Defense</h3><div class="tbl"><table><tbody>${r('Move','W A S D or arrow keys')+r('Block / jump for a rebound','J or Space')+r('Steal','K (reaching from behind is a foul)')+r('Defense assist','Let go of the stick and your defender stays in front of his man')+r('Switch player','Q')+r('Camera','C')+r('Pause','Esc or P')+r('Hide this help','H')}</tbody></table></div>
       <h3>Controller</h3><p style="margin:0">Left stick moves. X shoots or blocks, A passes or steals, B crosses over, Y throws an alley-oop, LB switches player, RB calls a screen, RT sprints, Back changes the camera and Start pauses.</p>
       <h3>Phone or tablet</h3><p style="margin:0">Drag the stick on the left. Hold SHOOT and let go at the top of the meter.</p></div></div>
       <div class="panel col" style="margin-top:16px"><h3>Tips</h3><p style="margin:0">The shot meter fills while you hold shoot. Let go when it reaches the green band: a perfect release almost always goes in, an early or late one usually misses. Defenders in your face lower your chances, so move the ball to the open man. Tired players (the bar under your name) shoot worse and run slower; subs come in at dead balls, or make your own from the pause menu.</p>
-      <p style="margin:0">Rivalry games: every team has one big rival (Seattle and Portland, Dallas and Houston, New York and Brooklyn...). When they meet, the two best players on each side get a rivalry X-Factor for that game, marked by an orange ring: ${Object.values(RXF).map(x=>x.n+" ("+x.d.toLowerCase().replace(/\.$/,"")+")").join("; ")}.</p>
+      <p style="margin:0">Rivalry games: every team has one big rival (Boston and the Lakers, New York and Brooklyn, Dallas and Houston, Golden State and Sacramento...). When they meet, the two best players on each side get a rivalry X-Factor for that game, marked by an orange ring: ${Object.values(RXF).map(x=>x.n+" ("+x.d.toLowerCase().replace(/\.$/,"")+")").join("; ")}.</p>
       <p style="margin:0">Five cameras: Broadcast, Court side, Behind the play, Overhead and Close follow. Press C to cycle through them.</p></div>`; },
   howto(){ this.show(`<div class="wrap"><div class="head"><button class="btn sm" data-a="title" aria-label="Back">‹ Back</button><h2>How to play</h2></div>${this.controlsHTML()}</div>`,'solid'); },
   // ---------- in game ----------
@@ -1381,14 +1478,14 @@ const UI={ q:{home:0,away:3,side:0}, tab:'home', sort:'ppg', mine:false, trade:{
   editPlayer(p){ this.editing=p; this.overlay(`<h2>Edit player</h2><div class="col" style="margin-top:10px"><label class="f">First name<input type="text" id="ef" value="${esc(p.first)}" maxlength="16"></label><label class="f">Last name<input type="text" id="el" value="${esc(p.last)}" maxlength="18"></label><label class="f">Number<input type="number" id="en" value="${p.num}" min="0" max="99"></label><div class="row"><button class="btn pri" data-a="editsave">Save</button><button class="btn" data-a="editcancel">Cancel</button></div></div>`); },
   // ---------- events ----------
   click(e){ const el=e.target.closest('[data-a],[data-set],[data-s]'); if(!el) return; const a=el.dataset.a, d=League.d;
-    if(el.dataset.set){ const k=el.dataset.set, v=el.dataset.v; if(k==='side'){ this.q.side=+v; return this.quick(); } if(k.startsWith('nf.')){ this.nf[k.slice(3)]=+v; return this.newFr(); } if(k==='fr.qlen'){ d.opts.qlen=+v; League.save(); return this.hub(); } if(k==='mine'){ this.mine=v==='1'; return this.hub(); }
-      const num=['qlen'].includes(k)?+v:['meter','autoSub','fouls','help','sound'].includes(k)?v==='1':v; Settings.set({[k]:num}); if(k==='cam') Cam.snap=true;
+    if(el.dataset.set){ const k=el.dataset.set, v=el.dataset.v; if(k==='side'){ this.q.side=+v; return this.quick(); } if(k==='hk'||k==='ak'){ this.q[k]=v; return this.quick(); } if(k.startsWith('nf.')){ this.nf[k.slice(3)]=+v; return this.newFr(); } if(k==='fr.qlen'){ d.opts.qlen=+v; League.save(); return this.hub(); } if(k==='mine'){ this.mine=v==='1'; return this.hub(); }
+      const num=['qlen'].includes(k)?+v:['meter','autoSub','fouls','help','sound','assist'].includes(k)?v==='1':v; Settings.set({[k]:num}); if(k==='cam') Cam.snap=true;
       if(!$('#overlay').hidden&&Game.paused&&Game.st&&!Game.st.done) return this.renderPause(); if($('#screen').hidden) return; const s=$('#screen').innerHTML; if(s.includes('Quick game')) return this.quick(); if(s.includes('New franchise')) return this.newFr(); if(d&&s.includes('tabbody')) return this.hub(); return this.settings(); }
     if(el.dataset.s&&el.tagName==='TH'){ this.sort=el.dataset.s; return this.hub(); }
     switch(a){
       case 'title': return this.title(); case 'quick': return this.quick(); case 'settings': return this.settings(); case 'howto': return this.howto(); case 'fr': return this.fr();
       case 'tprev': case 'tnext': { const k=el.dataset.s==='Home'?'home':'away'; this.q[k]=(this.q[k]+(a==='tnext'?1:29))%30; if(this.q.home===this.q.away) this.q[k]=(this.q[k]+(a==='tnext'?1:29))%30; return this.quick(); }
-      case 'tipoff': { const q=this.q; return this.startGame({home:QUICK[q.home],away:QUICK[q.away],user:q.side}); }
+      case 'tipoff': { const q=this.q; return this.startGame({home:QUICK[q.home],away:QUICK[q.away],user:q.side,hk:q.hk||'h',ak:q.ak||'a'}); }
       case 'again': { const st=Game.st; return this.startGame({home:st.T[0],away:st.T[1],user:st.user,fr:null}); }
       case 'resume': return this.resume(); case 'ptab': this.ptab=el.dataset.v; return this.renderPause();
       case 'quit': { const fr=Game.st&&Game.st.fr; this.closeOverlay(); Game.paused=false; SFX.crowd(false); if(fr){ this.demo(); return this.hub(); } return this.title(); }
@@ -1398,7 +1495,7 @@ const UI={ q:{home:0,away:3,side:0}, tab:'home', sort:'ppg', mine:false, trade:{
       case 'nfteam': this.nf.team=+el.dataset.id; return this.newFr();
       case 'nfgo': { League.create(this.nf.team,{games:this.nf.games,qlen:this.nf.qlen,series:this.nf.series}); this.tab='home'; return this.hub(); }
       case 'tab': this.tab=el.dataset.v; this.trade.msg=''; return this.hub();
-      case 'playg': { const g=League.userGameToday(); if(!g) return; const me=League.me(); if(me.players.length<ROSTER_MIN){ toast('You need at least '+ROSTER_MIN+' players'); return; } return this.startGame({home:League.T(g.h),away:League.T(g.a),user:g.h===d.user?0:1,qlen:d.opts.qlen,fr:g}); }
+      case 'playg': { const g=League.userGameToday(); if(!g) return; const me=League.me(); if(me.players.length<ROSTER_MIN){ toast('You need at least '+ROSTER_MIN+' players'); return; } return this.startGame({home:League.T(g.h),away:League.T(g.a),user:g.h===d.user?0:1,qlen:d.opts.qlen,fr:g,hk:d.day%4===2?'c':'h',ak:'a'}); }
       case 'simday': League.playDay(null); return this.hub();
       case 'simweek': for(let i=0;i<7&&d.phase==='season';i++) League.playDay(null); return this.hub();
       case 'simall': { const ph=d.phase; let g=0; while(d.phase===ph&&g++<400) League.playDay(null); return this.hub(); }
