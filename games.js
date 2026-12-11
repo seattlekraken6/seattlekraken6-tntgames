@@ -116,7 +116,9 @@ window.TNT_GAMES = [
       ["AHL, prospects and trades",
         "Every team has an AHL affiliate and a prospect pool. Call AHL players up when they're ready and send struggling NHL players down; AHL players don't count toward the cap and keep developing. The draft runs 7 rounds, and drafted players join your prospect pool, where they grow fast for three seasons until you sign them. Trades can include any number of players from the NHL roster, the AHL and the prospect pool, and you can rename and renumber your own players."],
       ["Seasons and the playoffs",
-        "The top eight teams in each conference make the playoffs. Then comes the offseason: re-sign players whose contracts are ending, draft prospects and sign free agents. Stay under the salary cap, or switch the cap off when you start a franchise. The Stats tab has full league stats, from +/- and power-play goals to faceoff percentage and time on ice."]
+        "The top eight teams in each conference make the playoffs. Then comes the offseason: re-sign players whose contracts are ending, draft prospects and sign free agents. Stay under the salary cap, or switch the cap off when you start a franchise. The Stats tab has full league stats, from +/- and power-play goals to faceoff percentage and time on ice."],
+      ["Rivalry games",
+        "Every team has one big rival, like Boston and Montreal, Edmonton and Calgary, or Seattle and Vancouver. When they meet, the two best players on each side get an extra X-Factor for that game, and the game opens with a rivalry banner. Rivalry games are marked on your franchise home screen."]
     ],
     art: "hockey"
   },
@@ -151,7 +153,9 @@ window.TNT_GAMES = [
       ["Clock and weather",
         "After a play that ends in bounds the clock keeps running, so call your next play quickly when time matters. Each team has three timeouts per half (T). Hurry-up (H) saves time between plays and a spike (K) stops the clock. Rain and snow make the ball harder to throw and hold, and wind moves passes and kicks."],
       ["Building your team",
-        "Every game earns training points. Spend them to raise player ratings or sign free agents. Name up to four captains, who each play two points better, make trades and draft rookies. Star players have X-Factors: special abilities that switch on after a couple of good plays, shown by a gold ring."]
+        "Every game earns training points. Spend them to raise player ratings or sign free agents. Name up to four captains, who each play two points better, make trades and draft rookies. Star players have X-Factors: special abilities that switch on after a couple of good plays, shown by a gold ring."],
+      ["Rivalry games",
+        "Every team has one big rival, like Chicago and Green Bay, Dallas and Philadelphia, or San Francisco and Seattle. When they meet, the two best players on each side (not linemen or kickers) get an extra X-Factor that stays on all game. Rivalry games are marked on your schedule and in the pregame show."]
     ],
     art: "football"
   },
@@ -237,7 +241,7 @@ window.TNT_GAMES = [
     tags: ["basketball", "nba", "2k", "hoops", "dunk", "sports", "franchise", "5 on 5", "3d"],
     tagline: "5-on-5 basketball with a shot meter and five cameras",
     description:
-      "Run the floor in 3D 5-on-5 basketball. Hold shoot and let go at the top of the shot meter for a perfect release, cross defenders up, call for screens, throw alley-oops and throw down dunks. Thirty teams with their own colors, courts and stars, and players who tire, foul out and come off the bench.\n\nSwitch between five cameras: Broadcast, Court side, Behind the play, Overhead and Close follow. Play a quick game, or take over a team in Franchise mode: set your lineup, edit names and numbers, make trades with as many players as you like on each side, sign free agents under the salary cap, chase the playoffs and draft rookies over two rounds.",
+      "Run the floor in 3D 5-on-5 basketball. Hold shoot and let go at the top of the shot meter for a perfect release, cross defenders up, call for screens, throw alley-oops and throw down dunks. Thirty city teams with their own colors, courts and stars, each with a big rival, and players who tire, foul out and come off the bench.\n\nSwitch between five cameras: Broadcast, Court side, Behind the play, Overhead and Close follow. Play a quick game, or take over a team in Franchise mode: set your lineup, edit names and numbers, make trades with as many players as you like on each side, sign free agents under the salary cap, chase the playoffs and draft rookies over two rounds.",
     seoDescription: "Free 3D basketball game: 5-on-5 with a shot meter, dunks, five camera angles and a franchise mode with trades and the draft. Play in your browser.",
     local: true,
     devices: "Keyboard, game controller, or a phone or tablet",
@@ -262,7 +266,9 @@ window.TNT_GAMES = [
       ["Cameras and subs",
         "Press C to cycle through five cameras. Tired players slow down and shoot worse, so subs come in at dead balls. Turn auto subs off and make your own changes from the pause menu, where you also find the box score."],
       ["Franchise",
-        "Pick a team, a season length and a playoff format. Play or sim each game, check the standings and league leaders, and set your rotation on the roster screen. Trade with any team, sign free agents under the salary cap and edit any player's name and number. The top eight in each conference make the playoffs, then the draft has two rounds and players age, improve and retire before the next season."]
+        "Pick a team, a season length and a playoff format. Play or sim each game, check the standings and league leaders, and set your rotation on the roster screen. Trade with any team, sign free agents under the salary cap and edit any player's name and number. The top eight in each conference make the playoffs, then the draft has two rounds and players age, improve and retire before the next season."],
+      ["Rivalry games",
+        "Every team has one big rival, like Seattle and Portland, Dallas and Houston, or New York and Brooklyn. When they meet, the two best players on each side get a rivalry X-Factor for that game, marked by an orange ring: Deadeye, Posterizer, Glove, The Wall, Dimer or Glass Cleaner, depending on what they do best."]
     ],
     art: "basketball"
   }
