@@ -385,18 +385,28 @@ fs.writeFileSync(
 fs.writeFileSync(path.join(OUT, "robots.txt"), "User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: " + SITE + "/sitemap.xml\n");
 
 // ---------------------------------------------------------------------------
-// AdSense: ads.txt, plus the tag on every page that tells Google the site is yours.
+// AdSense: ads.txt, the tag on every page that tells Google the site is yours, and Google's ad
+// script on the site's own pages (home, game pages, about...). With the script in place, the ads
+// themselves are chosen and placed by "Auto ads" in your AdSense account. The games under /g/ and
+// the dashboard don't get the script: the games load their own (in-game ads) through tnt-bridge.js.
 
 if (ads) {
   fs.writeFileSync(path.join(OUT, "ads.txt"), "google.com, " + adPub + ", DIRECT, f08c47fec0942fa0\n");
   const tag = '<meta name="google-adsense-account" content="' + ads.client + '">';
+  const loader = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ads.client + '" crossorigin="anonymous"></script>';
   (function walk(dir) {
     for (const f of fs.readdirSync(dir)) {
       const full = path.join(dir, f);
       if (fs.statSync(full).isDirectory()) walk(full);
       else if (f.endsWith(".html")) {
-        const html = fs.readFileSync(full, "utf8");
-        if (html.includes("</head>") && !html.includes("google-adsense-account")) fs.writeFileSync(full, html.replace("</head>", "  " + tag + "\n</head>"));
+        let html = fs.readFileSync(full, "utf8");
+        if (!html.includes("</head>")) continue;
+        const rel = path.relative(OUT, full).split(path.sep).join("/");
+        const sitePage = !/^g\//.test(rel) && !/^admin/.test(rel) && rel !== "404.html";
+        let add = "";
+        if (!html.includes("google-adsense-account")) add += "  " + tag + "\n";
+        if (sitePage && !ads.test && !html.includes("adsbygoogle.js")) add += "  " + loader + "\n";
+        if (add) fs.writeFileSync(full, html.replace("</head>", add + "</head>"));
       }
     }
   })(OUT);
