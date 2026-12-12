@@ -73,12 +73,12 @@
         <button class="btn small ghost" id="hFb">Feedback</button><button class="btn small ghost" id="hCtrl">Controls</button><button class="btn small ghost" id="hSet">Settings</button></div>
       <div class="hub">
         <button class="tile big" id="tKick"><div class="art art-kick"></div>${ball}<span class="badge">Quick match</span><h3>Kick-Off</h3><p>Pick any two teams and play.</p></button>
-        <button class="tile wide" id="tWC"><div class="art art-wc"></div><span class="badge">48 nations</span><h3>World Cup 2026</h3><p>The real groups, a Round of 32 and the road to the final.</p></button>
+        <button class="tile wide" id="tWC"><div class="art art-wc"></div><span class="badge">48 nations</span><h3>Global Cup 2026</h3><p>12 groups of four, a Round of 32 and the road to the final.</p></button>
         <button class="tile" id="tTour"><div class="art art-tour"></div><h3>Tournament</h3><p>Club or nations cup.</p></button>
         <button class="tile" id="tSkill"><div class="art art-skill"></div><h3>Skill Games</h3><p>Free kicks & practice arena.</p></button>
       </div>
       <div class="row" style="margin-top:12px;color:var(--muted);font-size:13px;justify-content:space-between">
-        <span>2026-27 squads • Top 5 European leagues • 2026 World Cup squads</span><span>Career and Ultimate Team are coming soon</span></div>`);
+        <span>96 clubs from five leagues • 48 nations • sound-alike names</span><span>Career and Ultimate Team are coming soon</span></div>`);
     s.querySelector('#tKick').onclick = () => { GF.TNT.event('mode_selected', { mode: 'kickoff' }); UI.kickoff(); };
     s.querySelector('#tTour').onclick = () => { GF.TNT.event('mode_selected', { mode: 'tournament' }); GF.Tour.menu(); };
     s.querySelector('#tWC').onclick = () => { GF.TNT.event('mode_selected', { mode: 'worldcup' }); GF.WC.menu(); };

@@ -120,7 +120,7 @@ A game can also live right here instead of at its own Vercel link. Put its files
 `local: true` instead of a `url`. It needs no lines in `vercel.json`. Fighter Force and Micromanager
 work this way: each is a single file, `g/<slug>/play.html`, next to its copy of `tnt-bridge.js`.
 Golazo FC lives here too, as a folder: `g/golazo-fc/play.html` with its `css/` and `js/` folders. Its squads
-(every club in the top five European leagues and the 48 World Cup nations) are in `g/golazo-fc/js/teams.js`.
+(96 clubs from five leagues and 48 nations, all with sound-alike player names) are in `g/golazo-fc/js/teams.js`.
 
 ## Trying it on your own computer
 

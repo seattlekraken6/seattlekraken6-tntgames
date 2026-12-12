@@ -11,7 +11,7 @@
     { id: 'ita', name: 'Italian League' },
     { id: 'ger', name: 'German League' },
     { id: 'fra', name: 'French League' },
-    { id: 'int', name: 'World Cup 2026' },
+    { id: 'int', name: 'Global Cup 2026' },
   ];
   // 2026-27 club squads + 2026 World Cup squads (generated into js/teams.js)
   D.teams = GF.TEAMS_DATA || [];

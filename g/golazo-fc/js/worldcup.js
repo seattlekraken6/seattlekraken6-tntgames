@@ -1,4 +1,4 @@
-/* Golazo FC — World Cup mode: 48 nations, 12 groups, round of 32 to the final */
+/* Golazo FC — Global Cup mode: 48 nations, 12 groups, round of 32 to the final */
 (function (GF) {
   const { D, UI } = GF;
   const W = {};
@@ -28,13 +28,13 @@
   W.newScreen = function () {
     const st = { team: (W.s && W.s.my) || 'usa', teamLeague: 'int', draw: 'official' };
     const s = UI.show(`
-      <div class="topbar"><button class="btn small" id="bBack">‹ Back</button><div><h2 class="title">World Cup 2026</h2><p class="subtitle">48 nations • 12 groups • Round of 32 to the final</p></div></div>
+      <div class="topbar"><button class="btn small" id="bBack">‹ Back</button><div><h2 class="title">Global Cup 2026</h2><p class="subtitle">48 nations • 12 groups • Round of 32 to the final</p></div></div>
       <div class="tac-wrap">
         <div class="panel" style="display:flex;flex-direction:column;gap:14px">
-          <div><div class="field"><label>Groups</label></div><div class="chips"><button class="chip" data-d="official">Official 2026 draw</button><button class="chip" data-d="random">Random draw</button></div></div>
+          <div><div class="field"><label>Groups</label></div><div class="chips"><button class="chip" data-d="official">Standard 2026 draw</button><button class="chip" data-d="random">Random draw</button></div></div>
           <p class="subtitle">The top two in each group and the eight best third-placed teams reach the Round of 32. Knockout games go to extra time and penalties.</p>
           <div class="row">${UI.settingFields(UI.settings, { noKO: true })}</div>
-          <button class="btn primary" id="bGo" style="font-size:22px">Start the World Cup ›</button>
+          <button class="btn primary" id="bGo" style="font-size:22px">Start the Global Cup ›</button>
         </div>
         <div class="side"><div class="side-head"><h4>Your nation</h4></div><div id="pick"></div></div>
       </div>`);
@@ -191,10 +191,10 @@
       body = `<div class="wc-bracket">${cols}</div><details class="panel" style="margin-top:12px"><summary class="wc-h" style="cursor:pointer">Final group tables</summary><div class="groups-grid" style="margin-top:10px">${GL.map((g) => groupTable(g, true)).join('')}</div></details>`;
     }
     const sc = UI.show(`
-      <div class="topbar"><button class="btn small" id="bBack">‹ Menu</button><div><h2 class="title">World Cup 2026</h2><p class="subtitle">${RNAME[s.stage]} • You: ${nm(s.my)}</p></div><div class="spacer"></div>
-        <button class="btn small" id="bTM">Team management</button><button class="btn small ghost" id="bNew">New World Cup</button></div>
+      <div class="topbar"><button class="btn small" id="bBack">‹ Menu</button><div><h2 class="title">Global Cup 2026</h2><p class="subtitle">${RNAME[s.stage]} • You: ${nm(s.my)}</p></div><div class="spacer"></div>
+        <button class="btn small" id="bTM">Team management</button><button class="btn small ghost" id="bNew">New Global Cup</button></div>
       <div class="center-col" style="width:min(1200px,100%)">${banner}
-        <div class="row" style="justify-content:center">${next ? '<button class="btn primary" id="bPlay" style="font-size:24px;padding:12px 30px">Play match ›</button><button class="btn" id="bSim">Simulate match</button>' : ''}${s.eliminated && s.stage !== 'done' ? '<button class="btn primary" id="bRest">Simulate the rest</button>' : ''}${s.stage === 'done' || s.eliminated ? '<button class="btn" id="bAgain">New World Cup</button>' : ''}</div>
+        <div class="row" style="justify-content:center">${next ? '<button class="btn primary" id="bPlay" style="font-size:24px;padding:12px 30px">Play match ›</button><button class="btn" id="bSim">Simulate match</button>' : ''}${s.eliminated && s.stage !== 'done' ? '<button class="btn primary" id="bRest">Simulate the rest</button>' : ''}${s.stage === 'done' || s.eliminated ? '<button class="btn" id="bAgain">New Global Cup</button>' : ''}</div>
         ${body}</div>`);
     sc.querySelector('#bBack').onclick = UI.hub;
     sc.querySelector('#bTM').onclick = () => UI.tactics(s.my, W.hubScreen);
