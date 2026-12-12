@@ -271,5 +271,42 @@ window.TNT_GAMES = [
         "Every team has one big rival, like Boston and Los Angeles L, New York and Brooklyn, Dallas and Houston, or Golden State and Sacramento. When they meet, the two best players on each side get a rivalry X-Factor for that game, marked by an orange ring: Deadeye, Posterizer, Glove, The Wall, Dimer or Glass Cleaner, depending on what they do best."]
     ],
     art: "basketball"
+  },
+  {
+    slug: "golazo-fc",
+    title: "Golazo FC",
+    category: "Sports",
+    genre: "soccer",
+    tags: ["soccer", "football", "fifa", "fc", "world cup", "premier league", "la liga", "serie a", "bundesliga", "ligue 1", "11 v 11", "penalties", "free kicks", "3d"],
+    tagline: "11-v-11 soccer with every top-5 league club and the World Cup",
+    description:
+      "Play full 11-v-11 soccer in 3D with all 96 clubs from Europe's top five leagues, England, Spain, Italy, Germany and France, using this season's squads, plus the 48 nations from the 2026 World Cup. Pass, play through balls, whip in crosses, curl finesse shots, chip the keeper and pull off skill moves, then win the ball back with standing and slide tackles. Matches follow the real rules: offside, fouls and advantage, yellow and red cards, injuries, five substitutions, added time, extra time and penalty shootouts.\n\nTake your country through the World Cup, with the real 2026 groups or a random draw, the eight best third-placed teams and a Round of 32 all the way to the final. Run your own club or nations cup in Tournament mode, set your formation, tactics and set-piece takers, or sharpen your shooting in the Free Kick Challenge. Every goal gets an instant replay, and every match ends with player ratings and a Man of the Match.",
+    seoDescription: "Free 3D soccer game: every top-5 European league club with this season's squads, plus a 48-team World Cup. Play in your browser.",
+    local: true,
+    devices: "Keyboard, game controller, or a phone or tablet",
+    controls: [
+      ["Move / sprint", "W A S D or arrow keys / Shift"],
+      ["Pass (hold for more power)", "J or Space"],
+      ["Shoot (hold for more power)", "K"],
+      ["Lob pass or cross / through ball", "L / I"],
+      ["Finesse shot / chip shot", "E + K / R + K"],
+      ["Skill move", "F and a direction"],
+      ["Defend: contain / tackle / slide", "Hold J / K / L"],
+      ["Switch player", "Q"],
+      ["Camera / pause", "C / Esc"]
+    ],
+    guide: [
+      ["Pick a mode",
+        "Kick-Off is a single match between any two teams: all 96 clubs from the English, Spanish, Italian, German and French top flights, or any of the 48 World Cup nations. World Cup 2026 puts you in charge of one country through three group games, the Round of 32 and the knockouts. Tournament runs an eight-team cup for clubs or nations, and Skill Games has the Free Kick Challenge and a practice arena against a goalkeeper."],
+      ["Attacking",
+        "Tap J to pass to the teammate you aim at, or hold it for a harder ball. I plays a through ball into space for a runner, and L lofts a pass or, out wide near the box, a cross. Hold K to power up a shot and aim with the direction keys; overpowering it sends the ball over the bar. Hold E while shooting for a curling finesse shot, or R for a chip. Press a button before the ball reaches you for a first-time pass, volley or header."],
+      ["Defending",
+        "Hold J to contain the player on the ball, staying goal-side without diving in. K is a standing tackle and L a slide tackle; mistime it from behind and it's a foul, maybe a card, or a penalty in your own box. Hold I to send a teammate to press as well, and press Q to switch to the defender nearest the ball."],
+      ["Set pieces",
+        "At a free kick in range, aim the target in the goal and hold K for power: the dotted line shows how the ball will curl round the wall. At corners, move the target into the box and press L to cross. For penalties, aim and hold K, or as the keeper hold left or right to pick your dive."],
+      ["Team management",
+        "Before a match, open Team management to choose from eight formations, set your defensive style, width and depth, swap players in and out of the starting eleven and pick your captain and set-piece takers. During a match, the pause menu has live stats, substitutions and the camera choice: Broadcast, Tele-broadcast or Pro."]
+    ],
+    art: "soccer"
   }
 ];

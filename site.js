@@ -113,6 +113,18 @@
       '<g stroke="#FFFFFF" stroke-opacity=".8" stroke-width="5" stroke-linecap="round"><line x1="170" y1="190" x2="130" y2="230"/><line x1="195" y1="200" x2="165" y2="250"/></g>' +
       "</svg>",
 
+    soccer:
+      '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+      '<rect width="400" height="300" fill="#2E9E4F"/>' +
+      '<g fill="#289046"><rect x="0" width="40" height="300"/><rect x="80" width="40" height="300"/><rect x="160" width="40" height="300"/><rect x="240" width="40" height="300"/><rect x="320" width="40" height="300"/></g>' +
+      '<g fill="none" stroke="#FFFFFF" stroke-width="5"><line x1="200" y1="0" x2="200" y2="300"/><circle cx="200" cy="150" r="48"/><rect x="318" y="70" width="90" height="160"/><rect x="368" y="115" width="40" height="70"/></g>' +
+      '<g stroke="#FFFFFF" stroke-opacity=".8" stroke-width="5" stroke-linecap="round"><line x1="88" y1="182" x2="38" y2="196"/><line x1="92" y1="208" x2="52" y2="228"/></g>' +
+      '<g transform="translate(140 168)"><circle r="46" fill="#FFFFFF" stroke="#14151B" stroke-width="5"/>' +
+      '<path d="M0 -15 L14 -5 L9 12 L-9 12 L-14 -5 Z" fill="#14151B"/>' +
+      '<g stroke="#14151B" stroke-width="4" stroke-linecap="round"><line x1="0" y1="-15" x2="0" y2="-44"/><line x1="14" y1="-5" x2="42" y2="-15"/><line x1="9" y1="12" x2="26" y2="37"/><line x1="-9" y1="12" x2="-26" y2="37"/><line x1="-14" y1="-5" x2="-42" y2="-15"/></g></g>' +
+      '<g transform="translate(330 40)"><line x1="0" y1="0" x2="0" y2="46" stroke="#14151B" stroke-width="3"/><path d="M0 0 L26 8 L0 16 Z" fill="#FFC53D"/></g>' +
+      "</svg>",
+
     jets:
       '<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
       '<rect width="400" height="300" fill="#2D6BD8"/>' +

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Golazo FC</title>
+<meta name="description" content="Golazo FC — a free 3D soccer game in your browser. 11v11 matches, real clubs and national teams, tournaments and skill games.">
+<meta name="theme-color" content="#0a1020">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" tabindex="0" aria-label="Golazo FC game view"></canvas>
+  <canvas id="hud2d"></canvas>
+
+  <!-- in-match DOM HUD -->
+  <div id="hud" class="hidden">
+    <div id="scorebug">
+      <div class="sb-team" id="sbHome"><span class="sb-kit"></span><span class="sb-name"></span></div>
+      <div class="sb-score"><span id="sbHS">0</span><span class="sb-dash">-</span><span id="sbAS">0</span></div>
+      <div class="sb-team" id="sbAway"><span class="sb-name"></span><span class="sb-kit"></span></div>
+      <div class="sb-clock" id="sbClock">00:00</div>
+      <div class="sb-added hidden" id="sbAdded">+3</div>
+    </div>
+    <div id="pensBar" class="hidden"></div>
+    <div id="trainBar" class="hidden"></div>
+    <div id="toasts"></div>
+    <div id="hint" class="hidden"></div>
+    <button id="btnPause" class="hud-btn" aria-label="Pause">❚❚</button>
+  </div>
+  <button id="btnFull" class="hud-btn" aria-label="Fullscreen" title="Fullscreen">⛶</button>
+
+  <!-- touch controls -->
+  <div id="touch" class="hidden">
+    <div id="tStickZone"></div>
+    <div id="tStick"><div id="tKnob"></div></div>
+    <div id="tButtons">
+      <div class="tb tb-big" data-btn="shoot"><span>SHOOT</span><small>Tackle</small></div>
+      <div class="tb tb-big" data-btn="pass"><span>PASS</span><small>Press</small></div>
+      <div class="tb" data-btn="through"><span>THRU</span></div>
+      <div class="tb" data-btn="lob"><span>LOB</span><small>Slide</small></div>
+      <div class="tb" data-btn="sprint"><span>SPRINT</span></div>
+      <div class="tb" data-btn="switch"><span>SWITCH</span></div>
+      <div class="tb tb-sm" data-btn="skill"><span>SKILL</span></div>
+    </div>
+  </div>
+
+  <!-- menus -->
+  <div id="ui"></div>
+
+  <div id="loading">
+    <div class="ld-logo"><span class="ld-ball"></span>GOLAZO<em>FC</em></div>
+    <div class="ld-bar"><div id="ldFill"></div></div>
+    <div class="ld-text" id="ldText">Loading stadium…</div>
+  </div>
+</div>
+
+<script src="tnt-bridge.js"></script>
+<script>window.TNTBridge && window.TNTBridge.init({ game: "golazo-fc" });</script>
+<script src="js/math.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/teams.js"></script>
+<script src="js/data.js"></script>
+<script src="js/input.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/tnt.js"></script>
+<script src="js/match.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/tournament.js"></script>
+<script src="js/worldcup.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
