@@ -15,6 +15,7 @@
 <body>
 <div id="app">
   <canvas id="gl" tabindex="0" aria-label="Golazo FC game view"></canvas>
+  <div id="vignette"></div>
   <canvas id="hud2d"></canvas>
 
   <!-- in-match DOM HUD -->
@@ -29,9 +30,13 @@
     <div id="pensBar" class="hidden"></div>
     <div id="trainBar" class="hidden"></div>
     <div id="toasts"></div>
+    <div id="lower3"></div>
+    <div id="teamsheet" class="hidden"></div>
+    <div id="statbar"></div>
     <div id="hint" class="hidden"></div>
     <button id="btnPause" class="hud-btn" aria-label="Pause">❚❚</button>
   </div>
+  <div id="wipe"><div class="wipe-logo"><span class="ld-ball"></span>GOLAZO<em>FC</em></div></div>
   <button id="btnFull" class="hud-btn" aria-label="Fullscreen" title="Fullscreen">⛶</button>
 
   <!-- touch controls -->
@@ -76,6 +81,8 @@
 <script src="js/ui.js"></script>
 <script src="js/tournament.js"></script>
 <script src="js/worldcup.js"></script>
+<script src="js/dream.js"></script>
+<script src="js/career.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -81,20 +81,25 @@
   function quit() {
     paused = false;
     const ctx = match && match.cfg.context;
+    const qo = curOpts;
     endMatch();
-    if (ctx === 'tournament') GF.Tour.hubScreen(); else if (ctx === 'worldcup') GF.WC.hubScreen(); else if (ctx === 'skill') UI.skill(); else UI.hub();
+    curOpts = qo;
+    const back = curOpts && curOpts.quitTo;
+    if (back) back(); else if (ctx === 'tournament') GF.Tour.hubScreen(); else if (ctx === 'worldcup') GF.WC.hubScreen(); else if (ctx === 'skill') UI.skill(); else UI.hub();
   }
 
   // ---------------- match lifecycle ----------------
+  let curOpts = null;
   Game.startMatch = function (opts) {
     const st = UI.settings;
     const cfg = {
-      home: opts.home, away: opts.away, difficulty: st.difficulty, halfLen: st.halfLen, camera: st.camera,
+      home: opts.home, away: opts.away, difficulty: opts.difficulty != null ? opts.difficulty : st.difficulty, halfLen: st.halfLen, camera: st.camera,
       knockout: !!opts.knockout, mode: opts.mode || 'match', replays: st.replays, autoSwitch: st.autoSwitch, context: opts.context,
       onEnd: (res) => onMatchEnd(res, opts),
     };
     UI.clear();
     match = E.create(cfg);
+    curOpts = opts;
     match.cam.mode = st.camera;
     paused = false; autoPaused = false;
     HUD.show(match);
@@ -116,7 +121,8 @@
     setTimeout(() => {
       if (match !== m) return;
       const buttons = [];
-      if (opts.context === 'tournament') buttons.push({ label: 'Continue ›', fn: () => { endMatch(); GF.ADS.adBreak('after_match', () => GF.Tour.hubScreen()); } });
+      if (opts.continueTo) buttons.push({ label: 'Continue ›', fn: () => { endMatch(); GF.ADS.adBreak('after_match', () => opts.continueTo()); } });
+      else if (opts.context === 'tournament') buttons.push({ label: 'Continue ›', fn: () => { endMatch(); GF.ADS.adBreak('after_match', () => GF.Tour.hubScreen()); } });
       else if (opts.context === 'worldcup') buttons.push({ label: 'Continue ›', fn: () => { endMatch(); GF.ADS.adBreak('after_match', () => GF.WC.hubScreen()); } });
       else if (opts.context === 'skill') {
         buttons.push({ label: 'Try again', fn: () => { endMatch(); Game.startMatch(opts); } });
@@ -170,7 +176,7 @@
     });
   }
 
-  let fpsAcc = 0, fpsN = 0;
+  let fpsAcc = 0, fpsN = 0, lowN = 0;
   function loop(now) {
     requestAnimationFrame(loop);
     let dt = (now - last) / 1000; last = now;
@@ -219,7 +225,9 @@
       }
       HUD.draw(null);
     }
-    if (window.__debugFPS) { fpsAcc += dt; fpsN++; if (fpsAcc > 1) { window.__fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; } }
+    // adaptive quality: drop the heavier effects if the device can't keep up
+    fpsAcc += dt; fpsN++;
+    if (fpsAcc > 3) { window.__fps = fpsN / fpsAcc; if (match && window.__fps < 38 && !S.low) { lowN++; if (lowN >= 2) { S.low = true; R.dprCap = 1; } } else lowN = 0; fpsAcc = 0; fpsN = 0; }
   }
   Game.getMatch = () => match;
   Game.render = render;

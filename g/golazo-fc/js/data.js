@@ -72,7 +72,7 @@
     if (pos === 'GK') { a.gk = ovr; a.pac = Math.max(40, a.pac); }
     else a.gk = 20;
     const last = name.split(' ').slice(-1)[0];
-    return { name, short: name.length > 14 ? last : name, pos, ovr, attrs: a, num: numS ? +numS : 0, style: style || '', skin: h % 6, hair: (h >>> 8) % 7, height: 0.95 + ((h >>> 12) % 10) / 100 };
+    return { name, short: name.length > 14 ? last : name, pos, ovr, attrs: a, num: numS ? +numS : 0, style: style || '', skin: h % 6, hair: (h >>> 8) % 7, height: 0.95 + ((h >>> 12) % 10) / 100, hs: (h >>> 16) % 7, beard: ((h >>> 20) % 5) === 0, sleeve: ((h >>> 23) % 4) === 0 };
   };
 
   D.getTeam = (id) => D.teams.find((t) => t.id === id);

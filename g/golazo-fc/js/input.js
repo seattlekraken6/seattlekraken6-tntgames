@@ -2,7 +2,7 @@
 (function (GF) {
   const IN = {};
   const keys = new Set();
-  const BTN = ['pass', 'shoot', 'through', 'lob', 'sprint', 'switch', 'finesse', 'chip', 'skill', 'pause', 'camera', 'confirm', 'back'];
+  const BTN = ['pass', 'shoot', 'through', 'lob', 'sprint', 'switch', 'finesse', 'chip', 'skill', 'pause', 'camera', 'confirm', 'back', 'm1', 'm2', 'm3', 'm4', 'm5', 'mentUp', 'mentDown'];
   const state = {}, prev = {}, holdT = {};
   BTN.forEach((b) => { state[b] = false; prev[b] = false; holdT[b] = 0; });
   IN.axis = { x: 0, y: 0 };
@@ -15,6 +15,7 @@
     KeyJ: 'pass', Space: 'pass', KeyK: 'shoot', KeyI: 'through', KeyL: 'lob',
     ShiftLeft: 'sprint', ShiftRight: 'sprint', KeyQ: 'switch', KeyE: 'finesse', KeyR: 'chip', KeyF: 'skill',
     Escape: 'pause', KeyP: 'pause', KeyC: 'camera', Enter: 'confirm', Backspace: 'back',
+    Digit1: 'm1', Digit2: 'm2', Digit3: 'm3', Digit4: 'm4', Digit5: 'm5', Numpad1: 'm1', Numpad2: 'm2', Numpad3: 'm3', Numpad4: 'm4', Numpad5: 'm5',
   };
   const BLOCK = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'PageUp', 'PageDown', 'Home', 'End', 'Tab', 'Backspace']);
   IN.enabled = true;
@@ -90,7 +91,7 @@
       if (pad.buttons[12] && pad.buttons[12].pressed) ay = 1;
       if (pad.buttons[13] && pad.buttons[13].pressed) ay = -1;
       const pb = (i) => pad.buttons[i] && (pad.buttons[i].pressed || pad.buttons[i].value > 0.5);
-      const map = { 0: 'pass', 1: 'shoot', 2: 'lob', 3: 'through', 4: 'switch', 5: 'finesse', 6: 'chip', 7: 'sprint', 9: 'pause', 8: 'camera' };
+      const map = { 0: 'pass', 1: 'shoot', 2: 'lob', 3: 'through', 4: 'switch', 5: 'finesse', 6: 'chip', 7: 'sprint', 9: 'pause', 8: 'camera', 10: 'mentDown', 11: 'mentUp' };
       for (const i in map) if (pb(+i)) { state[map[i]] = true; IN.lastDevice = 'gamepad'; }
       if (pb(0)) state.confirm = true;
       if (pb(1)) state.back = state.back || false;

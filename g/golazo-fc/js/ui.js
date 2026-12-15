@@ -73,15 +73,19 @@
         <button class="btn small ghost" id="hFb">Feedback</button><button class="btn small ghost" id="hCtrl">Controls</button><button class="btn small ghost" id="hSet">Settings</button></div>
       <div class="hub">
         <button class="tile big" id="tKick"><div class="art art-kick"></div>${ball}<span class="badge">Quick match</span><h3>Kick-Off</h3><p>Pick any two teams and play.</p></button>
-        <button class="tile wide" id="tWC"><div class="art art-wc"></div><span class="badge">48 nations</span><h3>Global Cup 2026</h3><p>12 groups of four, a Round of 32 and the road to the final.</p></button>
+        <button class="tile wide" id="tDream"><div class="art art-ut"></div><span class="badge">Packs • chemistry</span><h3>Dream Squad</h3><p>Open packs, build your squad and play Squad Clashes.</p></button>
+        <button class="tile wide" id="tCareer"><div class="art art-career"></div><span class="badge">Manager</span><h3>Career Mode</h3><p>Take charge of a club for a full league season.</p></button>
+        <button class="tile wide" id="tWC"><div class="art art-wc"></div><span class="badge">48 nations</span><h3>Global Cup 2026</h3><p>12 groups, a Round of 32 and the road to the final.</p></button>
         <button class="tile" id="tTour"><div class="art art-tour"></div><h3>Tournament</h3><p>Club or nations cup.</p></button>
         <button class="tile" id="tSkill"><div class="art art-skill"></div><h3>Skill Games</h3><p>Free kicks & practice arena.</p></button>
       </div>
       <div class="row" style="margin-top:12px;color:var(--muted);font-size:13px;justify-content:space-between">
-        <span>96 clubs from five leagues • 48 nations • sound-alike names</span><span>Career and Ultimate Team are coming soon</span></div>`);
+        <span>96 clubs from five leagues • 48 nations • sound-alike names</span><span>Esc pauses • C changes camera</span></div>`);
     s.querySelector('#tKick').onclick = () => { GF.TNT.event('mode_selected', { mode: 'kickoff' }); UI.kickoff(); };
     s.querySelector('#tTour').onclick = () => { GF.TNT.event('mode_selected', { mode: 'tournament' }); GF.Tour.menu(); };
     s.querySelector('#tWC').onclick = () => { GF.TNT.event('mode_selected', { mode: 'worldcup' }); GF.WC.menu(); };
+    s.querySelector('#tDream').onclick = () => { GF.TNT.event('mode_selected', { mode: 'dream_squad' }); GF.DS.menu(); };
+    s.querySelector('#tCareer').onclick = () => { GF.TNT.event('mode_selected', { mode: 'career' }); GF.Career.menu(); };
     s.querySelector('#tSkill').onclick = () => { GF.TNT.event('mode_selected', { mode: 'skill_games' }); UI.skill(); };
     s.querySelector('#hSet').onclick = () => UI.settingsScreen(UI.hub);
     s.querySelector('#hFb').onclick = () => { if (window.TNTBridge) window.TNTBridge.feedback(); };
@@ -317,6 +321,7 @@
       ${r('Shoot (hold for power)', '<kbd>K</kbd>', 'B', 'SHOOT')}
       ${r('Finesse shot', '<kbd>E</kbd> + <kbd>K</kbd>', 'RB + B', '')}
       ${r('Chip shot', '<kbd>R</kbd> + <kbd>K</kbd>', 'LT + B', '')}
+      ${r('Timed finish', 'Press <kbd>K</kbd> again just as the shot is struck', 'Press B again', '')}
       ${r('Skill move', '<kbd>F</kbd> + direction', 'Flick right stick', 'SKILL')}
       ${r('First-time pass / shot / header', 'Press before the ball arrives', 'Same', 'Same')}
       <tr><th colspan="4">Defending</th></tr>
@@ -326,6 +331,7 @@
       ${r('Teammate press (hold)', '<kbd>I</kbd>', 'Y', 'THRU')}
       ${r('Switch player', '<kbd>Q</kbd>', 'LB', 'SWITCH')}
       <tr><th colspan="4">Other</th></tr>
+      ${r('Team mentality', '<kbd>1</kbd> (ultra defensive) to <kbd>5</kbd> (ultra attacking)', 'L3 / R3', '')}
       ${r('Change camera', '<kbd>C</kbd>', 'Back / View', '')}
       ${r('Pause', '<kbd>Esc</kbd> / <kbd>P</kbd>', 'Start', '❚❚ button')}
       ${r('Goal celebrations', '<kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>I</kbd> after scoring', 'A B X Y', 'Buttons')}

@@ -121,6 +121,7 @@ A game can also live right here instead of at its own Vercel link. Put its files
 work this way: each is a single file, `g/<slug>/play.html`, next to its copy of `tnt-bridge.js`.
 Golazo FC lives here too, as a folder: `g/golazo-fc/play.html` with its `css/` and `js/` folders. Its squads
 (96 clubs from five leagues and 48 nations, all with sound-alike player names) are in `g/golazo-fc/js/teams.js`.
+Dream Squad lives in `js/dream.js` and Career Mode in `js/career.js`; both save to the browser.
 
 ## Trying it on your own computer
 

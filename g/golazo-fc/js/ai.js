@@ -34,6 +34,7 @@
         if (slot.r === 'CB' && bu < -0.4) v = M.clamp(v, -0.3, 0.3);
       }
     }
+    u += ((t.mentality == null ? 2 : t.mentality) - 2) * 0.055;
     if (attacking && t.offLine !== undefined) u = Math.min(u, t.offLine - 0.012);
     u = M.clamp(u, -0.93, 0.95); v = M.clamp(v, -0.95, 0.95);
     return { x: E.xOf(t, u), z: E.zOf(t, v) };
@@ -65,6 +66,14 @@
 
   function teamThink(m, t, dt) {
     const b = m.ball, o = m.teams[1 - t.ti];
+    // CPU managers change mentality late in games
+    if (!t.human && m.period >= 2 && Math.floor(m.time) !== Math.floor(m.time - dt)) {
+      const diff = t.score - o.score, min = m.clock / 60;
+      let want = 2;
+      if (diff < 0 && min > 70) want = min > 84 || diff < -1 ? 4 : 3;
+      else if (diff > 0 && min > 78) want = diff > 1 ? 2 : 1;
+      t.mentality = want;
+    }
     const owner = b.owner || b.held;
     t.inPoss = owner ? owner.team === t.ti : (b.pass ? b.pass.team === t.ti : m.possTeam === t.ti);
     const us = E.active(o).map((p) => E.uOf(t, p.x)).sort((a, c) => c - a);
@@ -148,7 +157,8 @@
     } else if (owner.team !== t.ti) {
       const og = E.ownGoalX(m, t.ti);
       const d = diffFor(m, t);
-      if (p === t.p1 || (p === t.p2 && t.teamPress)) {
+      const nearOwnGoal = Math.hypot(owner.x - og, owner.z) < 26;
+      if (p === t.p1 || (p === t.p2 && (t.teamPress || nearOwnGoal))) {
         const gx = og - owner.x, gz = -owner.z, gl = Math.hypot(gx, gz) || 1;
         target = { x: owner.x + (gx / gl) * 1.0 + owner.vx * 0.25, z: owner.z + (gz / gl) * 1.0 + owner.vz * 0.25 };
         const dist = E.dist(p, owner);
@@ -296,7 +306,7 @@
       const ang = Math.abs(Math.atan2(GW - p.z, Math.abs(gx - p.x)) - Math.atan2(-GW - p.z, Math.abs(gx - p.x)));
       let blockers = 0;
       for (const o of m.players) { if (o.team === p.team || o.off || o.gk) continue; const r = M.segDist(o.x, o.z, p.x, p.z, gx, 0); if (r.d < 1.1 && r.t > 0.05) blockers++; }
-      const v = xg * 7 + (dg < 14 ? 0.3 : 0) - blockers * 0.8 + (p.a.sho - 75) * 0.02 - (dg > 24 ? 0.9 : 0) - (xg < 0.07 ? 1.6 : 0) - press * 0.4 - (ang < 0.4 ? 1.0 : 0) + (dg < 18 && ang > 0.4 ? 0.9 : 0);
+      const v = xg * 7 + (dg < 14 ? 0.3 : 0) - blockers * 1.2 + (p.a.sho - 75) * 0.02 - (dg > 22 ? 1.2 : 0) - (xg < 0.08 ? 1.8 : 0) - press * 0.6 - (ang < 0.4 ? 1.0 : 0) + (dg < 18 && ang > 0.4 ? 0.6 : 0) - 0.3;
       opts.push({ kind: 'shoot', v: v + noise() });
     }
     // --- passes

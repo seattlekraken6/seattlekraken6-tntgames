@@ -34,7 +34,7 @@
     m.diffIdx = cfg.difficulty;
     m.diff = E.DIFF[cfg.difficulty];
     if (m.training) setupTraining(m);
-    else { startSetPiece(m, 'kickoff', m.kickoffTeam, { x: 0, z: 0 }); m.state = 'intro'; m.stateT = 0; }
+    else { startSetPiece(m, 'kickoff', m.kickoffTeam, { x: 0, z: 0 }); m.state = 'intro'; m.stateT = 0; if (!cfg.demo && (cfg.mode || 'match') === 'match') { m.introLen = 7; m.teamSheet = true; } }
     return m;
   };
 
@@ -45,7 +45,7 @@
     const t = {
       ti, team: side.team, name: side.team.name, short: side.team.short, human: side.human, dir: ti === 0 ? 1 : -1,
       formation: lu.formation, slots: D.formations[lu.formation], tactics: lu.tactics || { style: 1, width: 0.5, depth: 0.5 },
-      takers: lu.takers || {}, bench: lu.bench.slice(), subsLeft: 5, score: 0, players: [], ctrl: null, charge: null, buffered: null,
+      takers: lu.takers || {}, bench: lu.bench.slice(), subsLeft: 5, score: 0, players: [], ctrl: null, charge: null, buffered: null, mentality: 2, windup: null,
       stats: { poss: 0, shots: 0, onT: 0, xg: 0, passes: 0, passOk: 0, fouls: 0, yellow: 0, red: 0, corners: 0, offsides: 0, saves: 0, tackles: 0 },
       kit: { out: S.prepareKit(kitSrc, false), gk: S.prepareKit(side.team.gk, true) }, thinkT: 0, pens: [],
     };
@@ -62,7 +62,7 @@
       id: m.players.length, team: t.ti, data, a: data.attrs, slot, slotRole: t.slots[slot].r, role: D.roleOf(t.slots[slot].r), gk: isGK, gloves: isGK,
       x: 0, z: 0, vx: 0, vz: 0, y: 0, face: t.dir > 0 ? Math.PI / 2 : -Math.PI / 2, speed: 0, phase: Math.random() * 6, anim: null,
       stamina: 100, fatigue: 0, cool: 0, stun: 0, down: 0, slide: null, skill: null, want: { x: 0, z: 0, spd: 0 }, tx: 0, tz: 0,
-      skin: S.skinCols[data.skin], hair: S.hairCols[data.hair], num: data.num, height: data.height, yellow: 0, off: false, injured: false,
+      skin: S.skinCols[data.skin], hair: S.hairCols[data.hair], num: data.num, height: data.height, look: { hs: data.hs || 0, beard: !!data.beard, sleeve: !!data.sleeve, name: (data.short || data.name || '').split(' ').pop() }, yellow: 0, off: false, injured: false,
       dive: null, gkHold: 0, holdT: 0, decideT: 0, plan: null, run: null, lastAct: 0,
       st: { goals: 0, assists: 0, shots: 0, onT: 0, passes: 0, passOk: 0, tackles: 0, tackleWon: 0, saves: 0, fouls: 0, inter: 0, conceded: 0, mins: 0 },
     };
@@ -324,8 +324,8 @@
     let tz;
     if (aim === null || aim === undefined || Math.abs(aim) < 0.2) {
       const kz = gk ? gk.z : 0;
-      tz = kz > b.z * 0.1 ? -2.4 : 2.4;
-      if (Math.abs(b.z) > 8) tz = -Math.sign(b.z) * 2.4; // across goal from wide
+      tz = kz > b.z * 0.1 ? -2.75 : 2.75;
+      if (Math.abs(b.z) > 8) tz = -Math.sign(b.z) * 2.75; // across goal from wide
     } else tz = M.clamp(aim, -1, 1) * 3.0 * t.dir * -1;
     let ty = 0.35 + power * power * 1.6;
     let hs = 15 + power * 17 * (0.75 + p.a.sho * 0.003);
@@ -334,7 +334,9 @@
     if (mods.chip) { hs = 9 + power * 6 + dist * 0.12; ty = 2.0; }
     // accuracy
     const acc = 1 - p.a.sho / 100;
-    let sig = 0.55 + acc * 3.4 + dist * 0.055;
+    let sig = 1.0 + acc * 4.2 + dist * 0.068;
+    if (t.human) sig *= 0.86;
+    if (mods.timed > 0) sig *= 0.55; else if (mods.timed < 0) sig *= 1.5;
     if (power > 0.8) sig += (power - 0.8) * 4;
     if (power < 0.25) sig *= 0.7;
     sig *= 1 + E.pressure(m, p) * 1.2;
@@ -353,7 +355,7 @@
     const xg = E.xg(m, p, b.x, b.z, b.y > 1.2);
     face(p, gx, tz);
     const onTarget = Math.abs(tz) < GW - 0.1 && ty < GH - 0.05;
-    kickBall(m, p, v.vx, v.vy, v.vz, v.spin, 'shot', { shot: true, xg, onTarget });
+    kickBall(m, p, v.vx, v.vy, v.vz, v.spin, 'shot', { shot: true, xg, onTarget, noAnim: !!mods.noAnim });
     m.lastShotTarget = { z: tz, y: ty };
     return true;
   };
@@ -363,9 +365,9 @@
     if (toGoal) {
       const gx = E.oppGoalX(m, p.team);
       const gk = E.gkOf(E.opp(m, p.team));
-      let tz = (gk && gk.z > 0 ? -2.5 : 2.5) + M.gauss() * (0.6 + (1 - p.a.sho / 100) * 2.2);
-      let ty = 0.4 + Math.abs(M.gauss()) * 0.9;
-      const v = solveThrough({ x: b.x, y: b.y, z: b.z }, gx, ty, tz, 13 + p.a.phy * 0.05, 0);
+      let tz = (gk && gk.z > 0 ? -2.4 : 2.4) + M.gauss() * (1.05 + (1 - p.a.sho / 100) * 2.8);
+      let ty = 0.3 + Math.abs(M.gauss()) * 1.35;
+      const v = solveThrough({ x: b.x, y: b.y, z: b.z }, gx, ty, tz, 11 + p.a.phy * 0.05, 0);
       const xg = E.xg(m, p, b.x, b.z, true);
       kickBall(m, p, v.vx, v.vy, v.vz, 0, 'shot', { shot: true, xg, noAnim: true, onTarget: Math.abs(tz) < GW && ty < GH });
     } else {
@@ -441,6 +443,7 @@
       const d = Math.hypot(b.x - o.x, b.z - o.z);
       if (d > 0.85) continue;
       let rate = 0.9 + (o.a.def - car.a.dri) * 0.035 + (car.skill ? -0.8 : 0) + (car.speed > 6.5 ? 0.3 : 0);
+      if (Math.hypot(car.x - ownGoalX(m, o.team), car.z) < 24) rate += 0.9; // desperate defending near goal
       if (!t.human && vsHuman) rate *= m.diff.tackle;
       if (Math.random() < Math.max(0.1, rate) * dt) {
         o.cool = 0.4;
@@ -465,7 +468,8 @@
     for (const p of m.players) {
       if (p.off || p.cool > 0 || p.down > 0 || p.stun > 0 || (p.dive && !p.dive.done)) continue;
       if (p.gk) continue; // keepers handled separately
-      const d = Math.hypot(b.x - p.x, b.z - p.z);
+      // fast balls are checked along their path this step so they cannot pass through players
+      const d = bs > 12 && b.px !== undefined ? M.segDist(p.x, p.z, b.px, b.pz, b.x, b.z).d : Math.hypot(b.x - p.x, b.z - p.z);
       const jumpH = 2.25 + (p.jumpT > 0 ? 0.4 : 0) + p.a.phy * 0.002;
       const isRecv = b.pass && b.pass.to === p;
       const reach = (b.y < 0.9 ? 0.85 : 0.65) + (isRecv ? 0.2 : 0) + (p.slide ? 0.4 : 0);
@@ -487,7 +491,7 @@
       const og = ownGoalX(m, p.team);
       const nearOppGoal = Math.abs(E.oppGoalX(m, p.team) - p.x) < 20 && Math.abs(p.z) < 14;
       const want = t.human && t.ctrl === p ? !!(t.buffered && ['shoot', 'lob', 'through', 'pass'].includes(t.buffered.btn)) : true;
-      if (nearOppGoal && (t.human && t.ctrl === p ? t.buffered && t.buffered.btn === 'shoot' : Math.random() < 0.85)) { t.buffered = null; E.header(m, p, true); }
+      if (nearOppGoal && (t.human && t.ctrl === p ? t.buffered && t.buffered.btn === 'shoot' : Math.random() < 0.6)) { t.buffered = null; E.header(m, p, true); }
       else if (want) E.header(m, p, false);
       else E.header(m, p, false);
       return;
@@ -503,7 +507,8 @@
           if (bf.power !== null) { t.buffered = null; E.doAction(m, p, bf.btn, bf.power, bf.dir, bf.mods); }
         }
       }
-    } else if (bd < 0.55) {
+    } else if (bd < (b.shot && b.shot.team !== p.team ? 0.72 : 0.55) && !(b.shot && b.shot.team !== p.team && b.shot.blockTried === p.id && Math.random() < 1)) {
+      if (b.shot && b.shot.team !== p.team) { b.shot.blockTried = p.id; if (Math.random() > 0.55 + p.a.def * 0.003) return; }
       // deflection / block
       const sp = Math.hypot(b.vx, b.vy, b.vz) * (0.25 + Math.random() * 0.3);
       const ang = Math.random() * Math.PI * 2;
@@ -562,6 +567,12 @@
   }
   E.pickTarget = pickTarget;
 
+  E.MENT = ['Ultra defensive', 'Defensive', 'Balanced', 'Attacking', 'Ultra attacking'];
+  E.setMentality = function (m, t, v) {
+    if (t.mentality === v) return;
+    t.mentality = v;
+    if (t.human) toast(m, 'Mentality: ' + E.MENT[v], 'info', 1.4);
+  };
   E.doAction = function (m, p, btn, power, dir, mods) {
     if (m.ball.owner !== p && m.ball.held !== p) return false;
     const t = m.teams[p.team];
@@ -1036,10 +1047,13 @@
               m.possTeam = gk.team; toast(m, 'SAVE!', 'info', 1.2);
               if (t.human) setControl(m, t, gk);
             } else {
-              // parry
+              // parry — or tip it behind for a corner
               const away = t.dir;
               const side = Math.sign(b.z - 0.0001 * Math.random()) || 1;
-              b.vx = away * (1.5 + Math.random() * 4); b.vz = side * (6 + Math.random() * 6); b.vy = 2.5 + Math.random() * 4;
+              if (Math.random() < 0.42 && (b.y > 1.3 || Math.abs(b.z) > 1.4)) {
+                if (b.y > 1.3) { b.vx = -away * (3 + Math.random() * 2); b.vy = 6.5 + Math.random(); b.vz = side * (1 + Math.random() * 2); }
+                else { b.vx = -away * (2 + Math.random()); b.vy = 1 + Math.random() * 2; b.vz = side * (11 + Math.random() * 3); }
+              } else { b.vx = away * (1.5 + Math.random() * 4); b.vz = side * (6 + Math.random() * 6); b.vy = 2.5 + Math.random() * 4; }
               b.lastTouch = gk; b.pass = null; b.offside = null;
               toast(m, 'GREAT SAVE!', 'info', 1.4);
             }
@@ -1075,7 +1089,7 @@
             const reach = 1.8 + (5.2 + rating * 0.024) * avail;
             const can = Math.abs(dz) <= reach && atKeeper.y < 2.65;
             const close = Math.hypot(b.x - og, b.z);
-            let p = can ? 0.86 + (rating - 75) * 0.02 - Math.max(0, bs - 24) * 0.02 - (Math.abs(atKeeper.z) > 2.8 ? 0.16 : 0) - (atKeeper.y > 1.95 ? 0.06 : 0) + (Math.abs(dz) < 1.2 ? 0.2 : 0) : 0.04;
+            let p = can ? 0.91 + (rating - 75) * 0.02 - Math.max(0, bs - 24) * 0.02 - (Math.abs(atKeeper.z) > 2.8 ? 0.16 : 0) - (atKeeper.y > 1.95 ? 0.06 : 0) + (Math.abs(dz) < 1.2 ? 0.2 : 0) : 0.04;
             if (close > 22) p += 0.18; else if (close < 8) p -= 0.1;
             p = M.clamp(p, 0.02, 0.97);
             const willSave = onTarget ? Math.random() < p : Math.random() < 0.15;
@@ -1319,7 +1333,7 @@
     switch (m.state) {
       case 'intro':
         updateCamera(m, dt);
-        if (m.stateT > 2.5 || (m.stateT > 0.6 && (IN.pressed('confirm') || IN.pressed('pass')))) { m.state = 'setpiece'; m.stateT = 0; A.whistle('long'); if (m.sp) m.sp.t = 0; }
+        if (m.stateT > (m.introLen || 2.5) || (m.stateT > 0.6 && (IN.pressed('confirm') || IN.pressed('pass')))) { m.state = 'setpiece'; m.stateT = 0; A.whistle('long'); if (m.sp) m.sp.t = 0; }
         return;
       case 'halftime': case 'fulltime': case 'break':
         updateCamera(m, dt);
@@ -1335,6 +1349,13 @@
         return;
     }
     // play / setpiece
+    // on-the-fly mentality (keys 1-5, or L3 / R3 on a controller)
+    m.teams.forEach((t) => {
+      if (!t.human) return;
+      for (let i = 1; i <= 5; i++) if (IN.pressed('m' + i)) E.setMentality(m, t, i - 1);
+      if (IN.pressed('mentUp')) E.setMentality(m, t, Math.min(4, t.mentality + 1));
+      if (IN.pressed('mentDown')) E.setMentality(m, t, Math.max(0, t.mentality - 1));
+    });
     if (m.state === 'setpiece') setPieceUpdate(m, dt);
     m.pred = E.predict(m.ball, 2.5, 1 / 30);
     if (m.state === 'play') {
@@ -1384,6 +1405,24 @@
     if (!p || p.off) { E.switchPlayer(m, t); p = t.ctrl; if (!p) return; }
     const hasBall = b.owner === p || b.held === p;
     const oppHas = (b.owner && b.owner.team !== t.ti) || (b.held && b.held.team !== t.ti);
+    // shot wind-up: press shoot again just before contact for a timed finish
+    if (t.windup) {
+      const w = t.windup;
+      w.t += dt;
+      if (b.owner !== w.p) t.windup = null;
+      else {
+        if (IN.pressed('shoot') && w.press == null) w.press = w.t;
+        if (w.t >= w.dur) {
+          t.windup = null;
+          let timed = 0;
+          if (w.press != null) timed = w.dur - w.press <= 0.09 ? 1 : -1;
+          t.timedFx = timed ? { kind: timed > 0 ? 'green' : 'red', t: m.time } : null;
+          E.doAction(m, w.p, 'shoot', M.clamp(w.power + (timed > 0 ? 0.04 : 0), 0.12, 1), w.d, Object.assign({}, w.mods, { timed, noAnim: true }));
+        }
+        p.want = { x: 0, z: 0, spd: Math.min(p.speed, 4) };
+        return;
+      }
+    }
     // switching
     if (IN.pressed('switch') && !hasBall) { E.switchPlayer(m, t); p = t.ctrl; }
     // auto switch when ball far and opponent has it
@@ -1417,7 +1456,7 @@
       if (IN.pressed('skill') || IN.skillDir) doSkill(m, p, IN.skillDir ? E.inputDirFrom(m, IN.skillDir) : d);
       // charge & release actions
       ['shoot', 'pass', 'lob', 'through'].forEach((btn) => {
-        if (IN.pressed(btn)) t.charge = { btn, t: 0 };
+        if (IN.pressed(btn) && !t.windup) t.charge = { btn, t: 0 };
       });
       if (t.charge) {
         if (IN.down(t.charge.btn)) t.charge.t += dt;
@@ -1425,7 +1464,10 @@
         if (IN.released(t.charge.btn) || t.charge.t > max + 0.25) {
           const power = M.clamp(t.charge.t / (t.charge.btn === 'pass' ? 0.9 : 1.0), t.charge.btn === 'shoot' ? 0.12 : 0.15, 1);
           const btn = t.charge.btn; t.charge = null;
-          E.doAction(m, p, btn, power, d, mods);
+          if (btn === 'shoot' && !p.gk) {
+            t.windup = { p, power, d, mods, t: 0, dur: 0.16, press: null };
+            setAnim(p, 'kick', 0.46);
+          } else E.doAction(m, p, btn, power, d, mods);
         }
       }
       if (p.skill) want = { x: p.skill.dx, z: p.skill.dz, spd: p.skill.spd };
@@ -1587,6 +1629,7 @@
       b.rollX += (b.vz * dt) / BR; b.rollZ -= (b.vx * dt) / BR;
       return;
     }
+    b.px = b.x; b.pz = b.z;
     stepBall(b, dt);
     b.rollX += (b.vz * dt) / BR; b.rollZ -= (b.vx * dt) / BR;
     // wall collision on free kicks
@@ -1652,7 +1695,7 @@
       ball: { x: L(f.b[0], g.b[0], k), y: L(f.b[1], g.b[1], k), z: L(f.b[2], g.b[2], k), rollX: f.b[3], rollZ: f.b[4] },
       players: f.p.map((fp, j) => {
         const gp = g.p[j] || fp; const src = m.players[fp[0]];
-        return { team: src.team, gk: src.gk, off: fp[8], skin: src.skin, hair: src.hair, num: src.num, height: src.height, gloves: src.gloves,
+        return { id: src.id, team: src.team, gk: src.gk, off: fp[8], skin: src.skin, hair: src.hair, num: src.num, height: src.height, gloves: src.gloves, look: src.look,
           x: L(fp[1], gp[1], k), z: L(fp[2], gp[2], k), y: fp[3], face: fp[4] + M.angleDiff(fp[4], gp[4]) * k, speed: fp[5], phase: L(fp[6], gp[6], k), anim: fp[7] };
       }),
     };
@@ -1738,7 +1781,7 @@
       const ko = (m.period === 2 || m.period === 4) ? 1 - m.firstKickoff : m.firstKickoff;
       m.players.forEach((p) => { p.stamina = Math.min(100 - p.fatigue, p.stamina + (m.period === 2 ? 25 : 10)); });
       startSetPiece(m, 'kickoff', ko, { x: 0, z: 0 });
-      m.state = 'intro'; m.stateT = 1.5;
+      m.state = 'intro'; m.stateT = 1.5; m.introLen = 0; m.teamSheet = false;
       return;
     }
     if (m.state === 'break' && m.nextIsPens) { m.nextIsPens = false; startPens(m); }
@@ -1854,7 +1897,7 @@
     let fx = b.x, fz = b.z;
     if (ctrl && ctrl.ctrl) { fx = M.lerp(fx, ctrl.ctrl.x, 0.15); fz = M.lerp(fz, ctrl.ctrl.z, 0.15); }
     fx = M.clamp(fx, -PL + 6, PL - 6);
-    if (m.state === 'intro' && m.stateT < 2) {
+    if (m.state === 'intro' && m.stateT < (m.introLen ? m.introLen - 0.6 : 2)) {
       const a = m.stateT * 0.25;
       w = { x: Math.sin(a) * 70, y: 28, z: 70 * Math.cos(a * 0.5), tx: 0, ty: 0, tz: 0, fov: 40 };
       camLerp(c, w, dt, 1.2);
@@ -1889,7 +1932,7 @@
       return;
     }
     if (mode === 'tele') w = { x: fx * 0.86, y: 42, z: 88 + fz * 0.25, tx: fx, ty: 0, tz: fz * 0.75, fov: 25 };
-    else w = { x: fx * 0.9, y: 17, z: 41 + fz * 0.3, tx: fx, ty: 0, tz: fz * 0.85 - 1.5, fov: 37 };
+    else w = { x: fx * 0.9, y: 17, z: 41 + fz * 0.3, tx: fx, ty: 0, tz: fz * 0.85 - 1.5, fov: 33 };
     if (m.state === 'setpiece' && sp && sp.type === 'corner') { w.tx = M.lerp(fx, E.oppGoalX(m, sp.team) * 0.85, 0.5); w.x = w.tx * 0.9; w.tz = sp.z * 0.4; }
     camLerp(c, w, dt, 2.6);
   }
