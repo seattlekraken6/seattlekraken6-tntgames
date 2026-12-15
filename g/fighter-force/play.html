@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Fighter Force: free 3D air combat game. Fly the F-16, F-15, A-10, F-35 and F-22, plus campaigns in the AH-64D, B-1B and B-52H.">
+<meta name="description" content="Fighter Force: free 3D air combat game. Fly the F-16, F-15, F-15E, F-14, F/A-18, F-4, F-5, AV-8B, A-10, F-35 and F-22, plus campaigns in the AH-64D, B-1B and B-52H.">
 <title>Fighter Force</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -407,7 +407,19 @@ const JETS={
   wraith:{name:'F-35A',role:'Stealth fighter',price:6000,cruise:245,max:365,min:115,pitch:1.5,roll:3.4,yaw:.6,hp:95,msl:22,ammo:1400,cm:18,bombs:10,gunDmg:6,stealth:1.8,
     blurb:'Enemy radars and missiles take almost twice as long to lock on to it.',bars:{Speed:8,Agility:8,Armor:5,Weapons:5,Stealth:10}},
   valkyrie:{name:'F-22A',role:'Top-tier fighter',price:12000,cruise:258,max:395,min:115,pitch:1.68,roll:3.8,yaw:.65,hp:130,msl:30,ammo:1800,cm:24,bombs:14,gunDmg:7,stealth:1.3,
-    blurb:'The best jet in the wing: stealthy, fastest, most agile and heavily armed.',bars:{Speed:10,Agility:10,Armor:7,Weapons:8,Stealth:6}}
+    blurb:'The best jet in the wing: stealthy, fastest, most agile and heavily armed.',bars:{Speed:10,Agility:10,Armor:7,Weapons:8,Stealth:6}},
+  tiger:{name:'F-5E',role:'Light fighter',price:1000,cruise:215,max:320,min:100,pitch:1.65,roll:3.9,yaw:.65,hp:70,msl:12,ammo:1100,cm:14,bombs:6,gunDmg:5,stealth:1.2,
+    blurb:'Tiny and nimble. Hard to hit and deadly in a turning fight, but it carries very little.',bars:{Speed:5,Agility:9,Armor:3,Weapons:3,Stealth:4}},
+  phantom:{name:'F-4E',role:'Veteran',price:1500,cruise:235,max:360,min:125,pitch:1.2,roll:2.6,yaw:.5,hp:120,msl:20,ammo:1200,cm:16,bombs:14,gunDmg:6,stealth:.85,
+    blurb:'A classic. Fast and rugged, but it turns like a truck and shows up on every radar.',bars:{Speed:8,Agility:3,Armor:7,Weapons:6,Stealth:1}},
+  hornet:{name:'F/A-18E',role:'Carrier multirole',price:3500,cruise:235,max:350,min:105,pitch:1.45,roll:3.1,yaw:.6,hp:115,msl:26,ammo:1500,cm:22,bombs:14,gunDmg:6,stealth:1.05,
+    blurb:'A tough twin-engine carrier jet that keeps its nose pointing at low speed. Plenty of hardpoints.',bars:{Speed:6,Agility:7,Armor:7,Weapons:8,Stealth:3}},
+  harrier:{name:'AV-8B',role:'Jump jet',price:4000,cruise:195,max:290,min:60,pitch:1.3,roll:2.8,yaw:.7,hp:105,msl:16,ammo:1300,cm:22,bombs:16,gunDmg:7,stealth:1,
+    blurb:'Vectored thrust lets it fly slower than any other jet without stalling. Made for close air support.',bars:{Speed:3,Agility:6,Armor:6,Weapons:7,Stealth:3}},
+  tomcat:{name:'F-14D',role:'Fleet interceptor',price:5000,cruise:255,max:390,min:115,pitch:1.4,roll:2.9,yaw:.55,hp:120,msl:28,ammo:1300,cm:20,bombs:6,gunDmg:6,stealth:.95,
+    blurb:'Swing-wing interceptor. Very fast in a straight line with a huge missile load, but heavy in a turn.',bars:{Speed:9,Agility:6,Armor:7,Weapons:7,Stealth:2}},
+  strike:{name:'F-15E',role:'Strike fighter',price:7500,cruise:245,max:370,min:120,pitch:1.45,roll:3.2,yaw:.58,hp:125,msl:24,ammo:1300,cm:22,bombs:22,gunDmg:6,stealth:1,
+    blurb:'Two-seat heavy hitter. The biggest bomb load of any fighter, and fast enough to get home.',bars:{Speed:8,Agility:6,Armor:8,Weapons:10,Stealth:2}}
 };
 /* Aircraft flown in their own campaigns: the AH-64D, the B-1B and the B-52H. */
 const PILOTS={
@@ -928,6 +940,18 @@ const JSPEC={
     wing:[[1.2,-2.4],[7.3,3.1],[7.3,4.3],[1.2,5.2]],fin:[[3.6,0],[5.9,2.9],[7,2.9],[7.3,0]],stab:[[.8,5.1],[3.9,6.7],[3.9,7.7],[.8,7.7]]},
   valkyrie:{type:'F-22A',body:0x7c868f,dark:0x434b53,accent:0x5e6770,len:17,fw:1.32,facet:true,finX:1.6,cant:.5,intake:[1,1.3,5.6],noz:[[-.85,0],[.85,0]],
     wing:[[1.5,-3.4],[9,3.6],[9,4.5],[1.5,5.6]],fin:[[3.9,0],[6.4,3.4],[7.7,3.4],[7.9,0]],stab:[[.9,5.8],[4.8,7.7],[4.8,8.7],[.9,8.7]]},
+  tiger:{type:'F-5E',body:0xb9ad94,dark:0x6c6452,accent:0x8f4d32,len:12,fw:.82,intake:[.7,.9,3.6],intakeY:-.2,noz:[[-.45,0],[.45,0]],
+    wing:[[.8,-.6],[4.6,2],[4.6,2.6],[.8,3.6]],lerx:[[.45,-4.6],[1,-1.4],[1,.8],[.45,.8]],fin:[[2.2,0],[4.6,3.2],[5.6,3.2],[6,0]],stab:[[.6,4.3],[2.8,5.4],[2.8,6],[.6,6]]},
+  phantom:{type:'F-4E',body:0x6f7a5c,dark:0x3f4634,accent:0x8a7650,len:17,fw:1.15,intake:[1,1.3,5],intakeY:-.2,gun:true,noz:[[-.7,-.2],[.7,-.2]],
+    wing:[[1.3,-1],[8,3.6],[8,5],[1.3,5.6]],fin:[[3.4,0],[6.8,4],[8,4],[8.8,0]],stab:[[.8,6.2],[4.3,8.4],[4.3,9.2],[.8,9.2]]},
+  hornet:{type:'F/A-18E',body:0x8e989f,dark:0x50585e,accent:0x6a737a,len:16,fw:1.2,intake:[1,1.1,4.4],intakeY:-.7,finX:1.5,cant:.35,noz:[[-.8,0],[.8,0]],
+    wing:[[1.4,-1.2],[7,2.4],[7,3.6],[1.4,4.6]],lerx:[[.6,-6.4],[1.6,-1.8],[1.6,1],[.6,1]],fin:[[2.6,0],[5,3.6],[6.3,3.6],[6.6,0]],stab:[[.9,5],[4.2,6.4],[4.2,7.4],[.9,7.6]]},
+  harrier:{type:'AV-8B',body:0x6b7378,dark:0x3e4549,accent:0x545c61,len:14,fw:1.1,wingY:.6,intake:[1.1,1.4,4],intakeY:.1,noz:[[-1.45,-.45],[1.45,-.45]],nozZ:1.6,
+    wing:[[1.2,-1],[5.8,2.6],[5.8,3.6],[1.2,4.4]],fin:[[2.8,0],[5.2,3.2],[6.3,3.2],[6.8,0]],stab:[[.7,4.6],[3,5.8],[3,6.4],[.7,6.6]]},
+  tomcat:{type:'F-14D',body:0x9aa4ac,dark:0x58626a,accent:0x2e3d5c,len:18,fw:1.4,intake:[1.3,1.6,6.5],intakeY:-.2,finX:1.9,cant:.05,noz:[[-1.3,0],[1.3,0]],
+    wing:[[2,-1.5],[9.6,5.2],[9.6,6.2],[2,4.4]],lerx:[[1,-4.5],[2.4,-1.5],[2.4,1],[1,1]],fin:[[4.2,0],[6.8,3.8],[8,3.8],[8.4,0]],stab:[[1.3,5.8],[5.4,8.2],[5.4,9],[1.3,9]]},
+  strike:{type:'F-15E',body:0x4f565c,dark:0x2c3135,accent:0x3c4348,len:16,fw:1.34,intake:[1.15,1.5,6.2],finX:1.55,cant:.03,noz:[[-.8,0],[.8,0]],pods:null,
+    wing:[[1.4,-3],[9.9,3.9],[9.9,5.3],[1.4,6]],fin:[[3.8,0],[6.6,3.9],[7.9,3.9],[8,0]],stab:[[1,5.6],[5.4,7.6],[5.4,8.6],[1,8.6]]},
   /* enemy air force */
   fighter:{type:'MiG-29',body:0x6b4a43,dark:0x382523,accent:0xa63026,len:15,fw:1.22,team:'red',intake:[1,1.1,4.4],intakeY:-.75,finX:1.7,cant:.12,noz:[[-.95,0],[.95,0]],
     wing:[[1.3,-1.8],[8.1,3.4],[8.1,4.4],[1.3,5.2]],lerx:[[.6,-6.6],[1.8,-1.8],[1.8,1],[.6,1]],fin:[[3.6,0],[6.2,3.6],[7.3,3.6],[7.6,0]],stab:[[.9,5.2],[4.6,7],[4.6,7.8],[.9,7.9]]},
@@ -3117,7 +3141,7 @@ function renderHangar(){
   $$('#h-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===hangarTab));
   const box=$('#h-body');box.innerHTML='';
   if(hangarTab==='jets'){
-    for(const k in JETS){
+    for(const k of Object.keys(JETS).sort((a,b)=>JETS[a].price-JETS[b].price)){
       const J=JETS[k],own=!!progress.owned[k],sel=k===progress.jet,ck=confirmKey==='jet:'+k;
       const b=document.createElement('button');b.className='jet plate'+(sel?' sel':'');
       const tag=sel?'Selected':own?J.role:ck?`Buy for ${fmt(J.price)} cr?`:`${fmt(J.price)} cr`;
