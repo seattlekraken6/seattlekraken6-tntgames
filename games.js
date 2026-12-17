@@ -130,7 +130,7 @@ window.TNT_GAMES = [
     tags: ["football", "american football", "quarterback", "franchise"],
     tagline: "3D football, city against city",
     description:
-      "A 3D football game where every team plays for its city. Line up under center, find your receiver and lead your team down the field, then make trades and build a roster that can win it all. Start a franchise with any of 32 teams, or begin as a high school senior and play your way to the pros.",
+      "A 3D football game where every team plays for its city. Line up under center, find your receiver and lead your team down the field, then make trades and build a roster that can win it all. Start a franchise with any of 32 teams, or begin as a high school senior and play your way to the pros. Every play card shows its routes, blocks and coverage zones, every division game is a rivalry game, and you can watch from five camera angles.",
     url: "https://city-remix-bowl.vercel.app/",
     devices: "Keyboard and mouse, or a phone or tablet",
     controls: [
@@ -141,7 +141,8 @@ window.TNT_GAMES = [
       ["Pitch the ball", "L"],
       ["Switch defender", "Q"],
       ["Timeout, hurry-up, spike", "T, H, K"],
-      ["Replay", "R"]
+      ["Replay", "R"],
+      ["Change camera", "V"]
     ],
     guide: [
       ["Pick how to play",
