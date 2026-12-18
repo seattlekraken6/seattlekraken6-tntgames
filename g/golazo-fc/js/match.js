@@ -47,7 +47,7 @@
       formation: lu.formation, slots: D.formations[lu.formation], tactics: lu.tactics || { style: 1, width: 0.5, depth: 0.5 },
       takers: lu.takers || {}, bench: lu.bench.slice(), subsLeft: 5, score: 0, players: [], ctrl: null, charge: null, buffered: null, mentality: 2, windup: null,
       stats: { poss: 0, shots: 0, onT: 0, xg: 0, passes: 0, passOk: 0, fouls: 0, yellow: 0, red: 0, corners: 0, offsides: 0, saves: 0, tackles: 0 },
-      kit: { out: S.prepareKit(kitSrc, false), gk: S.prepareKit(side.team.gk, true) }, thinkT: 0, pens: [],
+      kit: { out: S.prepareKit(Object.assign({ teamKey: side.team.id }, kitSrc), false), gk: S.prepareKit(Object.assign({ teamKey: side.team.id }, side.team.gk), true) }, thinkT: 0, pens: [],
     };
     m.teams[ti] = t;
     lu.xi.forEach((data, i) => {

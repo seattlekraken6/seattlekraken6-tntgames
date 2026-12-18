@@ -306,6 +306,7 @@
   const bootProfile = (t) => [Math.max(0.001, Math.sin(Math.max(0.02, t) * Math.PI) * (t < 0.5 ? 0.85 + 0.3 * t : 1)), t];
 
   S.init = function () {
+    GF.Body.init();
     meshes.box = R.boxMesh();
     meshes.sphere = R.sphereMesh(20, 14);
     meshes.lowSphere = R.sphereMesh(12, 8);
@@ -660,12 +661,13 @@
     if (W.kits && W.kits[0] && W.kits[1]) setCrowd(W.kits);
     const now = performance.now() / 1000;
     R.beginFrame();
+    R.post.begin(!S.low && S.postFX !== false);
     R.clear(0.035, 0.05, 0.09);
     R.setMat(0.05, 0);
     for (const o of staticList) {
       let opts = o.opts;
       if (opts && opts.crowd) { R.setMat(0, 0); R.draw(o.mesh, o.mat, [0.78, 0.78, 0.8], tex.crowd, { uvs: opts.uvs, uv: [0, (W.crowdBounce || 0) * 0.4] }); R.setMat(0.05, 0); continue; }
-      if (opts && opts.pitch) { R.setMat(0.1, 0); R.draw(o.mesh, o.mat, o.color, o.t, null); R.setMat(0.05, 0); continue; }
+      if (opts && opts.pitch) { R.setMat(0.1, 0); R.draw(o.mesh, o.mat, [0.84, 0.88, 0.82], o.t, null); R.setMat(0.05, 0); continue; }
       if (opts && opts.shiny) { R.setMat(0.6, 0.1); R.draw(o.mesh, o.mat, o.color, o.t, null); R.setMat(0.05, 0); continue; }
       R.draw(o.mesh, o.mat, o.color, o.t, opts);
     }
@@ -678,15 +680,9 @@
     for (const p of W.players) if (!p.off) S.drawShadow(p.x, p.z, 0.9, p.ghost ? 0.4 : 0.75);
     if (W.ball) S.drawShadow(W.ball.x, W.ball.z, 0.4 + Math.min(1.5, W.ball.y * 0.12), Math.max(0.25, 1 - W.ball.y * 0.06));
     R.blend(false);
-    R.shadowPass(true);
-    shadowMode = true;
-    for (const p of W.players) {
-      if (p.off || p.ghost || S.low) continue;
-      const kit = W.kits[p.team][p.gk ? 'gk' : 'out'];
-      drawPlayer(p, kit, null, 1, shadowM);
-    }
-    shadowMode = false;
-    R.shadowPass(false);
+    // players: skinned bodies with floodlight shadows, then shirt and shorts numbers
+    const posed = GF.Body.drawPlayers(W, (p) => W.kits[p.team][p.gk ? 'gk' : 'out'], S.low);
+    GF.Body.drawNumbers(posed, nameTexture, meshes.quad);
     // markers
     R.blend(true, false);
     if (W.markers) for (const mk of W.markers) {
@@ -694,12 +690,6 @@
       R.draw(meshes.plane, mt, mk.color, mk.tex === 'glow' ? tex.glow : tex.ring, { unlit: 1 });
     }
     R.blend(false);
-    // players
-    for (const p of W.players) {
-      if (p.off) continue;
-      const kit = W.kits[p.team][p.gk ? 'gk' : 'out'];
-      drawPlayer(p, kit, kit.tex, p.ghost ? 0.5 : 1);
-    }
     R.setMat(0.3, 0.05);
     // ball
     if (W.ball) {
@@ -718,9 +708,11 @@
       R.draw(meshes.quad, m4.trs(m4.create(), x, 46, z, yaw, 0, 0, 18, 16, 1), [1, 1, 0.95, 0.6], tex.glow, { unlit: 1 });
     });
     R.blend(false);
+    R.post.end(0.55);
   };
 
   S.meshes = meshes;
+  S.nameTexture = nameTexture;
   S.tex = tex;
   S.prepareKit = function (kit, isGK) {
     const k = Object.assign({}, kit);
@@ -733,6 +725,8 @@
     k.bootRgb = isGK ? [0.95, 0.4, 0.1] : hexToRgb(['#111111', '#f5f5f5', '#ff5722', '#00bcd4', '#ffeb3b', '#e91e63'][Math.floor(Math.random() * 6)]);
     k.gloveRgb = [0.95, 0.95, 0.3];
     k.tex = S.kitTexture({ shirt: k.shirt, shorts: k.shorts, trim: k.trim, pattern: k.pattern });
+    k.trimRgb = hexToRgb(k.trim || k.shorts);
+    k.tex2 = GF.Body.kitTexture({ shirt: k.shirt, shorts: k.shorts, trim: k.trim, pattern: k.pattern }, (k.teamKey || '') + (isGK ? 'gk' : ''));
     return k;
   };
 })(window.GF);
