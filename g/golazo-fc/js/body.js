@@ -411,48 +411,99 @@
   }
   // kit texture for the skinned shirt: torso v 0.2..1 (canvas y 0..204), sleeves v 0..0.2 (canvas y 204..256)
   const SPONSORS = ['NORDA', 'ZENTRA', 'LUMEX', 'ORBITA', 'VOLTEX', 'KAIRO', 'AERIS', 'MERIDIAN', 'SOLARIS', 'TRIVEX', 'HALCYON', 'QUANTA'];
+  const lumOf = (hex) => GF.S.hexToRgb(hex).reduce((s2, v, i) => s2 + v * [0.3, 0.59, 0.11][i], 0);
+  const SPFONT = {
+    serif: (px) => `italic 700 ${px}px Georgia, "Times New Roman", serif`,
+    script: (px) => `italic 700 ${px + 3}px "Brush Script MT", "Segoe Script", "Lucida Handwriting", Georgia, cursive`,
+    bold: (px) => `900 ${px}px "Arial Black", Arial, sans-serif`,
+    round: (px) => `800 ${px + 2}px "Trebuchet MS", "Verdana", Arial, sans-serif`,
+    wide: (px) => `800 ${px - 3}px Arial, sans-serif`,
+    box: (px) => `900 ${px - 2}px Arial, sans-serif`,
+  };
+  function drawSponsor(c, sp, role, shirt, y) {
+    if (!sp) return;
+    let [text, col, style, box] = sp;
+    // away and keeper shirts keep the sponsor but flip its colour when it would vanish
+    if (!box) {
+      const ls = lumOf(shirt), lc = lumOf(col);
+      if (Math.abs(ls - lc) < (role === 'home' ? 0.18 : 0.35)) col = ls > 0.55 ? (lc < 0.45 ? col : '#111111') : '#FFFFFF';
+    }
+    const lines = text.length > 13 && text.includes(' ') && style !== 'box' ? [text.slice(0, text.lastIndexOf(' ', Math.ceil(text.length / 2) + 2)), text.slice(text.lastIndexOf(' ', Math.ceil(text.length / 2) + 2) + 1)] : [text];
+    const px = lines.length > 1 ? 15 : text.length > 11 ? 17 : 21;
+    c.save();
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = (SPFONT[style] || SPFONT.bold)(px);
+    if (style === 'wide' && 'letterSpacing' in c) c.letterSpacing = '2px';
+    if (box) {
+      const w = Math.min(96, c.measureText(text).width + 14), h = px + 10;
+      c.fillStyle = box; c.fillRect(128 - w / 2, y - h / 2, w, h);
+      if (lumOf(box) > 0.8 && lumOf(shirt) > 0.8) { c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = 1; c.strokeRect(128 - w / 2, y - h / 2, w, h); }
+    }
+    c.fillStyle = col;
+    lines.forEach((ln, i) => c.fillText(ln, 128, y + (i - (lines.length - 1) / 2) * (px + 1), box ? 86 : 92));
+    c.restore();
+  }
+  function drawCrest(c, team, cx, cy, fallback) {
+    const cr = team && team.crest ? team.crest : ['shield', fallback, '#ffffff', fallback];
+    const [shape, c1, c2, c3] = cr;
+    c.save();
+    c.fillStyle = c1; c.strokeStyle = c2; c.lineWidth = 1.6;
+    c.beginPath();
+    if (shape === 'circle') c.arc(cx, cy, 9, 0, PI * 2);
+    else { c.moveTo(cx - 8, cy - 9); c.lineTo(cx + 8, cy - 9); c.lineTo(cx + 8, cy + 2); c.quadraticCurveTo(cx + 8, cy + 9, cx, cy + 12); c.quadraticCurveTo(cx - 8, cy + 9, cx - 8, cy + 2); c.closePath(); }
+    c.fill(); c.stroke();
+    c.fillStyle = c2; c.fillRect(cx - 4, cy - 3, 8, 3);
+    c.fillStyle = c3 || c2; c.fillRect(cx - 1.5, cy - 6, 3, 11);
+    c.restore();
+  }
+  // kit texture for the skinned shirt: torso v 0.2..1 (canvas y 0..204), sleeves v 0..0.2 (canvas y 204..256)
   const kitCache = new Map();
-  B.kitTexture = function (kit, teamKey) {
-    const key = JSON.stringify([kit.shirt, kit.shorts, kit.trim, kit.pattern, teamKey]);
+  B.kitTexture = function (kit, teamKey, role) {
+    const key = JSON.stringify([kit.shirt, kit.shorts, kit.trim, kit.pattern, teamKey, role]);
     if (kitCache.has(key)) return kitCache.get(key);
+    const team = GF.D && teamKey ? GF.D.getTeam(teamKey) : null;
+    const X = (GF.KITS && GF.KITS[teamKey]) || {};
     const h = GF.D ? GF.D.hash(teamKey || kit.shirt) : 1;
     const cv = R.makeCanvas(256, 256, (c) => {
       const W = 256, TH = 204;
-      const main = kit.shirt, trim = kit.trim || kit.shorts, p = kit.pattern || 'plain';
+      const home = role === 'home';
+      const main = kit.shirt, trim = kit.trim || kit.shorts;
+      const p = home && X.p ? X.p : kit.pattern || 'plain';
+      const pc = home && X.pc ? X.pc : trim;
       c.fillStyle = main; c.fillRect(0, 0, W, 256);
-      c.fillStyle = trim;
+      c.fillStyle = pc;
       // torso patterns (x: around the body, front centre at 128; y: collar 0 -> hem 204)
       if (p === 'stripes') for (let x = -8; x < W; x += 32) c.fillRect(x + 8, 0, 16, TH);
       else if (p === 'pinstripe') for (let x = 0; x < W; x += 16) c.fillRect(x, 0, 3, TH);
       else if (p === 'hoops') for (let y = 20; y < TH; y += 44) c.fillRect(0, y, W, 22);
       else if (p === 'halves') c.fillRect(128, 0, 128, TH);
-      else if (p === 'band') c.fillRect(0, 60, W, 34);
+      else if (p === 'band') c.fillRect(0, 66, W, 36);
       else if (p === 'sash') { c.beginPath(); c.moveTo(150, 0); c.lineTo(178, 0); c.lineTo(118, TH); c.lineTo(90, TH); c.fill(); }
       else if (p === 'checks') { for (let y = 0; y < TH; y += 24) for (let x = 0; x < W; x += 16) { if (((x / 16) + (y / 24)) % 2 < 1) c.fillRect(x, y, 16, 24); } }
-      else if (p === 'centre') { c.fillRect(104, 0, 48, TH); c.fillStyle = shadeHex(main, 1) === shadeHex('#ffffff', 1) ? '#c62828' : '#ffffff'; c.fillRect(98, 0, 6, TH); c.fillRect(152, 0, 6, TH); }
-      // side panels and shoulder yoke lines
+      else if (p === 'centre') { c.fillRect(104, 0, 48, TH); c.fillStyle = lumOf(main) > 0.8 ? '#c62828' : '#ffffff'; c.fillRect(98, 0, 6, TH); c.fillRect(152, 0, 6, TH); }
+      else if (p === 'cross') { c.fillRect(118, 0, 20, TH); c.fillRect(64, 60, 128, 18); }
+      else if (p === 'diagonal') { c.beginPath(); c.moveTo(56, TH); c.lineTo(200, 0); c.lineTo(256, 0); c.lineTo(256, TH); c.closePath(); c.fill(); }
+      // side panels
       c.fillStyle = trim; c.globalAlpha = 0.85;
       c.fillRect(56, 40, 6, TH - 40); c.fillRect(194, 40, 6, TH - 40);
       c.globalAlpha = 1;
       // collar: V or crew
+      c.fillStyle = (home && X.cl) || trim;
       if (h % 2) { c.fillRect(0, 0, W, 5); c.beginPath(); c.moveTo(110, 0); c.lineTo(128, 22); c.lineTo(146, 0); c.lineTo(138, 0); c.lineTo(128, 12); c.lineTo(118, 0); c.fill(); }
       else c.fillRect(0, 0, W, 8);
-      // crest on the left chest (player's left = u ~0.6 -> x ~154)
-      const cx = 156, cy = 52;
-      c.fillStyle = trim; c.beginPath(); c.moveTo(cx - 8, cy - 9); c.lineTo(cx + 8, cy - 9); c.lineTo(cx + 8, cy + 2); c.quadraticCurveTo(cx + 8, cy + 9, cx, cy + 12); c.quadraticCurveTo(cx - 8, cy + 9, cx - 8, cy + 2); c.fill();
-      c.fillStyle = main; c.fillRect(cx - 4, cy - 5, 8, 2); c.fillRect(cx - 1, cy - 5, 2, 10);
-      // kit maker mark on the right chest
-      c.fillStyle = trim; c.beginPath(); c.moveTo(94, 50); c.lineTo(104, 44); c.lineTo(106, 47); c.lineTo(98, 52); c.lineTo(106, 57); c.lineTo(104, 60); c.closePath(); c.fill();
-      // sponsor across the chest
-      const sp = SPONSORS[h % SPONSORS.length];
-      c.font = 'italic 900 20px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      const lum = GF.S.hexToRgb(main).reduce((s, v, i) => s + v * [0.3, 0.59, 0.11][i], 0);
-      c.fillStyle = p === 'centre' || p === 'band' ? '#ffffff' : lum > 0.62 ? '#111827' : '#ffffff';
-      c.fillText(sp, 128, 92, 84);
+      // club crest on the left chest (player's left = u ~0.6 -> x ~156), kit maker mark on the right
+      drawCrest(c, team, 156, 46, trim);
+      c.fillStyle = lumOf(main) > 0.7 && p !== 'centre' ? '#111827' : '#ffffff';
+      c.beginPath(); c.moveTo(94, 44); c.lineTo(104, 38); c.lineTo(106, 41); c.lineTo(98, 46); c.lineTo(106, 51); c.lineTo(104, 54); c.closePath(); c.fill();
+      // chest sponsor: national teams have none; clubs use their sponsor (or a made-up one if not listed)
+      const isNation = team && team.league === 'int';
+      const sp = isNation ? null : X.sp !== undefined ? X.sp : [SPONSORS[h % SPONSORS.length], lumOf(main) > 0.62 ? '#111827' : '#ffffff', 'bold'];
+      drawSponsor(c, sp, role, p === 'band' || p === 'centre' ? pc : main, p === 'band' ? 84 : p === 'cross' ? 100 : 88);
       // sleeves (canvas y 204..256 = v 0.2..0); cuffs for short (v ~0.1) and long (v ~0) sleeves
-      c.fillStyle = main; c.fillRect(0, TH, W, 52);
-      
-      c.fillStyle = trim; c.fillRect(0, 226, 128, 5); c.fillRect(128, 250, 128, 6);
+      const sl = home && X.sl ? X.sl : main;
+      c.fillStyle = sl; c.fillRect(0, TH, W, 52);
+      if (p === 'stripes' && !(home && X.sl)) { c.fillStyle = pc; for (let x = 0; x < W; x += 32) c.fillRect(x, TH, 12, 52); }
+      c.fillStyle = sl === trim ? main : trim; c.fillRect(0, 226, 128, 5); c.fillRect(128, 250, 128, 6);
       // fabric: fine mesh and soft folds
       for (let y = 0; y < 256; y += 3) { c.fillStyle = 'rgba(0,0,0,0.045)'; c.fillRect(0, y, W, 1); }
       for (let x = 0; x < W; x += 3) { c.fillStyle = 'rgba(255,255,255,0.025)'; c.fillRect(x, 0, 1, 256); }

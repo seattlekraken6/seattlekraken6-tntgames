@@ -726,7 +726,9 @@
     k.gloveRgb = [0.95, 0.95, 0.3];
     k.tex = S.kitTexture({ shirt: k.shirt, shorts: k.shorts, trim: k.trim, pattern: k.pattern });
     k.trimRgb = hexToRgb(k.trim || k.shorts);
-    k.tex2 = GF.Body.kitTexture({ shirt: k.shirt, shorts: k.shorts, trim: k.trim, pattern: k.pattern }, (k.teamKey || '') + (isGK ? 'gk' : ''));
+    const team = k.teamKey && GF.D ? GF.D.getTeam(k.teamKey) : null;
+    const role = isGK ? 'gk' : team && team.home && team.home.shirt === k.shirt ? 'home' : 'away';
+    k.tex2 = GF.Body.kitTexture({ shirt: k.shirt, shorts: k.shorts, trim: k.trim, pattern: k.pattern }, k.teamKey || '', role);
     return k;
   };
 })(window.GF);
