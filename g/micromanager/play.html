@@ -1282,34 +1282,50 @@ function visRect(){ const a=toWorld(-80,-120), b=toWorld(W+80,H+160); return {x0
 
 /* ================= people ================= */
 function drawPerson(x,y,o){
-  const s=o.kid?0.82:1, bob=o.moving?Math.abs(Math.sin(o.anim))*3:0, d=o.dir||1;
-  shadow(x,y,11*s,4*s);
-  ctx.save(); ctx.translate(x,y-bob); ctx.scale(s*d,s);
-  // legs
-  const sw=o.moving?Math.sin(o.anim)*4:0;
-  ctx.lineCap='round'; ctx.strokeStyle=INK; ctx.lineWidth=5;
-  ctx.beginPath(); ctx.moveTo(-4,-12); ctx.lineTo(-4+sw,-1); ctx.moveTo(4,-12); ctx.lineTo(4-sw,-1); ctx.stroke();
+  // Chunky cartoon people with a bouncy walk: a little hop on every step, squash when they land and stretch in the air,
+  // a side-to-side waddle, swinging arms, and a head that lags a beat behind. Standing still they breathe and blink.
+  const s=o.kid?0.82:1, d=o.dir||1, a=o.anim||0, mv=!!o.moving, t=G.time+(o.anim||0)*0.37+(o.kid?1.3:0);
+  const step=mv?Math.abs(Math.sin(a)):0, hop=mv?step*5.5:0;
+  const sq=mv?1+(step-0.45)*0.14:1+Math.sin(t*2.4)*0.03, tilt=mv?Math.sin(a)*0.1:Math.sin(t*1.1)*0.02;
+  shadow(x,y,(12-hop*0.6)*s,(4.6-hop*0.25)*s);
+  ctx.save(); ctx.translate(x,y); ctx.scale(s*d,s);
+  // feet stay on the ground while the body hops above them
+  const f1=mv?Math.sin(a)*5:0, l1=mv?Math.max(0,Math.sin(a))*4:0, l2=mv?Math.max(0,-Math.sin(a))*4:0;
+  ctx.lineCap='round'; ctx.strokeStyle=INK; ctx.lineWidth=6;
+  ctx.beginPath(); ctx.moveTo(-5,-12-hop); ctx.lineTo(-4+f1,-2-l1); ctx.moveTo(5,-12-hop); ctx.lineTo(4-f1,-2-l2); ctx.stroke();
   if(o.shoes){
     if(o.hover){ ell(0,2,12,3); ctx.fillStyle='rgba(181,123,255,.45)'; ctx.fill(); }
-    ell(-3+sw,-1,4.6,2.8); fillStroke(o.shoes,1.5); ell(5-sw,-1,4.6,2.8); fillStroke(o.shoes,1.5);
-    if(o.rocket&&o.moving){ ctx.fillStyle='#FF9A3C'; ctx.beginPath(); ctx.moveTo(-8+sw,-2); ctx.lineTo(-15+sw-Math.random()*4,-1); ctx.lineTo(-8+sw,1); ctx.fill(); }
-  }
+    ell(-3+f1,-1-l1,5,3); fillStroke(o.shoes,1.5); ell(5-f1,-1-l2,5,3); fillStroke(o.shoes,1.5);
+    if(o.rocket&&mv){ ctx.fillStyle='#FF9A3C'; ctx.beginPath(); ctx.moveTo(-8+f1,-2); ctx.lineTo(-15+f1-Math.random()*4,-1); ctx.lineTo(-8+f1,1); ctx.fill(); }
+  } else { ell(-3+f1,-1.5-l1,4.2,2.6); fillStroke(INK,1); ell(5-f1,-1.5-l2,4.2,2.6); fillStroke(INK,1); }
+  ctx.translate(0,-12-hop); ctx.rotate(tilt); ctx.scale(2-sq,sq); ctx.translate(0,12);
   // backpack (on the back)
-  if(o.bag==='backpack'||o.bag==='giant'){ const big=o.bag==='giant'; rr(big?-21:-17,big?-38:-30,big?13:9,big?28:19,4); fillStroke(o.bagC,2); }
-  // body
-  rr(-10,-30,20,20,7);
-  if(o.shirtPat==='rainbow'){ const gr=ctx.createLinearGradient(0,-30,0,-10); ['#FF4D5E','#FF9A3C','#FFD23F','#3FCB74','#3FA9F5','#B57BFF'].forEach((c,i)=>gr.addColorStop(i/5,c)); fillStroke(gr); }
-  else if(o.shirtPat==='stripes'){ fillStroke(o.shirt); ctx.save(); rr(-10,-30,20,20,7); ctx.clip(); ctx.fillStyle=o.shirt2; for(let yy=-27;yy<-10;yy+=6) ctx.fillRect(-10,yy,20,2.6); ctx.restore(); rr(-10,-30,20,20,7); ctx.lineWidth=2.5; ctx.strokeStyle=INK; ctx.stroke(); }
+  if(o.bag==='backpack'||o.bag==='giant'){ const big=o.bag==='giant'; rr(big?-23:-19,big?-38:-31,big?13:9,big?28:19,4); fillStroke(o.bagC,2); }
+  // round pear-shaped body
+  const body=()=>{ ctx.beginPath(); ctx.ellipse(0,-22,12.5,12.5,0,0,TAU); };
+  body();
+  if(o.shirtPat==='rainbow'){ const gr=ctx.createLinearGradient(0,-34,0,-10); ['#FF4D5E','#FF9A3C','#FFD23F','#3FCB74','#3FA9F5','#B57BFF'].forEach((c,i)=>gr.addColorStop(i/5,c)); fillStroke(gr); }
+  else if(o.shirtPat==='stripes'){ fillStroke(o.shirt); ctx.save(); body(); ctx.clip(); ctx.fillStyle=o.shirt2; for(let yy=-31;yy<-10;yy+=6) ctx.fillRect(-13,yy,26,2.6); ctx.restore(); body(); ctx.lineWidth=2.5; ctx.strokeStyle=INK; ctx.stroke(); }
   else fillStroke(o.shirt);
-  if(o.bag==='fanny'){ rr(-7,-16,14,6,3); fillStroke(o.bagC,1.6); }
-  // arms
-  ctx.lineWidth=4.5; ctx.strokeStyle=o.skin;
-  ctx.beginPath(); ctx.moveTo(-9,-25); ctx.lineTo(-13,-16-(o.arms?10:0)); ctx.moveTo(9,-25); ctx.lineTo(13,-16-(o.arms?10:0)); ctx.stroke();
-  // head
-  ell(0,-40,10,10); fillStroke(o.skin);
+  ell(-3.5,-28,4.5,3); ctx.fillStyle='rgba(255,255,255,.28)'; ctx.fill();
+  if(o.bag==='fanny'){ rr(-8,-17,16,6,3); fillStroke(o.bagC,1.6); }
+  // arms: swing opposite the feet, or reach up to hold what they carry
+  const sw=mv?Math.sin(a)*6:Math.sin(t*2.4)*0.8;
+  const arm=(sx,hx,hy)=>{ ctx.lineWidth=7; ctx.strokeStyle=INK; ctx.beginPath(); ctx.moveTo(sx,-27); ctx.quadraticCurveTo((sx+hx)/2+sx*0.25,(hy-27)/2-1,hx,hy); ctx.stroke();
+    ctx.lineWidth=4.6; ctx.strokeStyle=o.skin; ctx.stroke(); ell(hx,hy,3.3,3.3); fillStroke(o.skin,1.6); };
+  if(o.arms){ arm(-10,-11,-43); arm(10,11,-43); } else { arm(-10,-14-sw,-14); arm(10,14-sw,-14); }
+  // big round head, a beat behind the body
+  const hb=mv?(1-step)*1.6:Math.sin(t*2.4-0.6)*0.5;
+  ctx.save(); ctx.translate(0,-44+hb); ctx.rotate(mv?-tilt*0.5:Math.sin(t*0.9)*0.04); ctx.scale(1.3,1.3); ctx.translate(0,40);
+  ell(0,-40,10,10); fillStroke(o.skin,2);
   ctx.beginPath(); ctx.arc(0,-42,10,Math.PI,0); ctx.fillStyle=o.hair; ctx.fill();
-  ell(3.5,-39,1.6,2); ctx.fillStyle=INK; ctx.fill();
-  ctx.beginPath(); ctx.arc(2,-36,3,0.2,Math.PI-0.6); ctx.lineWidth=1.6; ctx.strokeStyle=INK; ctx.stroke();
+  ctx.beginPath(); ctx.arc(-3,-48,4.5,Math.PI*1.1,Math.PI*1.9); ctx.fillStyle=o.hair; ctx.fill();
+  // face: big dot eyes with a shine, rosy cheeks, a happy mouth; blinks every few seconds
+  const blink=((t*0.8)%3.3)<0.12;
+  for(const ex of [1.2,6.4]){ if(blink){ ctx.lineWidth=1.4; ctx.strokeStyle=INK; ctx.beginPath(); ctx.moveTo(ex-1.8,-39.5); ctx.lineTo(ex+1.8,-39.5); ctx.stroke(); }
+    else { ell(ex,-39.5,1.9,2.5); ctx.fillStyle=INK; ctx.fill(); ell(ex+0.6,-40.4,0.7,0.8); ctx.fillStyle='#fff'; ctx.fill(); } }
+  ell(-2.2,-35.6,2.4,1.4); ctx.fillStyle='rgba(255,111,145,.35)'; ctx.fill(); ell(8.6,-35.6,2,1.3); ctx.fill();
+  ctx.beginPath(); ctx.arc(3.8,-36.4,2.4,0.15,Math.PI-0.15); ctx.lineWidth=1.5; ctx.strokeStyle=INK; ctx.stroke();
   // hats
   switch(o.hat){
     case 'party': ctx.beginPath(); ctx.moveTo(-6,-49); ctx.lineTo(0,-66); ctx.lineTo(6,-49); ctx.closePath(); fillStroke('#FFD23F',2); ell(0,-66,3,3); ctx.fillStyle='#FF5FA2'; ctx.fill(); break;
@@ -1328,6 +1344,7 @@ function drawPerson(x,y,o){
     case 'manager': ctx.beginPath(); ctx.arc(0,-45,10.5,Math.PI,0); ctx.closePath(); fillStroke('#FF4D5E',2); rr(3,-47,14,4.5,2); fillStroke('#FF4D5E',2);
       ctx.font='700 8px '+BODY_FONT; ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.save(); ctx.scale(d,1); ctx.fillText('M',0,-49); ctx.restore(); break;
   }
+  ctx.restore();
   ctx.restore();
 }
 function drawGuest(g){
@@ -1351,7 +1368,7 @@ function drawPlayer(){
   drawPerson(0,0,Object.assign(outfit(),{dir:G.pl.dir,anim:G.pl.anim,moving:G.pl.moving,arms:P.carry.length>0}));
   ctx.restore();
   // carried stack
-  P.carry.forEach((k,i)=>emoji(STANDS[k].item,P.x+Math.sin(G.time*3+i)*1.5,P.y-86-i*15,22));
+  { const mv=G.pl.moving,st=mv?Math.abs(Math.sin(G.pl.anim)):0; P.carry.forEach((k,i)=>emoji(STANDS[k].item,P.x+(mv?Math.sin(G.pl.anim-i*0.35)*i*1.4:Math.sin(G.time*3+i)*1.2)*(G.pl.dir||1),P.y-90-i*15-st*7+(mv?Math.cos(G.pl.anim*2-i*0.5)*i*0.6:0),22)); }
   if(P.carry.length) label(P.carry.length+'/'+carryCap(),P.x+30,P.y-70,{size:11,bg:'#FFF2B8'});
 }
 function drawThought(g){
@@ -2304,7 +2321,7 @@ function drawHelper(h){
   } else {
     drawPerson(h.x,h.y,{skin:'#E0AC69',shirt:T.shirt,hair:'#3B2A55',hat:'cap',dir:h.dir,anim:h.anim,moving:true});
     emoji(T.e,h.x+14*(h.dir||1),h.y-20,15);
-    h.carry&&h.carry.forEach((k,i)=>emoji(STANDS[k].item,h.x,h.y-66-i*13,18));
+    h.carry&&h.carry.forEach((k,i)=>emoji(STANDS[k].item,h.x+Math.sin(h.anim-i*0.35)*i*1.2,h.y-72-i*13-Math.abs(Math.sin(h.anim))*6,18));
     if(h.cash>0){ emoji('💰',h.x,h.y-70,22); label(money(h.cash),h.x+24,h.y-74,{size:10,bg:'#DFFBEA'}); }
   }
   if(dist(h.x,h.y,S.player.x,S.player.y)<220) label(e.name+' '+'★'.repeat(e.lv),h.x,h.y+(h.type==='mascot'?14:12),{size:10,bg:'#FFF5DC'});
