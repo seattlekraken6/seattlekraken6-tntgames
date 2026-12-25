@@ -423,7 +423,7 @@ const JETS={
 };
 /* Aircraft flown in their own campaigns: the AH-64D, the B-1B and the B-52H. */
 const PILOTS={
-  heli:{name:'AH-64D',call:'Reaper 1',role:'Attack helicopter',model:'heli',heli:true,cruise:0,max:84,min:0,pitch:1,roll:1,yaw:1,hp:240,msl:4,agm:12,ammo:1200,rkt:38,cm:30,gunDmg:6,stealth:1.1,
+  heli:{name:'AH-64D',call:'Reaper 1',role:'Attack helicopter',model:'heli',heli:true,cruise:0,max:90,min:0,pitch:1,roll:1,yaw:1,hp:340,msl:4,agm:16,ammo:1600,rkt:56,cm:44,gunDmg:6,stealth:1.1,
     camBack:30,camUp:8,radius:8,slots:['agm','rkt','ir'],blurb:'Hovers and hugs the ground. A 30 mm chin cannon, 12 guided anti-tank missiles, rocket pods and 4 heat-seeking missiles for aircraft.'},
   lancer:{name:'B-1B',call:'Bone 1',role:'Supersonic bomber',model:'b1',cruise:205,max:300,min:105,pitch:.78,roll:1.45,yaw:.35,hp:420,msl:0,ammo:0,cm:44,bombs:48,alcm:8,gunDmg:5,stealth:.95,
     camBack:58,camUp:14,radius:18,slots:['bomb','alcm'],blurb:'Fast and low: 48 bombs and 8 cruise missiles. It has no guns, so let Viper 2 handle the fighters and keep your flares handy.'},
@@ -501,7 +501,7 @@ const VAL={fighter:100,ace:600,bomber:200,drone:50,fortress:3000,sam:150,aaa:100
 const BULLET=1100;
 
 /* ---------- progress ---------- */
-const P0={v:2,unlocked:{kestrel:1,saffron:0,heli:1,lancer:1,strato:1},grades:{},credits:0,xp:0,owned:{viper:true,specter:true,bulldog:true},jet:'viper',paints:{std:true},paint:'std',
+const P0={v:2,unlocked:{kestrel:1,saffron:0,heli:1,lancer:1,strato:1,north:1,storm:1,shadow:1,bomber2:1},grades:{},credits:0,xp:0,owned:{viper:true,specter:true,bulldog:true},jet:'viper',paints:{std:true},paint:'std',
   upgrades:{engine:0,armor:0,seeker:0,magazine:0},medals:{},stats:{missions:0,flights:0,kills:0,ground:0,aces:0,ships:0,landings:0,earned:0},board:[],best:0,bestWave:0,loadout:{}};
 const progress=(function(){
   const o=store.get('progress',null),p=JSON.parse(JSON.stringify(P0));
@@ -522,7 +522,7 @@ const progress=(function(){
   // the old two-mission "Other Aircraft" list became the B-1B and AH-64D campaigns
   const mv=(a,b,c,n)=>{if(p.grades[a]){if(!p.grades[b])p.grades[b]=p.grades[a];p.unlocked[c]=Math.max(p.unlocked[c]||1,n)}delete p.grades[a]};
   mv('pilots-0','lancer-0','lancer',2);mv('pilots-1','heli-1','heli',3);delete p.unlocked.pilots;
-  for(const k of['heli','lancer','strato'])p.unlocked[k]=Math.max(1,p.unlocked[k]||0);
+  for(const k of['heli','lancer','strato','north','storm','shadow','bomber2'])p.unlocked[k]=Math.max(1,p.unlocked[k]||0);
   return p;
 })();
 function saveProgress(){store.set('progress',progress)}
@@ -1377,11 +1377,15 @@ class Plane{
      afterburner climbs, air brake descends, rudder slides sideways. With no input it holds height. */
   heliFlight(dt){
     const c=this.ctl,st=this.st;if(this.hd==null)this.hd=headingOf(this.f);
-    this.hd+=c.roll*1.35*dt*(1-Math.min(.45,Math.abs(this.fwd||0)/st.max*.45));
-    this.fwd=clamp((this.fwd||0)-c.pitch*32*dt,-16,st.max);
-    const agl=this.pos.y-surfaceAt(this.pos.x,this.pos.z),side=(c.yaw||0)*22,vy=c.boost?22:c.brake?-17*clamp(agl/45,.22,1):0, // descent eases off near the ground for a soft touchdown
+    this.hd+=c.roll*1.8*dt*(1-Math.min(.35,Math.abs(this.fwd||0)/st.max*.35));
+    this.fwd=clamp((this.fwd||0)-c.pitch*40*dt,-20,st.max);
+    // altitude hold that follows the terrain: let go of climb/descend and it keeps that height over the ground, rising over hills by itself
+    const agl=this.pos.y-surfaceAt(this.pos.x,this.pos.z),aheadG=surfaceAt(this.pos.x+Math.sin(this.hd)*Math.max(0,this.fwd)*2.2,this.pos.z-Math.cos(this.hd)*Math.max(0,this.fwd)*2.2);
+    if(c.boost||c.brake||this.holdAgl==null)this.holdAgl=clamp(agl,8,900);
+    const need=Math.max(surfaceAt(this.pos.x,this.pos.z),aheadG)+this.holdAgl,side=(c.yaw||0)*24,
+      vy=c.boost?24:c.brake?-17*clamp(agl/45,.22,1):clamp((need-this.pos.y)*1.4,-14,26),
       sn=Math.sin(this.hd),co=Math.cos(this.hd);
-    const tvx=sn*this.fwd+co*side,tvz=-co*this.fwd+sn*side,k=Math.min(1,dt*1.5);
+    const tvx=sn*this.fwd+co*side,tvz=-co*this.fwd+sn*side,k=Math.min(1,dt*2);
     this.vel.x+=(tvx-this.vel.x)*k;this.vel.z+=(tvz-this.vel.z)*k;this.vel.y+=(vy-this.vel.y)*Math.min(1,dt*2.4);
     this.pos.addScaledVector(this.vel,dt);
     const along=this.vel.x*sn-this.vel.z*co;this.speed=Math.hypot(this.vel.x,this.vel.z);
@@ -1634,6 +1638,7 @@ function damage(u,amt,src){
   if(!u.alive||u.dying)return;
   if(G.mission&&G.mission.tutorial&&u===G.player)return;
   if(u.armored&&u.armored()){sparks(u.pos);if(src===G.player&&G.msgT<=0)flashMsg('ARMORED · HIT THE ENGINES',1.2);return}
+  if(u===G.player&&u.heli)amt*=.7;
   u.hp-=amt;if(src)u.lastHit=src;
   if(u===G.player){G.dmg+=amt;G.hurt=Math.min(1,G.hurt+amt/40);G.shake=Math.min(1.2,G.shake+amt/50);Sfx.burst(.3,.22,'lowpass',700,1)}
   if(u===G.wing&&!u.saidHurt&&u.hp<u.maxHp*.45){u.saidHurt=true;radio('Viper 2',"I'm hit, still in the fight.",'ally')}
@@ -1847,7 +1852,7 @@ function updateGround(g,dt){
   if(!g.weap.length)return;
   const sr=g.weap.includes('sam')?3600:0,ar=g.weap.includes('aaa')?g.aaaRange:0,range=Math.max(sr,ar);
   let tgt=null,bd=range;
-  for(const p of G.planes){if(p.team!=='blue'||!valid(p))continue;const d=p.pos.distanceTo(g.pos);if(d<bd&&p.pos.y-surfaceAt(p.pos.x,p.pos.z)>40){bd=d;tgt=p}} // below 40 m (nap of the earth) radars and guns can't track you
+  for(const p of G.planes){if(p.team!=='blue'||!valid(p))continue;const d=p.pos.distanceTo(g.pos);if(d<bd&&p.pos.y-surfaceAt(p.pos.x,p.pos.z)>(p.heli?70:40)){bd=d;tgt=p}} // below 40 m (nap of the earth) radars and guns can't track you
   if(!tgt)return;
   if(g.mesh&&g.mesh.userData.turret)g.mesh.userData.turret.rotation.y=Math.atan2(tgt.pos.x-g.pos.x,tgt.pos.z-g.pos.z)-g.mesh.rotation.y;
   if(sr&&bd<sr){g.cdS-=dt;
@@ -2131,7 +2136,7 @@ const H_MISSIONS=[
 {code:'Rotor Wash',kind:'Training',loc:'Kestrel River',clock:'06:50',sky:'dawn',reward:700,load:'rocket',
  text:'Welcome to the AH-64, Reaper 1. Follow the river north through the gates, staying low, then put the 6 old trucks on the Ridgeway range out of service.',
  obj:['Fly through all 6 river gates','Destroy the 6 target trucks on the range'],
- intel:'The AH-64 hovers. Stick forward to speed up, back to slow down and hover. Roll left or right to turn. Afterburner climbs, air brake descends, rudder slides sideways. Guided missiles (AGM) lock onto ground targets like a missile: keep the target in the circle until the box goes solid, then fire. Rockets fly straight to the small cross.',
+ intel:'The AH-64 hovers. Stick forward to speed up, back to slow down and hover. Roll left or right to turn. Afterburner climbs, air brake descends, rudder slides sideways. Let go of climb and descend and the AH-64 holds that height over the ground by itself, rising over hills, and it settles gently if you touch down. Guided missiles (AGM) lock onto ground targets like a missile: keep the target in the circle until the box goes solid, then fire. Rockets fly straight to the small cross.',
  get start(){const x=2250,z=5250;return [x,Math.max(groundAt(x,z),0)+45,z,headingTo(x,z,1950,4300)]},
  range(){return lay('h1',()=>{const C=findLand(-1050,-250,500);return around(C,[[0,0],[45,30],[-40,40],[60,-35],[-55,-30],[5,-60]])})},
  map(){return [{t:'path',pts:RIVER_N,c:'#6fd3ff'},...mk('truck',this.range(),'RANGE')]},
@@ -2141,8 +2146,8 @@ const H_MISSIONS=[
  check(){return G.rings.every(r=>r.passed)&&leftOf(['truck'])===0?'win':null}},
 {code:'Low and Slow',kind:'Convoy hunt',loc:'Millbrook Road',clock:'16:10',sky:'day',reward:1500,load:'rocket',
  text:'An enemy supply convoy is driving north from Millbrook. Take the AH-64 down low, hunt the trucks along the road and knock out the gun sites guarding it.',
- obj:['Destroy at least 5 of the 6 trucks','Destroy both gun sites','Do not let 2 trucks reach Northgate'],
- intel:'Gun sites and SAMs cannot track you below 40 meters, so stay low and pop up to shoot. Guided missiles are best on the gun sites; rockets and the 30 mm gun are great on trucks.',
+ obj:['Destroy at least 4 of the 6 trucks','Destroy both gun sites','Do not let 3 trucks reach Northgate'],
+ intel:'Gun sites and SAMs cannot track you below 70 meters, so stay low and pop up to shoot. Guided missiles are best on the gun sites; rockets and the 30 mm gun are great on trucks.',
  path(){return TH.roadPaths[2].concat(TH.roadPaths[3])},
  get start(){const P=this.path(),a=P[60];const x=a.x-500,z=a.z+300;return [x,Math.max(groundAt(x,z),0)+140,z,headingTo(x,z,P[110].x,P[110].z)]},
  map(){const P=this.path(),out=[{t:'path',pts:P.map(p=>[p.x,p.z]),c:'#ff5149'},{t:'truck',x:P[100].x,z:P[100].z,label:'CONVOY'}];const g=this.guns();for(const q of g)out.push({t:'aaa',x:q.x,z:q.z});const E=P[P.length-1];out.push({t:'zone',x:E.x,z:E.z,r:350,label:'NORTHGATE'});return out},
@@ -2153,11 +2158,11 @@ const H_MISSIONS=[
    radio('Overlord','Reaper 1, the convoy is on the Millbrook road heading north. Stay low and go get them.','cmd')},
  trucks(){return G.grounds.filter(g=>g.kind==='truck')},
  status(){const t=this.trucks();return `Trucks destroyed  ${t.filter(g=>!g.alive&&!g.escaped).length} / 6\nTrucks escaped  ${t.filter(g=>g.escaped).length}\nGun sites left  ${liveCount('aaa')} / 2`},
- check(){const t=this.trucks();if(t.filter(g=>g.escaped).length>=2)return 'lose:Two trucks got through to Northgate.';return t.filter(g=>!g.alive&&!g.escaped).length>=5&&liveCount('aaa')===0?'win':null}},
+ check(){const t=this.trucks();if(t.filter(g=>g.escaped).length>=3)return 'lose:Three trucks got through to Northgate.';return t.filter(g=>!g.alive&&!g.escaped).length>=4&&liveCount('aaa')===0?'win':null}},
 {code:'Pop-Up',kind:'Air defense hunt',loc:'Ridgeback Range',clock:'11:20',sky:'day',reward:1600,load:'rocket',
  text:'The Ridgeback missile site is keeping our jets away. Sneak in under its radar, knock out the SAM launchers and both radar stations, and open the sky for everyone else.',
  obj:['Destroy all 3 SAM launchers','Destroy both radar stations'],
- intel:'Below 40 meters the radars and guns cannot see you. Hide behind a ridge, climb just enough to lock a guided missile (range 4.5 km), fire, and drop back down. Two fighters will come looking for you once the shooting starts: Viper 2 will handle them, and you carry 4 heat-seekers.',
+ intel:'Below 70 meters the radars and guns cannot see you. Hide behind a ridge, climb just enough to lock a guided missile (range 4.5 km), fire, and drop back down. Two fighters will come looking for you once the shooting starts: Viper 2 will handle them, and you carry 4 heat-seekers.',
  get start(){const x=400,z=-500;return [x,Math.max(groundAt(x,z),0)+30,z,headingTo(x,z,2200,-2900)]},
  map(){const L=k4Layout();return [...L.sam.map(p=>({t:'sam',x:p.x,z:p.z})),...L.radar.map(p=>({t:'radar',x:p.x,z:p.z})),...L.aaa.map(p=>({t:'aaa',x:p.x,z:p.z})),{t:'zone',x:2200,z:-2900,r:3600,label:'SAM RANGE',dash:true}]},
  setup(){const L=k4Layout();for(const k of['sam','radar','aaa'])for(const q of L[k])site(k,q.x,q.z);G.ms={scr:false};
@@ -2167,8 +2172,8 @@ const H_MISSIONS=[
  check(){return liveCount('sam')+liveCount('radar')===0?'win':null}},
 {code:'Night Stalker',kind:'Night attack',loc:'Coast Road',theater:'saffron',clock:'01:10',sky:'night',reward:1900,load:'rocket',
  text:'A supply convoy is sneaking north up the coast road in the dark. Find it with night vision and stop it before it reaches Tamar. Gun sites near Dunmore cover the road.',
- obj:['Destroy at least 5 of the 6 trucks','Do not let 2 trucks reach Tamar'],
- intel:'Press N (or the NVG button) for night vision. Fly low along the road behind the convoy and use rockets and the gun. Stay under 40 meters near Dunmore and the guns cannot track you.',
+ obj:['Destroy at least 4 of the 6 trucks','Do not let 3 trucks reach Tamar'],
+ intel:'Press N (or the NVG button) for night vision. Fly low along the road behind the convoy and use rockets and the gun. Stay under 70 meters near Dunmore and the guns cannot track you.',
  get start(){const T=TH.townPos[1],x=T.x+350,z=T.z+400;return [x,Math.max(groundAt(x,z),0)+60,z,0]},
  map(){const out=[];if(TH.roadPaths){const pts=TH.roadPaths[1].concat(TH.roadPaths[2]).map(p=>[p.x,p.z]);out.push({t:'path',pts,c:'#ff5149'});out.push({t:'truck',x:pts[8][0],z:pts[8][1],label:'CONVOY'})}
    const T=TH.townPos;if(T)out.push({t:'zone',x:T[3].x,z:T[3].z,r:400,label:'TAMAR'},{t:'aaa',x:T[2].x+250,z:T[2].z},{t:'aaa',x:T[2].x-200,z:T[2].z+300},{t:'aaa',x:T[2].x,z:T[2].z-350});return out},
@@ -2178,11 +2183,11 @@ const H_MISSIONS=[
    radio('Overlord','Reaper 1, the convoy is moving north from Qasra. Night vision on.','cmd')},
  trucks(){return G.grounds.filter(g=>g.kind==='truck')},
  status(){const t=this.trucks();return `Trucks destroyed  ${t.filter(g=>!g.alive&&!g.escaped).length} / 6\nTrucks escaped  ${t.filter(g=>g.escaped).length}`},
- check(){const t=this.trucks();if(t.filter(g=>g.escaped).length>=2)return 'lose:Two trucks got through to Tamar.';return t.filter(g=>!g.alive&&!g.escaped).length>=5?'win':null}},
+ check(){const t=this.trucks();if(t.filter(g=>g.escaped).length>=3)return 'lose:Three trucks got through to Tamar.';return t.filter(g=>!g.alive&&!g.escaped).length>=4?'win':null}},
 {code:'Breakwater',kind:'Ship hunt',loc:'Dunmore Shore',theater:'saffron',clock:'17:40',sky:'dusk',reward:2400,load:'rocket',
  text:'Three enemy supply ships and a frigate are closing on the beach at Dunmore to land troops. Skim the waves and sink them all before they get there.',
  obj:['Sink the 3 supply ships','Sink the frigate'],
- intel:'Supply ships take two guided missiles and have no guns. The frigate needs three and has a flak gun and SAMs, but they cannot see you below 40 meters over the water. Fighters led by the ace Cobra will show up once the shooting starts.',
+ intel:'Supply ships take two guided missiles and have no guns. The frigate needs three and has a flak gun and SAMs, but they cannot see you below 70 meters over the water. Fighters led by the ace Cobra will show up once the shooting starts.',
  get start(){const x=2100,z=-1700;return [x,Math.max(groundAt(x,z),0)+50,z,headingTo(x,z,3700,-3000)]},
  ships:[['tanker',3700,-3000,-Math.PI/2,0,3],['tanker',4050,-2450,-Math.PI/2,0,3],['tanker',4150,-3550,-Math.PI/2,0,3],['frigate',3350,-2800,-1.2,.01,5]],
  map(){return [...this.ships.map(s=>({t:'ship',x:s[1],z:s[2],label:s[0]==='frigate'?'FRIGATE':''})),{t:'zone',x:3800,z:-3000,r:1100,label:'LANDING FORCE',dash:true}]},
@@ -2334,12 +2339,272 @@ const B_MISSIONS=[
  status(){return `Leviathan  ${pct(G.ms.lev)}%\nTakes off in  ${fmtTime(Math.max(0,300-G.t))}`},
  check(){if(G.ms.lev&&!G.ms.lev.alive)return 'win';return G.t>300?'lose:The Leviathan took off.':null}}
 ];
+/* ---------- Northern Front (Kestrel Valley, second campaign) ---------- */
+const NF_WP=[[2600,1300,5200],[2800,1400,1800],[1200,1400,-1600],[400,1400,-4700]];
+const N_MISSIONS=[
+{code:'Dawn Patrol',kind:'Intercept',loc:'Northgate Heights',clock:'06:20',sky:'dawn',reward:1100,load:'air',
+ text:'Enemy recon drones are mapping our positions north of Ridgeway, and a pair of fighters is guarding them. Knock the drones down before they get their pictures home.',
+ obj:['Destroy all 5 recon drones','Destroy the 2 escort fighters'],
+ intel:'Drones are slow and unarmed. The two escorts will try to pull you off them: deal with the fighters first, then clean up the drones.',
+ start:[0,1300,4200,0],drones:[[-1500,1100,-1800],[-400,1250,-2600],[900,1050,-2100],[1800,1200,-3300],[200,1350,-3800]],
+ map(){return [...this.drones.map(p=>({t:'air',x:p[0],z:p[2]})),{t:'zone',x:200,z:-2700,r:2600,label:'DRONE AREA',dash:true}]},
+ setup(){this.drones.forEach((p,i)=>spawnAI('drone','red',p[0],p[1],p[2],rand(0,6.28),{name:'Recon drone '+(i+1),home:V(p[0],p[1],p[2])}));
+   for(let i=0;i<2;i++)spawnAI('fighter','red',-300+i*600,1700,-4300,Math.PI,{name:'Escort '+(i+1),skill:.6,msl:3,flares:2,chaff:2,tactic:'flank',side:i?1:-1});
+   makeWingman();radio('Overlord','Viper flight, five drones and two escorts over Northgate Heights. Weapons free.','cmd')},
+ status(){return `Enemy aircraft left  ${hostileAir()} / 7`},
+ check(){return hostileAir()===0&&!G.planes.some(p=>p.team==='red'&&p.dying)?'win':null}},
+{code:'Broken Road',kind:'Convoy strike',loc:'Ridgeway Road',clock:'11:30',sky:'day',reward:1300,load:'strike',
+ text:'A column of supply trucks is driving from Ridgeway to Northgate with flak guns along the road. Stop the convoy before it reaches the town.',
+ obj:['Destroy at least 6 of the 8 trucks','Do not let 3 trucks reach Northgate','Optional: knock out the 3 flak guns'],
+ intel:'Bombs hit everything within about 60 meters, so line up along the road and drop a stick across the trucks. Fly fast and stay out of the flak guns\' 1.5 km reach when you can.',
+ path(){return TH.roadPaths[3]},
+ get start(){const P=this.path(),a=P[0];const x=a.x+1500,z=a.z+2600;return [x,1300,z,headingTo(x,z,a.x,a.z)]},
+ guns(){const P=this.path(),n=P.length;return [P[Math.floor(n*.3)],P[Math.floor(n*.55)],P[Math.floor(n*.8)]].map(p=>findLand(p.x+140,p.z-60))},
+ map(){const P=this.path(),E=P[P.length-1];return [{t:'path',pts:P.map(p=>[p.x,p.z]),c:'#ff5149'},{t:'truck',x:P[6].x,z:P[6].z,label:'CONVOY'},...this.guns().map(q=>({t:'aaa',x:q.x,z:q.z})),{t:'zone',x:E.x,z:E.z,r:350,label:'NORTHGATE'}]},
+ setup(){const path=this.path();for(let i=0;i<8;i++){const pi=14-i*2,p=path[pi],n=path[pi+1];G.grounds.push(new Ground('truck',p.x,p.z,{path,pi:pi+1,speed:13,heading:Math.atan2(n.x-p.x,-(n.z-p.z)),name:'Truck '+(i+1)}))}
+   for(const q of this.guns())site('aaa',q.x,q.z);G.ms={w:0};radio('Overlord','Viper 1, the convoy just left Ridgeway heading north. Go.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&G.t>70){s.w=1;scr(2);radio('Overlord','Two fighters coming to protect the convoy.','cmd')}},
+ trucks(){return G.grounds.filter(g=>g.kind==='truck')},
+ status(){const t=this.trucks();return `Trucks destroyed  ${t.filter(g=>!g.alive&&!g.escaped).length} / 8 (need 6)\nTrucks escaped  ${t.filter(g=>g.escaped).length}\nFlak guns left  ${liveCount('aaa')} / 3`},
+ check(){const t=this.trucks();if(t.filter(g=>g.escaped).length>=3)return 'lose:Three trucks got through to Northgate.';return t.filter(g=>!g.alive&&!g.escaped).length>=6?'win':null}},
+{code:'Tripwire',kind:'Base defense',loc:'Kestrel Air Base',clock:'14:15',sky:'day',reward:1500,load:'air',
+ text:'Three raids are coming for Kestrel Air Base from three directions, each with bombers and fighter cover. Stop every bomber before it reaches the field.',
+ obj:['Destroy all 6 bombers','No bomber may reach Kestrel Air Base'],
+ intel:'The raids arrive one after another: north, then west, then east. Radar missiles reach 7 km, so meet each raid far out. Send Viper 2 after the escorts with key 1 while you go for the bombers.',
+ start:[K_BASE.x,1500,K_BASE.z-600,0],
+ raids:[[[-300,1500,-5200],[300,1600,-5300]],[[-6200,1500,2600],[-6300,1650,3300]],[[6000,1500,2000],[6200,1600,2700]]],
+ map(){return [...this.raids.flat().map(p=>({t:'bomber',x:p[0],z:p[2]})),{t:'zone',x:K_BASE.x,z:K_BASE.z,r:750,label:'KESTREL AIR BASE'}]},
+ setup(){makeWingman();G.ms={r:0};this.raid(0)},
+ raid(i){const wp=[V(K_BASE.x,1300,K_BASE.z)],R=this.raids[i];R.forEach((p,j)=>spawnAI('bomber','red',p[0],p[1],p[2],headingTo(p[0],p[2],K_BASE.x,K_BASE.z),{name:'Raider '+(i*2+j+1),role:'bomber',waypoints:wp}));
+   const a=R[0];spawnAI('fighter','red',a[0]+300,a[1]+300,a[2]+300,headingTo(a[0],a[2],K_BASE.x,K_BASE.z),{name:'Escort',skill:.65,msl:3,flares:2,chaff:2,tactic:'flank',side:1});
+   if(i===2){spawnAce('Hammerhead',a[0]-300,a[1]+400,a[2],headingTo(a[0],a[2],K_BASE.x,K_BASE.z));radio('Hammerhead','Hammerhead again. This time the base burns.','enemy')}
+   radio('Kestrel Tower',['Raid one, from the north!','Raid two, coming in from the west!','Raid three from the east, and Hammerhead is with them!'][i],'cmd')},
+ update(){const s=G.ms;const b=G.planes.filter(p=>p.role==='bomber'&&valid(p)).length;if(s.r<2&&(b===0||G.t>[0,70,140][s.r+1])){s.r++;this.raid(s.r)}},
+ bomb(){return G.planes.filter(p=>p.role==='bomber'&&valid(p))},
+ status(){const b=this.bomb();return `Raid  ${G.ms.r+1} / 3\nBombers in the air  ${b.length}`},
+ check(){for(const p of this.bomb())if(Math.hypot(p.pos.x-K_BASE.x,p.pos.z-K_BASE.z)<750)return 'lose:A bomber reached Kestrel Air Base.';
+   return G.ms.r>=2&&!this.bomb().length&&!G.planes.some(p=>p.role==='bomber'&&p.dying)?'win':null}},
+{code:"Hornet's Nest",kind:'Air defense strike',loc:'Ridgeback Range',clock:'17:00',sky:'dusk',reward:1700,load:'strike',
+ text:'The enemy has rebuilt the Ridgeback missile site and added more launchers around it. Tear it down again: every SAM, both radars and the command post.',
+ obj:['Destroy all 6 SAM launchers','Destroy both radar stations','Destroy the command post'],
+ intel:'Kill the radars first and the SAMs fire far less often. Drop chaff for every SAM launch. Fly low between the ridges and pop up to bomb. The ace Nightjar leads the fighters that come after you.',
+ start:[-1500,1300,4500,.48],
+ L(){return lay('nf4',()=>{const k=k4Layout();return {sam:[...k.sam,findLand(600,-2700,700),findLand(3400,-3400,700),findLand(1900,-4200,700)],radar:k.radar,aaa:k.aaa,cp:[findLand(2300,-3000,700)]}})},
+ map(){const L=this.L();return [...mk('sam',L.sam,'SAM SITE'),...mk('radar',L.radar),...mk('aaa',L.aaa),...mk('bldg',L.cp,'COMMAND POST'),{t:'zone',x:2200,z:-3100,r:3800,label:'SAM RANGE',dash:true}]},
+ setup(){const L=this.L();for(const k of['sam','radar','aaa'])for(const q of L[k])site(k,q.x,q.z);site('bunker',L.cp[0].x,L.cp[0].z,{face:Math.PI,name:'Command post'});G.ms={w:0};
+   radio('Overlord','Viper 1, the nest is northeast. Radars first.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&(G.t>60||shotsFired())){s.w=1;scr(2,{ace:'Nightjar'})}},
+ status(){return `SAM launchers left  ${liveCount('sam')} / 6\nRadars left  ${liveCount('radar')} / 2\nCommand post  ${liveCount('bunker')?'standing':'destroyed'}`},
+ check(){return leftOf(['sam','radar','bunker'])===0?'win':null}},
+{code:'Last Stand',kind:'Air battle',loc:'Northgate',clock:'19:40',sky:'dusk',reward:2400,load:'air',
+ text:'The enemy is throwing everything it has left at Northgate. Four waves of fighters, led by the aces Jackal and Bloodhound. Hold the sky.',
+ obj:['Destroy 4 waves of enemy fighters','Shoot down Jackal and Bloodhound'],
+ intel:'Waves of 3, 3, 4 and 4. Jackal leads wave 2 and Bloodhound wave 4. Between waves you get a few seconds to regroup: use them to climb back to altitude. Order Viper 2 with keys 1 to 4.',
+ start:[300,1500,800,0],
+ map(){return [{t:'zone',x:300,z:-3500,r:3000,label:'NORTHGATE',dash:true}]},
+ setup(){makeWingman();G.ms={wave:0,next:3};radio('Overlord','Viper flight, this is the big one. Bandits from the north.','cmd')},
+ update(dt){const s=G.ms;if(hostileAir()===0&&s.wave<4){s.next-=dt;if(s.next<=0){s.wave++;const n=[3,3,4,4][s.wave-1];spawnWave(n,{ace:s.wave===2?'Jackal':s.wave===4?'Bloodhound':null});radio('Overlord',`Wave ${s.wave} of 4: ${n} bandits.`,'cmd');s.next=5}}},
+ status(){return `Wave  ${G.ms.wave} / 4\nBandits  ${hostileAir()}`},
+ check(){return G.ms.wave>=4&&hostileAir()===0&&!G.planes.some(p=>p.team==='red'&&p.dying)?'win':null}}
+];
+
+/* ---------- Storm Season (Saffron Coast, second campaign) ---------- */
+const SS_WP=[[3600,1300,2600],[2600,1400,-200],[600,1400,-2800],[-100,1300,-4800]];
+const T_MISSIONS=[
+{code:'Sea Lane',kind:'Escort',loc:'Saffron Coast',clock:'09:30',sky:'day',reward:1600,load:'air',
+ text:'Atlas 2 is flying fuel and spare parts up the coast from the fleet to our troops near Tamar. The enemy knows it is coming. Keep it alive the whole way.',
+ obj:['Keep Atlas 2 alive','Escort Atlas 2 to Tamar'],
+ intel:'Three waves will go straight for the cargo plane; the last is led by the ace Cobra. Stay close to Atlas 2 and tell Viper 2 to cover it with key 2.',
+ start:[3800,1500,4200,0],
+ map(){return [{t:'path',pts:SS_WP.map(p=>[p[0],p[2]]),c:'#6fd3ff'},{t:'ally',x:SS_WP[0][0],z:SS_WP[0][2],label:'ATLAS 2'},{t:'zone',x:SS_WP[3][0],z:SS_WP[3][2],r:450,label:'TAMAR'}]},
+ setup(){const w=SS_WP;const cg=spawnAI('cargo','blue',w[0][0],w[0][1],w[0][2],headingTo(w[0][0],w[0][2],w[1][0],w[1][2]),{name:'Atlas 2',role:'cargo',waypoints:w.slice(1).map(p=>V(p[0],p[1],p[2]))});
+   makeWingman();G.ms={cargo:cg,waves:[12,45,80],wi:0};radio('Atlas 2','Viper flight, Atlas 2 is heading up the coast. Stay close.','ally')},
+ update(){const s=G.ms;if(s.wi<3&&G.t>s.waves[s.wi]&&valid(s.cargo)){const n=[2,3,3][s.wi];spawnWave(n,{ref:s.cargo,pref:s.cargo,dist:3400,ace:s.wi===2?'Cobra':null});s.wi++;radio('Overlord',`${n} bandits going for Atlas 2.`,'cmd')}},
+ status(){const c=G.ms.cargo,l=SS_WP[3];const km=c&&c.alive?Math.hypot(c.pos.x-l[0],c.pos.z-l[2])/1000:0;return `Atlas 2 armor  ${pct(c)}%\nTamar  ${km.toFixed(1)} km`},
+ check(){const c=G.ms.cargo;if(!valid(c))return 'lose:Atlas 2 was shot down.';const l=SS_WP[3];return Math.hypot(c.pos.x-l[0],c.pos.z-l[2])<480?'win':null}},
+{code:'Oil Fire',kind:'Airfield strike',loc:'Tamar Air Base',clock:'12:20',sky:'day',reward:1800,load:'strike',
+ text:'Tamar Air Base has refilled its fuel tanks and moved new hangars onto the apron. Burn the fuel and flatten the hangars so the base cannot launch for a week.',
+ obj:['Destroy the 2 fuel tanks','Destroy the 4 hangars','Optional: the 6 parked jets'],
+ intel:'Two SAMs and three flak guns cover the base. Come in fast from the sea, drop on the hangars in one pass, then swing round for the fuel tanks. Fighters scramble once the first bomb lands.',
+ start:[2600,1400,-800,headingTo(2600,-800,700,-4300)],
+ map(){const L=tamarAF();return [...afMap(L),...mk('fuel',L.fuel,'FUEL'),...mk('bldg',L.hangars,'HANGARS'),...mk('jet',L.parked),...mk('aaa',L.aaa),...mk('sam',L.sam.slice(0,2)),{t:'zone',x:L.c.x,z:L.c.z,r:900,label:'TAMAR AIR BASE',dash:true}]},
+ setup(){const L=tamarAF();buildAirfield(L);for(const q of L.parked)site('parked',q.x,q.z,{face:-Math.PI/2});for(const q of L.hangars)site('hangar',q.x,q.z,{face:-Math.PI/2});
+   for(const q of L.fuel)site('fuel',q.x,q.z);for(const q of L.aaa)site('aaa',q.x,q.z);for(const q of L.sam.slice(0,2))site('sam',q.x,q.z);G.ms={w:0};
+   radio('Overlord','Viper 1, Tamar is south-west. Light it up.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&shotsFired()){s.w=1;scr(2);radio('Overlord','Two fighters taking off from Tamar!','cmd')}if(s.w===1&&G.t>110){s.w=2;scr(2)}},
+ status(){return `Fuel tanks  ${2-liveCount('fuel')} / 2\nHangars  ${4-liveCount('hangar')} / 4\nParked jets  ${6-liveCount('parked')} / 6`},
+ check(){return leftOf(['fuel','hangar'])===0?'win':null}},
+{code:'Mirage',kind:'Ace duel',loc:'Dune Sea',clock:'16:00',sky:'day',reward:2000,load:'air',
+ text:'The ace Mirage hunts alone over the Dune Sea, picking off our patrols in the glare of the afternoon sun. Two of his students fly with him today. Bring him down.',
+ obj:['Shoot down Mirage','Shoot down his 2 wingmen'],
+ intel:'Mirage carries extra flares and breaks hard when locked. Wait for him to dump his flares, then fire again. Watch the sun: he likes to dive out of it.',
+ start:[0,1600,3200,0],
+ map(){return [{t:'ace',x:-600,z:-2600,label:'MIRAGE'},{t:'air',x:-200,z:-2300},{t:'air',x:-1000,z:-2300}]},
+ setup(){const ace=spawnAce('Mirage',-600,2000,-2600,Math.PI,{skill:1,msl:10,flares:10,chaff:8,hp:300});
+   [[-200,-2300],[-1000,-2300]].forEach((p,i)=>spawnAI('fighter','red',p[0],1800,p[1],Math.PI,{name:'Student '+(i+1),skill:.65,msl:3,flares:2,chaff:2,tactic:'flank',side:i?1:-1}));
+   makeWingman();G.ms={ace};radio('Mirage',ACE_TAUNT.Mirage,'enemy')},
+ status(){return `Mirage armor  ${pct(G.ms.ace)}%\nOther bandits  ${G.planes.filter(p=>p.team==='red'&&valid(p)&&p!==G.ms.ace).length}`},
+ check(){return hostileAir()===0&&!G.planes.some(p=>p.team==='red'&&p.dying)?'win':null}},
+{code:'Tanker War',kind:'Naval strike',loc:'Saffron Gulf',clock:'13:50',sky:'day',reward:2100,load:'strike',
+ text:'Four enemy supply ships are crossing the gulf under the guns of a destroyer. Sink the supply ships before they reach the far shore.',
+ obj:['Sink the 4 supply ships','Optional: sink the destroyer'],
+ intel:'The supply ships have no guns, but the destroyer covers them with SAMs out to 3.5 km. Cruise missiles let you hit from outside that reach; bombs finish the job. Fighters show up after the first hit.',
+ start:[3000,1500,3600,0],
+ ships:[['tanker',4400,-1600,-1.4,0,5],['tanker',4900,-2200,-1.4,0,5],['tanker',5400,-2800,-1.4,0,5],['tanker',5900,-3400,-1.4,0,5],['destroyer',4800,-2900,-1.3,.004,6]],
+ map(){return [...this.ships.map(s=>({t:'ship',x:s[1],z:s[2],label:s[0]==='destroyer'?'DESTROYER':''})),{t:'zone',x:5100,z:-2500,r:1900,label:'CONVOY',dash:true}]},
+ setup(){for(const s of this.ships)G.grounds.push(new Ground(s[0],s[1],s[2],{heading:s[3],turn:s[4],speed:s[5]}));G.ms={w:0};radio('Overlord','Viper 1, the supply ships are crossing the gulf to the north-east.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&(G.t>45||shotsFired())){s.w=1;scr(2)}if(s.w===1&&G.t>120){s.w=2;scr(2,{ace:'Barracuda'})}},
+ status(){return `Supply ships sunk  ${4-liveCount('tanker')} / 4\nDestroyer  ${liveCount('destroyer')?'afloat':'sunk'}`},
+ check(){return liveCount('tanker')===0?'win':null}},
+{code:'Desert Fox',kind:'Night canyon run',loc:'Red Rock Canyon',clock:'02:30',sky:'night',reward:2600,load:'strike',
+ text:'At the north end of Red Rock Canyon the enemy has hidden two SAM launchers and a radar that watch the whole coast. Thread the canyon in the dark, under their radar, and destroy all three.',
+ obj:['Stay below 1,000 ft until the radar is gone','Destroy the radar','Destroy both SAM launchers'],
+ intel:'Press N for night vision and follow the gates up the canyon. Above 1,000 ft the radar starts tracking you; at 100% the mission fails. Kill the radar first, then the SAMs cannot see you coming.',
+ start:[canyonX(5300),150,5300,Math.atan2(-canyonDX(5300),1)],
+ map(){const pts=[];for(let z=5600;z>=-5200;z-=400)pts.push([canyonX(z),z]);
+   return [{t:'path',pts,c:'#ffb547'},{t:'radar',x:canyonX(-4600)+60,z:-4600},{t:'sam',x:canyonX(-4300)-80,z:-4300},{t:'sam',x:canyonX(-5000)+80,z:-5000},{t:'zone',x:canyonX(-4600),z:-4600,r:900,label:'SAM SITE',dash:true}]},
+ setup(){for(let z=4400;z>=-3600;z-=1000)addRing(V(canyonX(z),150,z),42,Math.atan2(-canyonDX(z),1));
+   site('radar',canyonX(-4600)+60,-4600);site('sam',canyonX(-4300)-80,-4300);site('sam',canyonX(-5000)+80,-5000);site('aaa',canyonX(-4800),-4800);
+   G.ms={detect:0,warned:false};radio('Overlord','Viper 1, you are in the canyon. Night vision on, stay low.','cmd')},
+ update(dt){const s=G.ms,P=G.player;if(!valid(P)||liveCount('radar')===0)return;
+   if(P.pos.y>305){s.detect+=dt*.26/P.stealth;if(!s.warned&&s.detect>.35){s.warned=true;radio('Overlord','They are painting you! Get back down!','cmd')}}else s.detect=Math.max(0,s.detect-dt*.1);
+   G.maxDetect=Math.max(G.maxDetect,s.detect)},
+ status(){return `Radar detection  ${Math.round(Math.min(1,G.ms.detect)*100)}%\nRadar  ${liveCount('radar')?'active':'destroyed'}\nSAM launchers left  ${liveCount('sam')} / 2`},
+ check(){if(G.ms.detect>=1&&liveCount('radar')>0)return 'lose:The radar spotted you and the coast went on alert.';return leftOf(['radar','sam'])===0?'win':null}}
+];
+
+/* ---------- AH-64D: Shadow Ops (second helicopter campaign) ---------- */
+const HS_MISSIONS=[
+{code:'Hover Drill',kind:'Training',loc:'Kestrel River',clock:'07:10',sky:'day',reward:600,load:'rocket',
+ text:'A short refresher in the AH-64. Fly low through the river gates, then use the 30 mm gun and rockets on four old trucks parked at the range.',
+ obj:['Fly through the 5 river gates','Destroy the 4 target trucks'],
+ intel:'Let go of climb and descend and the helicopter holds its height over the ground by itself, so you can just steer. Hover by pulling the stick back. The gun fires where the small cross points; rockets fly straight to it.',
+ get start(){const x=2250,z=5250;return [x,Math.max(groundAt(x,z),0)+40,z,headingTo(x,z,1950,4300)]},
+ range(){return lay('hs1',()=>{const C=findLand(-300,-700,500);return around(C,[[0,0],[50,30],[-45,35],[30,-50]])})},
+ map(){return [{t:'path',pts:RIVER_N,c:'#6fd3ff'},...mk('truck',this.range(),'RANGE')]},
+ setup(){gatesAlong(RIVER_N,1100,30,32);while(G.rings.length>5){const r=G.rings.pop();scene.remove(r.mesh)}for(const q of this.range())site('truck',q.x,q.z,{name:'Target truck'});
+   radio('Range Control','Reaper 1, gates are up. Nice and easy.','cmd')},
+ status(){return `River gates  ${G.rings.filter(r=>r.passed).length} / ${G.rings.length}\nTarget trucks  ${4-leftOf(['truck'])} / 4`},
+ check(){return G.rings.every(r=>r.passed)&&leftOf(['truck'])===0?'win':null}},
+{code:'Pickup',kind:'Rescue',loc:'Millbrook Hills',clock:'15:30',sky:'day',reward:1400,load:'rocket',
+ text:'Viper 3 ejected over the hills west of Millbrook and is hiding in a ravine. Clear the gun sites around him, then land next to the green ring and hold steady while he climbs aboard.',
+ obj:['Destroy the 3 gun sites near the pilot','Land at the pickup point and hold for 6 seconds'],
+ intel:'The guns cannot see you below 70 meters. Pop up, fire a guided missile, and drop back down. For the pickup, slow to a hover over the ring and use the air brake to settle onto the ground.',
+ spot(){return lay('hs2',()=>findLand(-2600,-300,500))},
+ guns(){const S=this.spot();return around(S,[[420,120],[-380,300],[60,-460]]).map(p=>findLand(p.x,p.z))},
+ get start(){const x=-600,z=2400;return [x,Math.max(groundAt(x,z),0)+45,z,headingTo(x,z,-2600,-300)]},
+ map(){const S=this.spot();return [{t:'zone',x:S.x,z:S.z,r:160,label:'VIPER 3'},...this.guns().map(q=>({t:'aaa',x:q.x,z:q.z}))]},
+ setup(){const S=this.spot();for(const q of this.guns())site('aaa',q.x,q.z);addRing(V(S.x,Math.max(groundAt(S.x,S.z),0)+12,S.z),26,0);G.ms={hold:0,said:0};
+   radio('Viper 3','Reaper, this is Viper 3. I can hear guns all around me. Please hurry.','ally')},
+ update(dt){const s=G.ms,P=G.player,S=this.spot();if(!valid(P))return;
+   const near=Math.hypot(P.pos.x-S.x,P.pos.z-S.z)<150&&agl(P)<16&&P.speed<12;
+   if(liveCount('aaa')===0&&near){s.hold+=dt;if(s.said<2&&s.hold>1){s.said=2;radio('Viper 3','I see you! Coming out now!','ally')}}else s.hold=Math.max(0,s.hold-dt*.5);
+   if(s.said===0&&liveCount('aaa')===0){s.said=1;radio('Overlord','Guns are down, Reaper 1. Go get him.','cmd')}},
+ status(){const P=G.player,S=this.spot();return `Gun sites left  ${liveCount('aaa')} / 3\nPickup  ${liveCount('aaa')?'clear the guns first':Math.round(Math.min(6,G.ms.hold))+' / 6 s'}${valid(P)&&!liveCount('aaa')?'\nDistance  '+Math.round(Math.hypot(P.pos.x-S.x,P.pos.z-S.z))+' m':''}`},
+ check(){return G.ms.hold>=6?'win':null}},
+{code:'Tank Busters',kind:'Convoy hunt',loc:'Millbrook Road',clock:'10:40',sky:'day',reward:1700,load:'rocket',
+ text:'A long column of ten armored supply trucks is grinding up the Millbrook road toward Ridgeway. Hunt it down before it gets there.',
+ obj:['Destroy at least 7 of the 10 trucks','Do not let 4 trucks reach Ridgeway'],
+ intel:'Come up behind the column and walk the gun along it. Rockets in a long burst are deadly on a line of trucks. Two gun sites sit beside the road: below 70 meters they cannot see you.',
+ path(){return TH.roadPaths[2]},
+ get start(){const P=this.path(),a=P[0];const x=a.x+300,z=a.z+700;return [x,Math.max(groundAt(x,z),0)+50,z,headingTo(x,z,P[20].x,P[20].z)]},
+ guns(){const P=this.path(),n=P.length;return [P[Math.floor(n*.4)],P[Math.floor(n*.7)]].map(p=>findLand(p.x-110,p.z+80))},
+ map(){const P=this.path(),E=P[P.length-1];return [{t:'path',pts:P.map(p=>[p.x,p.z]),c:'#ff5149'},{t:'truck',x:P[12].x,z:P[12].z,label:'COLUMN'},...this.guns().map(q=>({t:'aaa',x:q.x,z:q.z})),{t:'zone',x:E.x,z:E.z,r:350,label:'RIDGEWAY'}]},
+ setup(){const path=this.path();for(let i=0;i<10;i++){const pi=24-i*2,p=path[pi],n=path[pi+1];G.grounds.push(new Ground('truck',p.x,p.z,{path,pi:pi+1,speed:11,heading:Math.atan2(n.x-p.x,-(n.z-p.z)),name:'Truck '+(i+1)}))}
+   for(const q of this.guns())site('aaa',q.x,q.z);radio('Overlord','Reaper 1, ten trucks on the Millbrook road. Get them.','cmd')},
+ trucks(){return G.grounds.filter(g=>g.kind==='truck')},
+ status(){const t=this.trucks();return `Trucks destroyed  ${t.filter(g=>!g.alive&&!g.escaped).length} / 10 (need 7)\nTrucks escaped  ${t.filter(g=>g.escaped).length}`},
+ check(){const t=this.trucks();if(t.filter(g=>g.escaped).length>=4)return 'lose:Four trucks got through to Ridgeway.';return t.filter(g=>!g.alive&&!g.escaped).length>=7?'win':null}},
+{code:'Harbor Raid',kind:'Ship hunt',loc:'Dunmore Harbor',theater:'saffron',clock:'05:50',sky:'dawn',reward:2000,load:'rocket',
+ text:'Three supply ships are tied up off Dunmore, unloading ammunition. Slip in at dawn, low over the water, and sink all three before they finish.',
+ obj:['Sink the 3 supply ships','Optional: knock out the 3 gun sites on the shore'],
+ intel:'Each supply ship takes two guided missiles. The shore guns cannot see you below 70 meters over the water. Fighters will come looking for you after a minute, so work fast.',
+ get start(){const x=2600,z=-1200;return [x,Math.max(groundAt(x,z),0)+40,z,headingTo(x,z,3300,-2900)]},
+ ships:[['tanker',3300,-2700,-Math.PI/2,0,0],['tanker',3500,-3100,-Math.PI/2,0,0],['tanker',3250,-3500,-Math.PI/2,0,0]],
+ guns(){const T=TH.townPos[2];return [[250,0],[-200,300],[0,-350]].map(o=>findLand(T.x+o[0],T.z+o[1]))},
+ map(){return [...this.ships.map(s=>({t:'ship',x:s[1],z:s[2]})),...this.guns().map(q=>({t:'aaa',x:q.x,z:q.z})),{t:'zone',x:3350,z:-3100,r:700,label:'HARBOR',dash:true}]},
+ setup(){for(const s of this.ships)G.grounds.push(new Ground(s[0],s[1],s[2],{heading:s[3],turn:s[4],speed:s[5]}));for(const q of this.guns())site('aaa',q.x,q.z);G.ms={w:0};
+   radio('Overlord','Reaper 1, the ships are off Dunmore. Stay on the water.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&G.t>65){s.w=1;scr(2);radio('Overlord','Two fighters coming. Viper 2 is on them.','cmd')}},
+ status(){return `Supply ships sunk  ${3-liveCount('tanker')} / 3\nShore guns left  ${liveCount('aaa')} / 3`},
+ check(){return liveCount('tanker')===0?'win':null}},
+{code:'Blackout',kind:'Night radar hunt',loc:'Kestrel Valley',clock:'00:40',sky:'night',reward:2400,load:'rocket',
+ text:'Four radar stations watch the valley for tomorrow\'s big strike. Fly through the night, stay hidden below their coverage, and knock out every one.',
+ obj:['Destroy the 4 radar stations','Do not let them detect you for too long'],
+ intel:'Press N for night vision. Within 3 km of a working radar, flying above 120 meters raises the detection meter; at 100% the mission fails. Guided missiles lock from 4.5 km: climb just enough to fire, then drop back down.',
+ L(){return lay('hs5',()=>[findLand(-1800,600,700),findLand(1300,-900,700),findLand(-600,-2600,700),findLand(1900,-3600,700)])},
+ get start(){const x=500,z=3800;return [x,Math.max(groundAt(x,z),0)+40,z,0]},
+ map(){return mk('radar',this.L(),'RADARS')},
+ setup(){for(const q of this.L())site('radar',q.x,q.z);for(const q of this.L().slice(1,3))site('aaa',q.x+160,q.z+120);G.ms={detect:0,warned:false};
+   radio('Overlord','Reaper 1, four radars. Stay in the weeds.','cmd')},
+ update(dt){const s=G.ms,P=G.player;if(!valid(P))return;const near=G.grounds.some(g=>g.kind==='radar'&&g.alive&&Math.hypot(g.pos.x-P.pos.x,g.pos.z-P.pos.z)<3000);
+   if(near&&agl(P)>120){s.detect+=dt*.12;if(!s.warned&&s.detect>.4){s.warned=true;radio('Overlord','A radar is tracking you! Get lower!','cmd')}}else s.detect=Math.max(0,s.detect-dt*.08);G.maxDetect=Math.max(G.maxDetect,s.detect)},
+ status(){return `Radars left  ${liveCount('radar')} / 4\nDetection  ${Math.round(Math.min(1,G.ms.detect)*100)}%`},
+ check(){if(G.ms.detect>=1&&liveCount('radar')>0)return 'lose:The radars tracked you and the valley went on alert.';return liveCount('radar')===0?'win':null}}
+];
+
+/* ---------- Bomber Command (B-1B and B-52H) ---------- */
+const BC_MISSIONS=[
+{code:'Sprint',kind:'Timed strike',loc:'Ridgeway',pilot:'lancer',clock:'12:00',sky:'day',reward:1700,load:'strike',
+ text:'The enemy is moving its fuel reserve out of Ridgeway in four minutes. Take the B-1B in at full speed and destroy the fuel farm and its two radars before the trucks roll.',
+ obj:['Destroy the 6 fuel tanks','Destroy both radar stations','Finish within 4:00'],
+ intel:'Use the afterburner to get there fast. Cruise missiles take out the radars from 9.5 km while you line up a bomb run over the fuel farm.',
+ start:[2400,1700,5200,0],
+ L(){return lay('bc1',()=>{const C=findLand(700,-1500,600);return {c:C,fuel:around(C,[[-45,-30],[0,-30],[45,-30],[-45,30],[0,30],[45,30]]),radar:[findLand(-200,-2300,700),findLand(1700,-1000,700)],aaa:around(C,[[300,100],[-280,-200]])}})},
+ map(){const L=this.L();return [...mk('fuel',L.fuel,'FUEL FARM'),...mk('radar',L.radar),...mk('aaa',L.aaa)]},
+ setup(){const L=this.L();for(const q of L.fuel)site('fuel',q.x,q.z);for(const q of L.radar)site('radar',q.x,q.z);for(const q of L.aaa)site('aaa',q.x,q.z);G.ms={w:0};
+   radio('Overlord','Bone 1, four minutes on the clock. Burners.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&G.t>60){s.w=1;scr(2)}},
+ status(){return `Fuel tanks  ${6-liveCount('fuel')} / 6\nRadars left  ${liveCount('radar')} / 2\nTime left  ${fmtTime(Math.max(0,240-G.t))}`},
+ check(){if(leftOf(['fuel','radar'])===0)return 'win';return G.t>240?'lose:The fuel convoy got away.':null}},
+{code:'Thunder Road',kind:'Carpet bombing',loc:'Millbrook Road',pilot:'b52',clock:'15:00',sky:'day',reward:1900,load:'strike',
+ text:'An armored column has stopped for fuel on the Millbrook road, parked nose to tail. One long stick of bombs from the B-52 can end it.',
+ obj:['Destroy at least 10 of the 12 parked trucks','Destroy the 2 fuel tanks'],
+ intel:'Line up along the road so the column runs straight under you, then hold fire. Each bomb hits everything within about 60 meters. Viper 2 is flying escort against the fighters.',
+ path(){return TH.roadPaths[2]},
+ get start(){const P=this.path(),a=P[0];const x=a.x+2500,z=a.z+2800;return [x,2000,z,headingTo(x,z,a.x,a.z)]},
+ spots(){const P=this.path(),n=P.length,i0=Math.floor(n*.45);return {truck:Array.from({length:12},(_,i)=>P[i0+i]),fuel:[findLand(P[i0+3].x+90,P[i0+3].z),findLand(P[i0+8].x+90,P[i0+8].z)]}},
+ map(){const S=this.spots();return [{t:'path',pts:this.path().map(p=>[p.x,p.z]),c:'#ff5149'},...mk('truck',S.truck,'COLUMN'),...mk('fuel',S.fuel)]},
+ setup(){const S=this.spots(),P=this.path();S.truck.forEach((p,i)=>{const nx=P[Math.min(P.length-1,P.indexOf(p)+1)];site('truck',p.x,p.z,{face:Math.atan2(nx.x-p.x,-(nx.z-p.z)),name:'Parked truck'})});for(const q of S.fuel)site('fuel',q.x,q.z);
+   G.ms={w:0};radio('Overlord','Titan 1, the column is parked on the Millbrook road. One good pass.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&G.t>70){s.w=1;scr(2)}},
+ status(){return `Trucks destroyed  ${12-liveCount('truck')} / 12 (need 10)\nFuel tanks  ${2-liveCount('fuel')} / 2`},
+ check(){return 12-liveCount('truck')>=10&&liveCount('fuel')===0?'win':null}},
+{code:'Harbor Lights',kind:'Night naval strike',loc:'Saffron Gulf',theater:'saffron',pilot:'lancer',clock:'21:30',sky:'night',reward:2300,load:'strike',
+ text:'Two frigates are guarding two ammunition ships in the gulf tonight. Sink all four with the B-1B\'s cruise missiles and bombs.',
+ obj:['Sink both frigates','Sink both ammunition ships'],
+ intel:'Frigates fire SAMs out to 3.5 km. Hit them with cruise missiles from 9.5 km first; the ammunition ships have no guns and can be bombed. Night vision is on N.',
+ start:[3000,1700,3600,0],
+ ships:[['frigate',4500,-1700,2,.012,6],['frigate',5600,-2900,-1,-.01,6],['tanker',5000,-2300,1.2,.005,4],['tanker',5300,-3500,-1.6,-.005,4]],
+ map(){return [...this.ships.map(s=>({t:'ship',x:s[1],z:s[2]})),{t:'zone',x:5100,z:-2600,r:1700,label:'SHIPS',dash:true}]},
+ setup(){for(const s of this.ships)G.grounds.push(new Ground(s[0],s[1],s[2],{heading:s[3],turn:s[4],speed:s[5]}));G.ms={w:0};radio('Overlord','Bone 1, four ships north-east. Night vision on.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&(G.t>50||shotsFired())){s.w=1;scr(2)}},
+ status(){return `Frigates sunk  ${2-liveCount('frigate')} / 2\nAmmunition ships sunk  ${2-liveCount('tanker')} / 2`},
+ check(){return leftOf(['frigate','tanker'])===0?'win':null}},
+{code:'Final Word',kind:'Final strike',loc:'Tamar Air Base',theater:'saffron',pilot:'b52',clock:'17:30',sky:'dusk',reward:3500,load:'strike',
+ text:'Tamar Air Base is the last enemy airfield on the coast. Close it for good: every parked jet, every hangar, the fuel and the radar, with fighters and the ace Diablo trying to stop you.',
+ obj:['Destroy the 6 parked jets','Destroy the 4 hangars','Destroy the 2 fuel tanks'],
+ intel:'Knock out the SAMs with cruise missiles first, then make two long bomb runs: one down the line of jets, one along the hangars. Viper 2 flies escort.',
+ start:[1000,2200,2600,0],
+ map(){const L=tamarAF();return [...afMap(L),...mk('jet',L.parked,'JETS'),...mk('bldg',L.hangars,'HANGARS'),...mk('fuel',L.fuel),...mk('sam',L.sam),...mk('aaa',L.aaa)]},
+ setup(){const L=tamarAF();buildAirfield(L);for(const q of L.parked)site('parked',q.x,q.z,{face:-Math.PI/2});for(const q of L.hangars)site('hangar',q.x,q.z,{face:-Math.PI/2});
+   for(const q of L.fuel)site('fuel',q.x,q.z);for(const q of L.sam)site('sam',q.x,q.z);for(const q of L.aaa)site('aaa',q.x,q.z);G.ms={w:0};
+   radio('Overlord','Titan 1, this is the last one. Close Tamar for good.','cmd')},
+ update(){const s=G.ms;if(s.w===0&&G.t>40){s.w=1;scr(2)}if(s.w===1&&G.t>120){s.w=2;scr(2,{ace:'Diablo'})}},
+ status(){return `Parked jets  ${6-liveCount('parked')} / 6\nHangars  ${4-liveCount('hangar')} / 4\nFuel tanks  ${2-liveCount('fuel')} / 2`},
+ check(){return leftOf(['parked','hangar','fuel'])===0?'win':null}}
+];
+
 const CAMPAIGNS=[
   {id:'kestrel',name:'Kestrel Valley',theater:'kestrel',missions:K_MISSIONS,blurb:'Green valleys, a river gorge and the ace Crimson 1. Flown from Kestrel Air Base.'},
   {id:'saffron',name:'Saffron Coast',theater:'saffron',missions:S_MISSIONS,blurb:'Desert canyons, open sea and a flying fortress. Flown from the carrier RESOLUTE.',lockNote:'Finish Knife Fight (Kestrel mission 3) to unlock.'},
   {id:'heli',name:'AH-64D Attack Helicopter',theater:'kestrel',pilot:'heli',medal:'rotor',missions:H_MISSIONS,blurb:'Attack helicopter. Fly low and slow with guided missiles, rockets and a 30 mm gun: convoys, missile sites and ships.'},
   {id:'lancer',name:'B-1B Bomber',theater:'kestrel',pilot:'lancer',medal:'bone',missions:L_MISSIONS,blurb:'Supersonic bomber. Airfield raids, a low-level dash under the radar and the strike on enemy headquarters.'},
-  {id:'strato',name:'B-52H Bomber',theater:'kestrel',pilot:'b52',medal:'titan',missions:B_MISSIONS,blurb:'Heavy bomber. Cruise missiles from 9 km away, carpet bombing, and the race to stop a second Leviathan.'}
+  {id:'strato',name:'B-52H Bomber',theater:'kestrel',pilot:'b52',medal:'titan',missions:B_MISSIONS,blurb:'Heavy bomber. Cruise missiles from 9 km away, carpet bombing, and the race to stop a second Leviathan.'},
+  {id:'north',name:'Northern Front',theater:'kestrel',missions:N_MISSIONS,blurb:'Back to Kestrel Valley: drone hunts, a convoy, three raids on the base, a rebuilt missile site and a last stand over Northgate.'},
+  {id:'storm',name:'Storm Season',theater:'saffron',missions:T_MISSIONS,blurb:'More of the Saffron Coast: a cargo escort, an airfield on fire, the ace Mirage, a tanker war and a night canyon run.'},
+  {id:'shadow',name:'AH-64D: Shadow Ops',theater:'kestrel',pilot:'heli',missions:HS_MISSIONS,blurb:'More helicopter missions: a refresher, a pilot rescue, a ten-truck column, a harbor raid at dawn and a night radar hunt.'},
+  {id:'bomber2',name:'Bomber Command',theater:'kestrel',missions:BC_MISSIONS,blurb:'B-1B and B-52H missions: a race against the clock, a parked column, ships at night and the strike that closes Tamar.'}
 ];
 const CAMP=Object.fromEntries(CAMPAIGNS.map(c=>[c.id,c]));
 for(const c of CAMPAIGNS)c.missions.forEach((m,i)=>{m.theater=m.theater||c.theater;if(c.pilot)m.pilot=m.pilot||c.pilot;m.cid=c.id;m.idx=i});
@@ -2446,7 +2711,7 @@ function playerUpdate(P,dt){
   if(!valid(P.target)){P.target=bestTarget(P);P.lockT=0}
   const t=P.target;let locking=false,locked=false;
   if(t&&isMsl(sel)&&(!WEAP[sel].ground||t.isGround)){
-    const W=WEAP[sel],d=P.pos.distanceTo(t.pos),off=offAngle(P,t.pos),lt=W.lock*G.pstats.lockMul;
+    const W=WEAP[sel],d=P.pos.distanceTo(t.pos),off=offAngle(P,t.pos),lt=W.lock*G.pstats.lockMul*(P.heli?.55:1);
     if(d<W.range&&off<W.cone){P.lockT+=dt;locking=true}else P.lockT=Math.max(0,P.lockT-dt*2);
     locked=P.lockT>=lt;if(locked)locking=false;P.lockFrac=clamp(P.lockT/lt,0,1);
   }else{P.lockT=0;P.lockFrac=0}
@@ -3281,7 +3546,7 @@ function update(dt,rdt){
     if(p!==P)aiUpdate(p,dt);
     if(p===P&&G.autoland)autoLandFly(P,dt);else p.flight(dt);
     if(p===P&&CARRIER&&checkDeck(P)){if(P.alive)P.sync();continue}
-    {const gh=surfaceAt(p.pos.x,p.pos.z)+2.2;if(p.pos.y<gh){if(p.heli&&p.vel.y>-12&&Math.abs(p.bank||0)<.7){p.pos.y=gh;if(p.vel.y<0)p.vel.y=0}else{crash(p);continue}}}
+    {const gh=surfaceAt(p.pos.x,p.pos.z)+2.2;if(p.pos.y<gh){if(p.heli&&(p===P||(p.vel.y>-12&&Math.abs(p.bank||0)<.7))){p.pos.y=gh;if(p.vel.y<0)p.vel.y=0}else{crash(p);continue}}}
     if(p.retreat&&Math.hypot(p.pos.x,p.pos.z)>7600){removePlane(p);radio('Overlord',`${p.name||'A bandit'} got away.`,'cmd',true);continue}
     if(p!==P&&p.hp<p.maxHp*.4){p.smokeT-=dt;if(p.smokeT<=0){p.smokeT=.06;SMOKE.emit(p.pos.x,p.pos.y,p.pos.z,0,0,0,1.6,4,20,.2,.19,.18,.5,.5,1)}}
     airFX(p,dt);p.sync();
