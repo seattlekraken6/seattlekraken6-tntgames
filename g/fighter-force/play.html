@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Fighter Force: free 3D air combat game. Fly the F-16, F-15, F-15E, F-14, F/A-18, F-4, F-5, AV-8B, A-10, F-35 and F-22, plus campaigns in the AH-64D, B-1B and B-52H.">
+<meta name="description" content="Fighter Force: free 3D air combat game. Fly the F-16, F-15, F-15E, F-14, F/A-18, F-4, F-5, AV-8B, A-6E, A-10, F-35 and F-22, plus campaigns in the AH-64D, B-1B and B-52H.">
 <title>Fighter Force</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -201,8 +201,7 @@ kbd{font:400 13px var(--f-mono);border:1px solid var(--line);padding:1px 6px;bac
     <button class="tb" data-k="tgt" aria-label="Next target">TGT</button>
     <button class="tb" data-k="wpn" aria-label="Switch weapon">WPN</button>
     <button class="tb" data-k="pause" aria-label="Pause">II</button>
-    <button class="tb" data-k="flr" aria-label="Flares">FLR</button>
-    <button class="tb" data-k="chf" aria-label="Chaff">CHF</button>
+    <button class="tb" data-k="flr" aria-label="Countermeasures">CM</button>
     <button class="tb" data-k="cam" aria-label="Camera">CAM</button>
     <button class="tb" data-k="brake" aria-label="Air brake">BRK</button>
     <button class="tb" data-k="boost" aria-label="Afterburner">BST</button>
@@ -320,7 +319,7 @@ kbd{font:400 13px var(--f-mono);border:1px solid var(--line);padding:1px 6px;bac
           <tr><td>Wingman</td><td>D-pad up attack · left cover · right engage · down form up</td></tr>
           <tr><th colspan="2">Touch</th></tr>
           <tr><td>Fly</td><td>Drag the round pad on the left</td></tr>
-          <tr><td>Buttons</td><td>Hold GUN, FIRE, BST, BRK · tap WPN, FLR, CHF, TGT, CAM, CMD</td></tr>
+          <tr><td>Buttons</td><td>Hold GUN, FIRE, BST, BRK · tap WPN, CM, TGT, CAM, CMD</td></tr>
           <tr><th colspan="2">Combat tips</th></tr>
           <tr><td>Lock on</td><td>Keep the target inside the big circle until the box turns solid red, then fire. The dashed circle is the wider radar-missile seeker.</td></tr>
           <tr><td>Bombs</td><td>Put the amber bomb circle on the target and release.</td></tr>
@@ -384,7 +383,7 @@ const store={get(k,d){try{const v=localStorage.getItem('ff_'+k);return v?JSON.pa
 const ACTIONS=[
   ['stickFwd','Stick forward','KeyW'],['stickBack','Stick back','KeyS'],['rollLeft','Roll left','KeyA'],['rollRight','Roll right','KeyD'],
   ['yawLeft','Rudder left','KeyQ'],['yawRight','Rudder right','KeyE'],['boost','Afterburner','ShiftLeft'],['brake','Air brake','KeyZ'],
-  ['gun','Guns','Space'],['fire','Fire weapon','KeyF'],['weapon','Switch weapon','KeyR'],['flares','Flares','KeyX'],['chaff','Chaff','KeyV'],
+  ['gun','Guns','Space'],['fire','Fire weapon','KeyF'],['weapon','Switch weapon','KeyR'],['flares','Countermeasures','KeyX'],['chaff','Countermeasures (2nd key)','KeyV'],
   ['target','Next target','KeyT'],['camera','Camera','KeyC'],['nvg','Night vision','KeyN'],['mute','Mute sound','KeyM']];
 const DEFAULT_KEYS=Object.fromEntries(ACTIONS.map(a=>[a[0],a[2]]));
 const settings=Object.assign({diff:0,invert:false,assist:true,sens:1,gfx:true,killcam:true,sound:true,music:.5,voice:true,quality:'high',callsign:'Viper'},store.get('settings',{}));
@@ -408,6 +407,8 @@ const JETS={
     blurb:'Enemy radars and missiles take almost twice as long to lock on to it.',bars:{Speed:8,Agility:8,Armor:5,Weapons:5,Stealth:10}},
   valkyrie:{name:'F-22A',role:'Top-tier fighter',price:12000,cruise:258,max:395,min:115,pitch:1.68,roll:3.8,yaw:.65,hp:130,msl:30,ammo:1800,cm:24,bombs:14,gunDmg:7,stealth:1.3,
     blurb:'The best jet in the wing: stealthy, fastest, most agile and heavily armed.',bars:{Speed:10,Agility:10,Armor:7,Weapons:8,Stealth:6}},
+  heavy:{name:'A-6E',role:'Heavy attack',price:4500,cruise:185,max:265,min:85,pitch:1.05,roll:2.2,yaw:.45,hp:150,msl:8,ammo:0,cm:26,bombs:18,gunDmg:5,stealth:.9,bombX:2.2,bombDmg:2.6,
+    blurb:'The slowest jet in the wing and it has no gun, but its bombs are devastating: each one flattens everything in a 140-meter circle.',bars:{Speed:2,Agility:3,Armor:8,Weapons:10,Stealth:2}},
   tiger:{name:'F-5E',role:'Light fighter',price:1000,cruise:215,max:320,min:100,pitch:1.65,roll:3.9,yaw:.65,hp:70,msl:12,ammo:1100,cm:14,bombs:6,gunDmg:5,stealth:1.2,
     blurb:'Tiny and nimble. Hard to hit and deadly in a turning fight, but it carries very little.',bars:{Speed:5,Agility:9,Armor:3,Weapons:3,Stealth:4}},
   phantom:{name:'F-4E',role:'Veteran',price:1500,cruise:235,max:360,min:125,pitch:1.2,roll:2.6,yaw:.5,hp:120,msl:20,ammo:1200,cm:16,bombs:14,gunDmg:6,stealth:.85,
@@ -940,6 +941,8 @@ const JSPEC={
     wing:[[1.2,-2.4],[7.3,3.1],[7.3,4.3],[1.2,5.2]],fin:[[3.6,0],[5.9,2.9],[7,2.9],[7.3,0]],stab:[[.8,5.1],[3.9,6.7],[3.9,7.7],[.8,7.7]]},
   valkyrie:{type:'F-22A',body:0x7c868f,dark:0x434b53,accent:0x5e6770,len:17,fw:1.32,facet:true,finX:1.6,cant:.5,intake:[1,1.3,5.6],noz:[[-.85,0],[.85,0]],
     wing:[[1.5,-3.4],[9,3.6],[9,4.5],[1.5,5.6]],fin:[[3.9,0],[6.4,3.4],[7.7,3.4],[7.9,0]],stab:[[.9,5.8],[4.8,7.7],[4.8,8.7],[.9,8.7]]},
+  heavy:{type:'A-6E',body:0x7d868c,dark:0x474f55,accent:0x5b646a,len:16.5,fw:1.35,intake:[1.2,1.3,3.6],intakeY:-.35,noz:[[-.95,-.3],[.95,-.3]],nozZ:4.2,
+    wing:[[1.4,-1.2],[8.2,2.4],[8.2,3.6],[1.4,4.4]],fin:[[3.6,0],[6.4,3.9],[7.6,3.9],[8.1,0]],stab:[[.9,6.2],[4.2,7.6],[4.2,8.6],[.9,8.8]]},
   tiger:{type:'F-5E',body:0xb9ad94,dark:0x6c6452,accent:0x8f4d32,len:12,fw:.82,intake:[.7,.9,3.6],intakeY:-.2,noz:[[-.45,0],[.45,0]],
     wing:[[.8,-.6],[4.6,2],[4.6,2.6],[.8,3.6]],lerx:[[.45,-4.6],[1,-1.4],[1,.8],[.45,.8]],fin:[[2.2,0],[4.6,3.2],[5.6,3.2],[6,0]],stab:[[.6,4.3],[2.8,5.4],[2.8,6],[.6,6]]},
   phantom:{type:'F-4E',body:0x6f7a5c,dark:0x3f4634,accent:0x8a7650,len:17,fw:1.15,intake:[1,1.3,5],intakeY:-.2,gun:true,noz:[[-.7,-.2],[.7,-.2]],
@@ -1590,7 +1593,7 @@ function updateMissile(m,dt){
 const BOMB_G=22;
 function dropBomb(P){
   if(P.load.bomb<=0)return;P.load.bomb--;P.up(_b);
-  const b={pos:P.pos.clone().addScaledVector(_b,-2.2),prev:new V3(),vel:P.vel.clone(),owner:P,alive:true,t:0,mesh:buildBomb()};
+  const b={pos:P.pos.clone().addScaledVector(_b,-2.2),prev:new V3(),vel:P.vel.clone(),owner:P,alive:true,t:0,mesh:buildBomb(),bx:P.st&&P.st.bombX||1,bd:P.st&&P.st.bombDmg||1};if(b.bx>1)b.mesh.scale.setScalar(1.6);
   b.vel.y-=6;scene.add(b.mesh);G.bombs.push(b);Sfx.burst(.15,.12,'lowpass',500,1);
 }
 function fireRocket(P){
@@ -1615,7 +1618,7 @@ function updateBombs(dt){
     b.mesh.position.copy(b.pos);_a.copy(b.vel).normalize();b.mesh.quaternion.setFromUnitVectors(NZ,_a);
     let hit=b.pos.y<surfaceAt(b.pos.x,b.pos.z);
     if(!hit)for(const g of G.grounds){if(g.alive&&hitUnit(g,b.prev,b.pos,3)){hit=true;break}}
-    if(hit||b.t>30)projImpact(b,62,340);
+    if(hit||b.t>30){if(b.bx>1){explode(b.pos,3.2);G.shake=Math.min(1.5,(G.shake||0)+.6)}projImpact(b,62*b.bx,340*b.bd);}
   }
   G.bombs=G.bombs.filter(b=>b.alive);
 }
@@ -2633,7 +2636,7 @@ const TUT=[
   {t:()=>'Guns. A target drone is ahead. Put the small lead circle on it and fire.',k:()=>hintFor(`Hold ${kn('gun')} or left mouse`,'Hold RT','Hold GUN'),init:(P,s)=>{s.drone=tutDrone(P)},done:(P,dt,s)=>!valid(s.drone)},
   {t:()=>'Missiles. Keep the next drone inside the big circle until its box turns solid red, then fire.',k:()=>hintFor(`${kn('fire')} or right mouse`,'A','FIRE'),init:(P,s)=>{P.sel=0;s.drone=tutDrone(P)},done:(P,dt,s)=>!valid(s.drone)},
   {t:()=>'Switch weapons to the long-range radar missiles.',k:()=>hintFor(`Press ${kn('weapon')}`,'View / Back button','WPN'),done:P=>P.slots[P.sel]==='rad'},
-  {t:()=>'Countermeasures. Drop flares (they beat heat-seekers), then chaff (it beats radar missiles).',k:()=>hintFor(`${kn('flares')} for flares, ${kn('chaff')} for chaff`,'B for flares, LB for chaff','FLR, then CHF'),init:P=>{P.usedF=P.usedC=false},done:P=>P.usedF&&P.usedC},
+  {t:()=>'Countermeasures. One button drops flares and chaff together: flares beat heat-seekers, chaff beats radar missiles.',k:()=>hintFor(`Press ${kn('flares')}`,'B or LB','CM'),init:P=>{P.usedF=P.usedC=false},done:P=>P.usedF||P.usedC},
   {t:()=>'Camera. Switch to the cockpit view, then back to the chase view.',k:()=>hintFor(`Press ${kn('camera')} twice`,'X twice','CAM twice'),init:(P,s)=>{s.c0=G.camToggles},done:(P,dt,s)=>G.camToggles-s.c0>=2}
 ];
 const TUTORIAL={code:'Flight School',kind:'Tutorial',loc:'Kestrel Valley',sky:'day',theater:'kestrel',tutorial:true,load:'air',start:[0,1300,3800,0],
@@ -2758,7 +2761,10 @@ function fireMissile(){
   G.missiles.push(new Missile(P,P.locked&&valid(P.target)?P.target:null,_d,P.f,P.speed+25,k));Sfx.launch();
 }
 function cycleWeapon(){const P=G.player;if(!valid(P))return;P.sel=(P.sel+1)%P.slots.length;P.lockT=0;P.target=bestTarget(P)||P.target;Sfx.tone(700,.05,.04,'sine');flashMsg(WEAP[P.slots[P.sel]].name.toUpperCase(),.9)}
-function playerCM(type){const P=G.player;if(valid(P)&&G.phase==='fly'){if(!dropCM(P,type)&&P[type==='chaff'?'chaff':'flares']<=0)flashMsg(type==='chaff'?'NO CHAFF LEFT':'NO FLARES LEFT',1)}}
+// one button fires both: flares (beat heat-seekers) and chaff (beat radar missiles) go out together
+function playerCM(){const P=G.player;if(!valid(P)||G.phase!=='fly'||P.cmCD>0)return;
+  if(P.flares<=0&&P.chaff<=0){flashMsg('NO COUNTERMEASURES LEFT',1);return}
+  if(P.flares>0)dropCM(P,'flare');if(P.chaff>0){P.cmCD=0;dropCM(P,'chaff')}}
 function toggleCam(){G.camMode=(G.camMode+1)%2;G.camToggles++}
 function toggleNVG(){G.nvg=!G.nvg;Sfx.tone(G.nvg?900:600,.06,.04,'sine');flashMsg(G.nvg?'NIGHT VISION ON':'NIGHT VISION OFF',1);const b=$('#nvgbtn');if(b)b.classList.toggle('on',G.nvg)}
 function toggleMute(){settings.sound=!settings.sound;saveSettings();Sfx.vol();if(!settings.sound)Voice.stop();radio('System',settings.sound?'Sound on':'Sound off','cmd')}
@@ -2848,7 +2854,7 @@ addEventListener('keydown',e=>{
   if(G.state==='play'&&(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code)||a))e.preventDefault();
   keys[e.code]=true;if(e.repeat)return;
   if(G.state==='play'){
-    switch(a){case 'fire':G.firePulse=true;break;case 'weapon':cycleWeapon();break;case 'flares':playerCM('flare');break;case 'chaff':playerCM('chaff');break;
+    switch(a){case 'fire':G.firePulse=true;break;case 'weapon':cycleWeapon();break;case 'flares':case 'chaff':playerCM();break;
       case 'target':cycleTarget();break;case 'camera':toggleCam();break;case 'nvg':toggleNVG();break;case 'mute':toggleMute();break}
     if(e.code==='Tab'&&a!=='target')cycleTarget();
     const d={Digit1:'attack',Digit2:'cover',Digit3:'engage',Digit4:'form'}[e.code];if(d&&!a)setWingOrder(d);
@@ -2880,7 +2886,7 @@ addEventListener('touchstart',enableTouch,{passive:true});
     b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');Sfx.init();
       if(k==='gun'||k==='boost'||k==='brake')TCH[k]=true;
       else if(k==='fire'){TCH.fire=true;G.firePulse=true}
-      else if(k==='flr')playerCM('flare');else if(k==='chf')playerCM('chaff');else if(k==='tgt')cycleTarget();else if(k==='cam')toggleCam();
+      else if(k==='flr'||k==='chf')playerCM();else if(k==='tgt')cycleTarget();else if(k==='cam')toggleCam();
       else if(k==='wpn')cycleWeapon();else if(k==='nvg')toggleNVG();else if(k==='pause')pause();
       else if(k==='cmd')setWingOrder(ORDERS[(ORDERS.indexOf(G.wingOrder)+1)%ORDERS.length])});
     const up=()=>{if(k!=='nvg')b.classList.remove('on');if(k==='gun'||k==='boost'||k==='brake'||k==='fire')TCH[k]=false};
@@ -2895,7 +2901,7 @@ function readPad(){
   const dz=v=>Math.abs(v)<.15?0:v,bv=i=>gp.buttons[i]?gp.buttons[i].value:0,bp=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
   const now=gp.buttons.map(b=>b.pressed),edge=i=>now[i]&&!padPrev[i];
   if(G.state==='play'){
-    if(edge(0))G.firePulse=true;if(edge(1))playerCM('flare');if(edge(4))playerCM('chaff');if(edge(3))cycleTarget();if(edge(2))toggleCam();
+    if(edge(0))G.firePulse=true;if(edge(1)||edge(4))playerCM();if(edge(3))cycleTarget();if(edge(2))toggleCam();
     if(edge(8))cycleWeapon();if(edge(10))toggleNVG();if(edge(9))pause();
     if(edge(12))setWingOrder('attack');if(edge(14))setWingOrder('cover');if(edge(15))setWingOrder('engage');if(edge(13))setWingOrder('form');
   }else if(G.state==='pause'){if(edge(9)||edge(1))resume()}
@@ -3067,7 +3073,7 @@ function drawHUD(rdt){
   }
   /* warnings & prompts */
   const inc=P.incoming;
-  if(inc&&Math.sin(G.t*12)>-.3){txt('MISSILE',cx,cy-H*.22,'center',RED,`${small?22:30}px ${STEN}`);txt(inc.kind==='rad'?`RADAR · DROP CHAFF (${G.touch?'CHF':kn('chaff')})`:`HEAT-SEEKER · DROP FLARES (${G.touch?'FLR':kn('flares')})`,cx,cy-H*.22+(small?22:28),'center',RED,`13px ${MONO}`)}
+  if(inc&&Math.sin(G.t*12)>-.3){txt('MISSILE',cx,cy-H*.22,'center',RED,`${small?22:30}px ${STEN}`);txt(`${inc.kind==='rad'?'RADAR':'HEAT-SEEKER'} · COUNTERMEASURES (${G.touch?'CM':kn('flares')})`,cx,cy-H*.22+(small?22:28),'center',RED,`13px ${MONO}`)}
   else if(P.lockedBy)txt('LOCK WARNING',cx,cy-H*.22,'center',AMB,`16px ${MONO}`);
   if(G.phase==='fly'&&!P.heli&&agl<160&&P.vel.y<-15&&Math.sin(G.t*10)>0)txt('PULL UP',cx,cy+H*.16,'center',RED,`${small?20:26}px ${STEN}`);
   if(G.outT>0)txt(`RETURN TO COMBAT AREA  ${Math.max(0,Math.ceil(15-G.outT))}`,cx,cy-H*.3,'center',AMB,`16px ${MONO}`);
